@@ -28,6 +28,7 @@ var _confirm_title: Label
 var _toast: Label
 var _thunder_timer: Timer
 var _flicker_timer: Timer
+var _bg_tween: Tween
 
 
 func _ready() -> void:
@@ -51,6 +52,10 @@ func _exit_tree() -> void:
 		_thunder_timer.queue_free()
 	if _flicker_timer:
 		_flicker_timer.queue_free()
+	# The drifting background loops forever; stop it when the menu is torn down
+	# instead of leaving a tween holding the node after it leaves the tree.
+	if _bg_tween and _bg_tween.is_valid():
+		_bg_tween.kill()
 
 
 # ---------------------------------------------------------------------------
@@ -353,11 +358,11 @@ func _start_background_motion() -> void:
 	if bool(Settings.get_value("reduce_motion")):
 		return
 	_bg.pivot_offset = size * 0.5
-	var tween := create_tween()
-	tween.set_loops()
-	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_bg, "scale", Vector2(1.055, 1.055), 34.0)
-	tween.tween_property(_bg, "scale", Vector2(1.0, 1.0), 34.0)
+	_bg_tween = create_tween()
+	_bg_tween.set_loops()
+	_bg_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_bg_tween.tween_property(_bg, "scale", Vector2(1.055, 1.055), 34.0)
+	_bg_tween.tween_property(_bg, "scale", Vector2(1.0, 1.0), 34.0)
 
 
 func _on_settings_applied() -> void:

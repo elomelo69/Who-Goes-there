@@ -265,3 +265,37 @@ Graphical testing could not run: the container has no display server, Xvfb, GL/E
 ## Remaining work
 
 Human visual and audio review, native Bengali review of the new text, in-game framing and shader tuning, and device exports. These are recorded in `ROADMAP.md` and `TEST_REPORT.md` rather than presented as done.
+
+---
+
+# Phase 4.5 — Independent verification and stability audit
+
+**Branch:** `phase-4.5/verification` (from `4cba4e5`, preserving `main` and `phase-advanced/horror-production`)
+**Engine:** Godot 4.4.1 stable, headless for logic, Xvfb + Mesa for captures
+**Result:** 1,709 checks, 0 failures; 54/54 audio files valid; boot smoke clean.
+
+## What was audited
+
+Every ending in Chapters 3–5 is now reached by a state-space walker that drives the real `Narrative` engine: it opens authored hotspots, returns to the chapter hub, evaluates choice requirements, applies effects and records the ending. Chapter 3 walks start from a completed duty sheet (its report endings require the CCTV anomaly), Chapter 4 from the Chapter 3 hand-off, and Chapter 5 from the Chapter 4 hand-off. The continuation suite walks each ending, then verifies the outcome flag, unlock, save round-trip, evidence survival, route selection and next-chapter boot.
+
+Seeded playthroughs run eight randomized shifts and assert that each reaches an ending, that encounters respect the minimum interval and per-encounter cooldowns, never fire during dialogue and never push sanity through its floor. A dedicated fairness suite checks the same invariants directly and confirms every manifestation withdraws on its timer.
+
+## Defects found and fixed
+
+- 17 empty-destination choices in Chapters 2–3 errored on click and never closed. Empty destinations now emit `conversation_closed` and return to the room.
+- `HorrorDirector.simulate()` could emit multiple encounters in one call and reset the interval to the floor. It now emits at most one and keeps a minimum gap.
+- CCTV camera buttons overflowed narrow layouts; the row is now a responsive grid, and touch targets across HUD, settings, evidence and CCTV are at least 44 px.
+- Audio playbacks, fades and the main menu's looping background tween survived shutdown. Players now stop and release their streams, fades are killed, and the menu tween is stopped in `_exit_tree`.
+- The QA walker itself had two bugs: it referenced a non-existent `Narrative.chapter_id`, and its per-walk seeds shared nested state. Both are fixed, and walks now start from real chapter hand-offs.
+
+## Audio
+
+`tools/validate_audio.py` reads every WAV without external dependencies and checks format, silence, peak, clipping, DC offset and loop seams. All 54 files pass: 44.1 kHz stereo PCM16, highest peak 0.850, no clipped samples. Loop checks use the importer's `loop_mode` and compare the seam jump to the file's own frame-to-frame motion, so noisy beds are not failed for being noisy.
+
+## CI and exports
+
+`.github/workflows/ci.yml` runs on every non-main branch push and pull request: headless QA with a JSON report and logs, the audio validator, the boot smoke test, rendered screenshots under Xvfb with Mesa, and a Windows export with the official 4.4.1 templates. Artifacts: `qa-results`, `screenshots`, `windows-build`. Results of the first run are recorded in the final report rather than assumed here.
+
+## Shutdown
+
+`AudioManager.shutdown()` runs before QA and smoke exit and on window close, waiting for the mixer to release playbacks. The game's boot/quit smoke test reports no leaked instances or resources. The QA harness still reports two `Tween` objects that are not in the processed-tween list and hold nothing; this is recorded as harness residue.

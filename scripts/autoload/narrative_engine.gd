@@ -24,6 +24,7 @@ extends Node
 signal node_entered(view: Dictionary)
 signal chapter_started(chapter_id: String)
 signal ending_reached(ending: Dictionary)
+signal conversation_closed
 signal checkpoint_requested
 signal room_change_requested(room_id: String)
 
@@ -345,8 +346,11 @@ func choose(index: int) -> bool:
 	apply_effects(dict.get("effects", []))
 	var next := str(dict.get("next", ""))
 	if next.is_empty():
-		push_error("Narrative: choice in '%s' has no destination" % current_node_id)
-		return false
+		# Authored "step away / leave" choices deliberately end the
+		# conversation and return the player to the room. This is a valid
+		# destination, not a broken link.
+		conversation_closed.emit()
+		return true
 	return enter_node(next)
 
 

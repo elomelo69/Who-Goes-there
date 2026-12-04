@@ -127,6 +127,7 @@ func _build_fx() -> void:
 
 func _connect_signals() -> void:
 	Narrative.node_entered.connect(_on_node_entered)
+	Narrative.conversation_closed.connect(_close_dialogue)
 	Narrative.ending_reached.connect(_on_ending_reached)
 	Narrative.checkpoint_requested.connect(_on_checkpoint)
 	Narrative.room_change_requested.connect(_on_room_change_requested)
@@ -319,10 +320,15 @@ func _advance() -> void:
 		return
 	var moved := Narrative.advance()
 	if not moved:
-		dialogue.hide_panel()
-		hud.set_bottom_visible(true)
-		hud.set_inventory(GameState.inventory, _items)
-		HorrorDirector.set_context("exploration")
+		_close_dialogue()
+
+
+func _close_dialogue() -> void:
+	_auto_timer.stop()
+	dialogue.hide_panel()
+	hud.set_bottom_visible(true)
+	hud.set_inventory(GameState.inventory, _items)
+	HorrorDirector.set_context("exploration")
 
 
 func _on_choice_selected(index: int) -> void:

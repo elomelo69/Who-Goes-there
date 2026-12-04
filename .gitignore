@@ -28,3 +28,6 @@ __pycache__/
 tests/qa_output/
 tests/qa_report.json
 /tmp/
+
+# Generated audit artifacts (CI uploads these)
+artifacts/

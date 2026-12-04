@@ -10,7 +10,7 @@ var _camera_label: Label
 var _note: Label
 var _time: Label
 var _log_button: Button
-var _camera_row: HBoxContainer
+var _camera_row: GridContainer
 var _closed: bool = false
 var _static: ColorRect
 var _signal_label: Label
@@ -134,16 +134,23 @@ func _build() -> void:
 	_note.offset_bottom = -20
 	feed_stack.add_child(_note)
 
-	_camera_row = HBoxContainer.new()
-	_camera_row.add_theme_constant_override("separation", 8)
+	# Eight feeds in one row overflow a phone-width viewport, so the row becomes
+	# a grid: four columns on narrow screens, eight on desktop.
+	_camera_row = GridContainer.new()
+	_camera_row.columns = 8
+	_camera_row.add_theme_constant_override("h_separation", 8)
+	_camera_row.add_theme_constant_override("v_separation", 8)
 	root.add_child(_camera_row)
 	for camera: Dictionary in CCTVSystem.cameras():
 		var id := str(camera.get("id", ""))
-		var button := UITheme.button(Loc.resolve(camera.get("name", ""), id), 40)
+		var button := UITheme.button(Loc.resolve(camera.get("name", ""), id), 44)
 		button.add_theme_font_size_override("font_size", 12)
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_on_camera_pressed.bind(id))
 		_camera_row.add_child(button)
+	resized.connect(_apply_responsive)
+	_apply_responsive()
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 18)
@@ -156,6 +163,12 @@ func _build() -> void:
 	_log_button.pressed.connect(_on_log_pressed)
 	footer.add_child(_log_button)
 	add_child(UIKit.crt())
+
+
+func _apply_responsive() -> void:
+	if _camera_row == null:
+		return
+	_camera_row.columns = 4 if size.x < 1180 else 8
 
 
 func _refresh() -> void:

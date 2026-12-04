@@ -145,7 +145,7 @@ func _slider_row(parent: VBoxContainer, key: String, minimum: float, maximum: fl
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = step
-	slider.custom_minimum_size = Vector2(0, 34)
+	slider.custom_minimum_size = Vector2(0, 44)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -171,8 +171,8 @@ func _toggle_row(parent: VBoxContainer, key: String, label_key: String) -> void:
 	row.add_child(label)
 	_toggle_labels[key] = {"label": label, "key": label_key}
 
-	var button := UITheme.button("", 42)
-	button.custom_minimum_size = Vector2(120, 42)
+	var button := UITheme.button("", 44)
+	button.custom_minimum_size = Vector2(120, 44)
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.pressed.connect(_on_toggle.bind(key))
 	row.add_child(button)
@@ -214,8 +214,8 @@ func _build_game(parent: VBoxContainer) -> void:
 	_toggle_labels["language"] = {"label": language_label, "key": "settings.language"}
 
 	for code: String in ["en", "bn"]:
-		var button := UITheme.button(Loc.get_language_name(code), 42)
-		button.custom_minimum_size = Vector2(130, 42)
+		var button := UITheme.button(Loc.get_language_name(code), 44)
+		button.custom_minimum_size = Vector2(130, 44)
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.pressed.connect(_on_language_pressed.bind(code))
 		language_row.add_child(button)

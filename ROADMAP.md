@@ -152,3 +152,19 @@ Delivered on `phase-advanced/horror-production`:
 - Add a `--qa` command-line flag that runs the suite without a separate scene
 - Chapter card skip on input, not only on timeout
 - Per-room ambience randomisation to reduce loop fatigue
+
+---
+
+## Phase 4.5 — verification status
+
+- [x] Automated ending coverage for every Chapter 3–5 outcome, driven through the real narrative engine
+- [x] Chapter 3 → 4 → 5 continuation checks: flags, unlocks, save persistence, evidence, entry routes
+- [x] Seeded randomized playthroughs and encounter-fairness invariants
+- [x] Audio asset validation (format, peak, clipping, DC, loop seams) — 54/54
+- [x] Touch-target and overlay-stacking audit; responsive CCTV grid
+- [x] Shutdown cleanup for audio playbacks, fades and the menu background tween
+- [x] Windows/Android version metadata aligned to 0.4.0
+- [x] CI for QA, audio, boot smoke, rendered screenshots and Windows export
+- [ ] Screenshots and Windows artifact confirmed from a completed CI run (see final audit note)
+- [ ] Human visual/audio review on real hardware
+- [ ] Native Bengali review and line-break tuning

@@ -98,7 +98,7 @@ func _build() -> void:
 		return
 	for index in _entries.size():
 		var entry: Dictionary = _entries[index]
-		var button := UITheme.button(Loc.resolve(entry.get("title", ""), "?"), 42)
+		var button := UITheme.button(Loc.resolve(entry.get("title", ""), "?"), 44)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(_select.bind(index))
 		_list.add_child(button)
@@ -125,7 +125,7 @@ func _select(index: int) -> void:
 			continue
 		var collected := EvidenceManager.has(linked_id)
 		var label := Loc.resolve(target.get("title", ""), linked_id)
-		var button := UITheme.button(("→ " if collected else "· ") + label, 36)
+		var button := UITheme.button(("→ " if collected else "· ") + label, 44)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.disabled = not collected
 		if collected:

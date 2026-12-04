@@ -263,6 +263,42 @@ func stop_all(fade: float = 0.6) -> void:
 			_fade_player(player, -60.0, fade, true)
 
 
+## Release every stream, fade tween and playback before the process exits.
+## AudioServer keeps a playback alive until its player is stopped and its
+## stream released; without this the engine reports leaked ObjectDB instances
+## (AudioStreamPlaybackWAV) and resources still in use at shutdown.
+func shutdown() -> void:
+	for player: AudioStreamPlayer in _all_players():
+		if player == null or not is_instance_valid(player):
+			continue
+		player.stop()
+		player.stream = null
+	for tween_value: Variant in _tweens.values():
+		var tween: Tween = tween_value
+		if tween and tween.is_valid():
+			tween.kill()
+	_tweens.clear()
+	_cache.clear()
+	_loop_cache.clear()
+	_last_played.clear()
+
+
+func _all_players() -> Array[AudioStreamPlayer]:
+	var out: Array[AudioStreamPlayer] = []
+	if _music:
+		out.append(_music)
+	out.append_array(_ambient)
+	out.append_array(_sfx)
+	out.append_array(_ui)
+	return out
+
+
+func _notification(what: int) -> void:
+	# Closing the window must not leave playbacks in the audio server.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		shutdown()
+
+
 # ---------------------------------------------------------------------------
 # Internals
 # ---------------------------------------------------------------------------
@@ -304,3 +340,7 @@ func _fade_player(player: AudioStreamPlayer, target_db: float, duration: float,
 	if stop_after:
 		tween.tween_callback(player.stop)
 	_tweens[player] = tween
+	tween.finished.connect(func() -> void:
+		if _tweens.get(player) == tween:
+			_tweens.erase(player)
+	, CONNECT_ONE_SHOT)

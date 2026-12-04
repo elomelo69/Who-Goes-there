@@ -45,6 +45,18 @@ func _ready() -> void:
 	_restore_saves()
 	_write_report()
 	_print_summary()
+	# Release streams and fades before the engine shuts down so the run does not
+	# report leaked AudioStreamPlaybackWAV instances or in-use resources.
+	Audio.shutdown()
+	# Stopped streams release their playbacks on a later audio mix, and
+	# instantiated menus and overlays can still have a fade or loop tween running
+	# on the frame the harness quits. Let the mixer settle, then kill the rest so
+	# the engine reports a clean shutdown.
+	get_tree().paused = false
+	await get_tree().create_timer(0.25).timeout
+	for leftover: Tween in get_tree().get_processed_tweens():
+		leftover.kill()
+	await get_tree().process_frame
 	await get_tree().process_frame
 	if _failures == 0:
 		get_tree().quit(0)
@@ -99,6 +111,13 @@ func _run_all() -> void:
 	_test_navigation()
 	_test_advanced_systems()
 	_test_chapter_four_five()
+	await _test_touch_and_accessibility()
+	_test_audio_assets()
+	_test_export_metadata()
+	_test_chapter_outcomes()
+	_test_continuation_flow()
+	_test_seeded_playthroughs()
+	_test_paranormal_fairness()
 
 
 # ---------------------------------------------------------------------------
@@ -2158,6 +2177,783 @@ func _test_chapter_four_five() -> void:
 	EntityController.set_behavior("dormant")
 
 
+# ---------------------------------------------------------------------------
+# End-to-end chapter outcomes
+#
+# These walk the real Narrative engine, choice by choice, through every ending
+# of Chapters 3-5. No content is inspected for reachability from source alone:
+# the run has to arrive at the ending with the state it produced.
+# ---------------------------------------------------------------------------
+
+const MAX_WALK_STEPS := 60000
+const WALK_TIME_BUDGET_MS := 3500
+var _walk_steps: int = 0
+var _walk_visited: Dictionary = {}
+var _fairness_events: Array[Dictionary] = []
+var _exploration_cache: Dictionary = {}
+var _gate_cache: Dictionary = {}
+var _exploration_floor: int = 0
+var _walk_deadline: int = 0
+
+
+func _clean_state() -> Dictionary:
+	GameState.reset_new_game()
+	GameState.unlocked_chapters.clear()
+	GameState.unlocked_chapters.append(GameState.START_CHAPTER)
+	GameState.endings.clear()
+	GameState.autosave_enabled = false
+	GameState.chapter_id = GameState.START_CHAPTER
+	return GameState.serialize()
+
+
+## Chapter 3's report endings require the whole duty sheet, including the CCTV
+## anomaly that can only be logged from the monitor overlay. Complete the duties
+## through the real task API so the walk starts from a shift a player could
+## actually have worked.
+func _state_with_duties(base: Dictionary) -> Dictionary:
+	GameState.deserialize(base)
+	GameState.autosave_enabled = false
+	ShiftTasks.start_shift()
+	for task: Dictionary in ShiftTasks.all_tasks():
+		if bool(task.get("required", true)):
+			ShiftTasks.complete(str(task.get("id", "")))
+	return GameState.serialize()
+
+
+func _walk_key() -> String:
+	var inventory: Array = GameState.inventory.duplicate()
+	inventory.sort()
+	var evidence: Array = GameState.evidence.duplicate()
+	evidence.sort()
+	var flags := GameState.flags.duplicate(true)
+	var sorted_flags := {}
+	var keys: Array = flags.keys()
+	keys.sort()
+	for key: Variant in keys:
+		sorted_flags[str(key)] = flags[key]
+	return "%s|%s|%s|%s|%s" % [
+		GameState.node_id,
+		GameState.sanity_tier(),
+		JSON.stringify(sorted_flags),
+		",".join(PackedStringArray(inventory)),
+		",".join(PackedStringArray(evidence)),
+	]
+
+
+func _walk_to_ending(chapter_id: String, ending_id: String, seed_state: Dictionary,
+		budget_ms: int = WALK_TIME_BUDGET_MS) -> Dictionary:
+	_walk_steps = 0
+	_walk_visited.clear()
+	_exploration_floor = 0
+	_walk_deadline = Time.get_ticks_msec() + budget_ms
+	# Deserialize a deep copy: GameState may hold on to nested dictionaries, and
+	# a walk must never mutate the seed other walks start from.
+	GameState.deserialize(seed_state.duplicate(true))
+	GameState.autosave_enabled = false
+	if not GameState.unlocked_chapters.has(chapter_id):
+		GameState.unlocked_chapters.append(chapter_id)
+	if not Narrative.start_chapter(chapter_id):
+		return {"reached": false, "detail": "chapter failed to start"}
+	var found := _search_ending(ending_id, 0)
+	if not found:
+		return {"reached": false, "detail": "no route within %d states" % _walk_steps}
+	var finished := Narrative.advance()
+	return {
+		"reached": str(GameState.pending_ending.get("id", "")) == ending_id,
+		"detail": "finish=%s pending=%s" % [str(finished), str(GameState.pending_ending.get("id", ""))],
+		"steps": _walk_steps,
+	}
+
+
+func _search_ending(target: String, depth: int) -> bool:
+	if _walk_steps >= MAX_WALK_STEPS or depth > 140 or Time.get_ticks_msec() > _walk_deadline:
+		return false
+	_walk_steps += 1
+	var node := Narrative.current_node()
+	var ending: Variant = node.get("ending", {})
+	if typeof(ending) == TYPE_DICTIONARY and not (ending as Dictionary).is_empty():
+		return str((ending as Dictionary).get("id", "")) == target
+	var key := _walk_key()
+	if _walk_visited.has(key):
+		return false
+	_walk_visited[key] = true
+	var view := Narrative.get_view()
+	var choices: Array = view.get("choices", [])
+	choices.sort_custom(_choice_before)
+	var had_choice := false
+	for choice: Variant in choices:
+		if typeof(choice) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = choice
+		if not bool(entry.get("enabled", false)):
+			continue
+		had_choice = true
+		var before := GameState.serialize()
+		var previous_node := Narrative.current_node_id
+		if Narrative.choose(int(entry.get("index", -1))):
+			if Narrative.current_node_id == previous_node:
+				if _search_exploration(target, depth + 1):
+					return true
+			elif _search_ending(target, depth + 1):
+				return true
+		_restore_walk(before, previous_node)
+	if not had_choice:
+		var before_advance := GameState.serialize()
+		var previous_advance := Narrative.current_node_id
+		var next_id := str(node.get("next", ""))
+		if not next_id.is_empty() and Narrative.advance():
+			if _search_ending(target, depth + 1):
+				return true
+		elif next_id.is_empty() and _search_exploration(target, depth + 1):
+			return true
+		_restore_walk(before_advance, previous_advance)
+	return false
+
+
+## The caretaker chapters are exploration-driven: most story nodes are opened
+## from room hotspots, and inspecting one returns the player to the room. The
+## walker models that by reopening every authored hotspot in the chapter (plus
+## the hub) whenever a node ends without a destination.
+## Prefer leads that change the profile (evidence, flags, items) before long
+## narrative branches, so a search for an evidence-gated ending does not burn
+## its budget walking every room first.
+func _choice_before(a: Variant, b: Variant) -> bool:
+	return _choice_score(a) > _choice_score(b)
+
+
+func _choice_score(choice: Variant) -> int:
+	if typeof(choice) != TYPE_DICTIONARY:
+		return 0
+	var nodes := Narrative.get_all_nodes()
+	var next_node: Dictionary = nodes.get(str((choice as Dictionary).get("next", "")), {})
+	var score := _node_gain(next_node)
+	var nested: Variant = next_node.get("choices", [])
+	if typeof(nested) == TYPE_ARRAY:
+		for sub: Variant in nested:
+			if typeof(sub) == TYPE_DICTIONARY:
+				score += _node_gain(nodes.get(str((sub as Dictionary).get("next", "")), {}))
+	return score
+
+
+func _node_gain(node: Dictionary) -> int:
+	var gain := 0
+	for effect: Variant in node.get("effects", []):
+		if typeof(effect) != TYPE_DICTIONARY:
+			continue
+		match str((effect as Dictionary).get("type", "")):
+			"evidence": gain += 4
+			"flag": gain += 2
+			"task": gain += 2
+			"item": gain += 1
+			"objective": gain += 1
+	return gain
+
+
+func _exploration_actions(chapter_id: String) -> Array[Dictionary]:
+	if _exploration_cache.has(chapter_id):
+		return _exploration_cache[chapter_id]
+	var out: Array[Dictionary] = []
+	var seen := {}
+	var chapter := Narrative.get_chapter(chapter_id)
+	var start_node := str(chapter.get("start", ""))
+	var start_room := str(chapter.get("start_room", ""))
+	if not start_node.is_empty() and Narrative.has_story_node(start_node):
+		seen[start_node] = true
+	var rooms_data: Variant = _load_json(ROOMS_PATH)
+	if typeof(rooms_data) != TYPE_DICTIONARY:
+		return out
+	var rooms: Dictionary = (rooms_data as Dictionary).get("rooms", {})
+	var allowed: Array = chapter.get("rooms", [])
+	for room_id: Variant in allowed:
+		var room_key := str(room_id)
+		var data: Dictionary = rooms.get(room_key, {})
+		for hotspot: Variant in data.get("hotspots", []):
+			if typeof(hotspot) != TYPE_DICTIONARY:
+				continue
+			var action: Variant = (hotspot as Dictionary).get("action", {})
+			if typeof(action) != TYPE_DICTIONARY:
+				continue
+			var node_id := str((action as Dictionary).get("node", ""))
+			if node_id.is_empty() or seen.has(node_id) or not Narrative.has_story_node(node_id):
+				continue
+			seen[node_id] = true
+			out.append({"node": node_id, "room": room_key})
+		var enter: Variant = data.get("enter", {})
+		if typeof(enter) == TYPE_DICTIONARY:
+			for event: Variant in (enter as Dictionary).get("nodes", []):
+				if typeof(event) != TYPE_DICTIONARY:
+					continue
+				var node_id := str((event as Dictionary).get("node", ""))
+				if node_id.is_empty() or seen.has(node_id) or not Narrative.has_story_node(node_id):
+					continue
+				seen[node_id] = true
+				out.append({"node": node_id, "room": room_key})
+	_exploration_cache[chapter_id] = out
+	return out
+
+
+func _gate_actions(chapter_id: String) -> Array[Dictionary]:
+	if _gate_cache.has(chapter_id):
+		return _gate_cache[chapter_id]
+	var out: Array[Dictionary] = []
+	var nodes := Narrative.get_all_nodes()
+	for action: Dictionary in _exploration_actions(chapter_id):
+		var node: Dictionary = nodes.get(str(action.get("node", "")), {})
+		if _has_requirement_gate(node, nodes):
+			out.append(action)
+	_gate_cache[chapter_id] = out
+	return out
+
+
+func _has_requirement_gate(node: Dictionary, nodes: Dictionary) -> bool:
+	for choice: Variant in node.get("choices", []):
+		if typeof(choice) != TYPE_DICTIONARY:
+			continue
+		var requires: Variant = (choice as Dictionary).get("requires", {})
+		if typeof(requires) == TYPE_DICTIONARY and not (requires as Dictionary).is_empty():
+			return true
+		var next_node: Dictionary = nodes.get(str((choice as Dictionary).get("next", "")), {})
+		var nested_choices: Variant = next_node.get("choices", [])
+		if typeof(nested_choices) != TYPE_ARRAY:
+			continue
+		for nested: Variant in nested_choices:
+			if typeof(nested) != TYPE_DICTIONARY:
+				continue
+			var nested_requires: Variant = (nested as Dictionary).get("requires", {})
+			if typeof(nested_requires) == TYPE_DICTIONARY and not (nested_requires as Dictionary).is_empty():
+				return true
+	return false
+
+
+func _search_exploration(target: String, depth: int) -> bool:
+	# Going back to the chapter hub is free and is what a player does first, so
+	# try it before any hotspot sweep is continued.
+	var chapter := Narrative.get_chapter(GameState.chapter_id)
+	var hub := str(chapter.get("start", ""))
+	if not hub.is_empty() and Narrative.has_story_node(hub):
+		var hub_state := GameState.serialize()
+		var hub_node := Narrative.current_node_id
+		GameState.room_id = str(chapter.get("start_room", GameState.room_id))
+		if Narrative.enter_node(hub):
+			if _search_ending(target, depth + 1):
+				return true
+		_restore_walk(hub_state, hub_node)
+	# Re-check requirement-gated hotspots (the clock, the memory room). The
+	# first visit may have been too early; after finding evidence the player
+	# walks back and tries again.
+	for action: Dictionary in _gate_actions(GameState.chapter_id):
+		var gate_state := GameState.serialize()
+		var gate_node := Narrative.current_node_id
+		GameState.room_id = str(action.get("room", GameState.room_id))
+		if Narrative.enter_node(str(action.get("node", ""))):
+			if _search_ending(target, depth + 1):
+				return true
+		_restore_walk(gate_state, gate_node)
+	var actions := _exploration_actions(GameState.chapter_id)
+	# Canonical, monotone order: every hotspot is visited at most once along a
+	# path, so collections cannot be permuted into thousands of equal states.
+	var floor := _exploration_floor
+	for i in range(floor, actions.size()):
+		var action: Dictionary = actions[i]
+		var before := GameState.serialize()
+		var previous_node := Narrative.current_node_id
+		var previous_floor := _exploration_floor
+		GameState.room_id = str(action.get("room", GameState.room_id))
+		_exploration_floor = i + 1
+		if Narrative.enter_node(str(action.get("node", ""))):
+			if _search_ending(target, depth + 1):
+				return true
+		_restore_walk(before, previous_node)
+		_exploration_floor = previous_floor
+	return false
+
+
+## GameState.deserialize restores the data, not the narrative cursor; both have
+## to be rewound or the next branch would be evaluated from the child node.
+func _restore_walk(state: Dictionary, node_id: String) -> void:
+	GameState.deserialize(state)
+	Narrative.current_node_id = node_id
+
+
+func _test_chapter_outcomes() -> void:
+	_begin_suite("chapter outcomes (e2e)")
+	var base := _clean_state()
+	# Chapter 3's report endings need the whole duty sheet, including the CCTV
+	# anomaly, so they start from a shift whose duties were actually completed.
+	var ch3_base := _state_with_duties(base)
+	for ending_id: String in ["ch3_daybreak", "ch3_truth", "ch3_mimic", "ch3_sealed", "ch3_resign"]:
+		_run_ending_case("chapter_3", ending_id, ch3_base)
+
+	# Chapter 4 boots from whatever Chapter 3 left behind; when that walk does
+	# not land in budget the chapter-select profile is still a legal entry.
+	var ch4_base := base
+	var ch3_handoff := _walk_to_ending("chapter_3", "ch3_mimic", ch3_base, 15000)
+	if bool(ch3_handoff.get("reached", false)):
+		GameState.begin_chapter("chapter_4")
+		ch4_base = GameState.serialize()
+	var ch5_base := base
+	for ending_id: String in ["ch4_exposed", "ch4_erased", "ch4_taken"]:
+		var outcome := _run_ending_case("chapter_4", ending_id, ch4_base)
+		if ending_id == "ch4_taken" and bool(outcome.get("reached", false)):
+			GameState.begin_chapter("chapter_5")
+			ch5_base = GameState.serialize()
+
+	for ending_id: String in ["ch5_seal", "ch5_name", "ch5_four_a", "ch5_morning"]:
+		_run_ending_case("chapter_5", ending_id, ch5_base,
+			15000 if ending_id == "ch5_morning" else WALK_TIME_BUDGET_MS)
+
+
+func _run_ending_case(chapter_id: String, ending_id: String, seed_state: Dictionary,
+		budget_ms: int = WALK_TIME_BUDGET_MS) -> Dictionary:
+	var outcome := _walk_to_ending(chapter_id, ending_id, seed_state, budget_ms)
+	_check("%s reaches %s" % [chapter_id, ending_id], bool(outcome.get("reached", false)), str(outcome.get("detail", "")))
+	if bool(outcome.get("reached", false)):
+		_check_eq("%s recorded as pending" % ending_id, str(GameState.pending_ending.get("id", "")), ending_id)
+		_check("%s recorded in the profile" % ending_id, GameState.endings.has(ending_id))
+	return outcome
+
+
+func _test_continuation_flow() -> void:
+	_begin_suite("continuation 3 -> 4 -> 5")
+	var base := _clean_state()
+	var ch3_map := {
+		"ch3_daybreak": ["ch3_outcome_daybreak", "ch4_arrive_daybreak"],
+		"ch3_truth": ["ch3_outcome_truth", "ch4_arrive_truth"],
+		"ch3_mimic": ["ch3_outcome_mimic", "ch4_arrive_mimic"],
+		"ch3_sealed": ["ch3_outcome_sealed", "ch4_arrive_sealed"],
+		"ch3_resign": ["ch3_outcome_resign", "ch4_arrive_resign"],
+	}
+	var save_path := "user://saves/qa_flow.json"
+	var ch3_ready := _state_with_duties(base)
+	for ending_id: String in ch3_map:
+		var outcome := _walk_to_ending("chapter_3", ending_id, ch3_ready)
+		if not _check("%s walkable" % ending_id, bool(outcome.get("reached", false)), str(outcome.get("detail", ""))):
+			continue
+		var flag := str(ch3_map[ending_id][0])
+		var route := str(ch3_map[ending_id][1])
+		_check("%s sets outcome flag" % ending_id, GameState.has_flag(flag))
+		_check("%s unlocks chapter 4" % ending_id, GameState.unlocked_chapters.has("chapter_4"))
+		var saved_inventory: Array = GameState.inventory.duplicate()
+		var saved_evidence: Array = GameState.evidence.duplicate()
+		_check("%s save succeeds" % ending_id, SaveManager.save_game(save_path, true))
+		GameState.reset_new_game()
+		GameState.unlocked_chapters = [GameState.START_CHAPTER]
+		_check("%s load succeeds" % ending_id, SaveManager.load_game(save_path))
+		_check_eq("%s survives save/load" % ending_id, GameState.chapter_id, "chapter_3")
+		_check("%s outcome flag survives save/load" % ending_id, GameState.has_flag(flag))
+		_check("%s inventory survives save/load" % ending_id, GameState.inventory == saved_inventory)
+		_check("%s evidence survives save/load" % ending_id, GameState.evidence == saved_evidence)
+		_check("%s unlocks chapter 4 after load" % ending_id, GameState.unlocked_chapters.has("chapter_4"))
+		_check("chapter 4 boots after %s" % ending_id, Narrative.start_chapter("chapter_4"))
+		_check_eq("chapter 4 entry route after %s" % ending_id, Narrative.current_node_id, route)
+
+	var ch4_map := {
+		"ch4_exposed": ["ch4_outcome_exposed", "ch5_arrive_exposed"],
+		"ch4_erased": ["ch4_outcome_erased", "ch5_arrive_erased"],
+		"ch4_taken": ["ch4_outcome_taken", "ch5_arrive_taken"],
+	}
+	var ch4_ready := base
+	var ch3_handoff := _walk_to_ending("chapter_3", "ch3_mimic", _state_with_duties(base), 15000)
+	if bool(ch3_handoff.get("reached", false)):
+		GameState.begin_chapter("chapter_4")
+		ch4_ready = GameState.serialize()
+	var ch5_seed := base
+	for ending_id: String in ch4_map:
+		var outcome := _walk_to_ending("chapter_4", ending_id, ch4_ready)
+		if not _check("%s walkable" % ending_id, bool(outcome.get("reached", false)), str(outcome.get("detail", ""))):
+			continue
+		var flag := str(ch4_map[ending_id][0])
+		var route := str(ch4_map[ending_id][1])
+		_check("%s sets outcome flag" % ending_id, GameState.has_flag(flag))
+		_check("%s unlocks chapter 5" % ending_id, GameState.unlocked_chapters.has("chapter_5"))
+		var snapshot := GameState.serialize()
+		_check("%s save succeeds" % ending_id, SaveManager.save_game(save_path, true))
+		GameState.reset_new_game()
+		_check("%s load succeeds" % ending_id, SaveManager.load_game(save_path))
+		_check("%s evidence survives save/load" % ending_id, GameState.evidence == snapshot["evidence"])
+		_check("chapter 5 boots after %s" % ending_id, Narrative.start_chapter("chapter_5"))
+		_check_eq("chapter 5 entry route after %s" % ending_id, Narrative.current_node_id, route)
+		GameState.deserialize(snapshot)
+		GameState.begin_chapter("chapter_5")
+		ch5_seed = GameState.serialize()
+
+	var ch5_map := {
+		"ch5_seal": "ch5_outcome_seal",
+		"ch5_name": "ch5_outcome_name",
+		"ch5_four_a": "ch5_outcome_four_a",
+		"ch5_morning": "ch5_outcome_morning",
+	}
+	for ending_id: String in ch5_map:
+		var budget := 15000 if ending_id == "ch5_morning" else WALK_TIME_BUDGET_MS
+		var outcome := _walk_to_ending("chapter_5", ending_id, ch5_seed, budget)
+		_check("%s walkable from a real chapter 4 hand-off" % ending_id, bool(outcome.get("reached", false)), str(outcome.get("detail", "")))
+		if bool(outcome.get("reached", false)):
+			_check("%s sets outcome flag" % ending_id, GameState.has_flag(str(ch5_map[ending_id])))
+			_check("%s is recorded" % ending_id, GameState.endings.has(ending_id))
+
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	GameState.autosave_enabled = true
+
+
+func _test_seeded_playthroughs() -> void:
+	_begin_suite("seeded playthroughs")
+	var base := _clean_state()
+	var runs := 0
+	var endings_seen := 0
+	var no_ending: Array[String] = []
+	for seed_value in range(1, 13):
+		for chapter_id: String in ["chapter_3", "chapter_4", "chapter_5"]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value * 7919 + chapter_id.hash()
+			GameState.deserialize(base)
+			GameState.unlocked_chapters.append(chapter_id)
+			if not Narrative.start_chapter(chapter_id):
+				no_ending.append("%s start" % chapter_id)
+				continue
+			runs += 1
+			_walk_steps = 0
+			_walk_visited.clear()
+			_exploration_floor = 0
+			_walk_deadline = Time.get_ticks_msec() + 1500
+			var reached := _search_any_ending(rng, 0)
+			if reached:
+				Narrative.advance()
+				endings_seen += 1
+			else:
+				no_ending.append("%s/%d" % [chapter_id, seed_value])
+	_check_gt("seeded runs executed", float(runs), 30.0)
+	_check("seed sweep reaches an ending in every run", no_ending.is_empty(), str(no_ending.slice(0, 5)))
+	_check_eq("seed sweep reaches an ending in every run", endings_seen, runs)
+
+
+## Randomized, seeded depth-first walk. Choice order is shuffled per run, so a
+## seed produces a reproducible route; backtracking means a branch that cannot
+## finish the chapter is abandoned instead of hanging the test.
+func _search_any_ending(rng: RandomNumberGenerator, depth: int) -> bool:
+	if _walk_steps >= MAX_WALK_STEPS or depth > 140 or Time.get_ticks_msec() > _walk_deadline:
+		return false
+	_walk_steps += 1
+	var node := Narrative.current_node()
+	var ending: Variant = node.get("ending", {})
+	if typeof(ending) == TYPE_DICTIONARY and not (ending as Dictionary).is_empty():
+		return true
+	var key := _walk_key()
+	if _walk_visited.has(key):
+		return false
+	_walk_visited[key] = true
+	var view := Narrative.get_view()
+	var enabled: Array = []
+	for choice: Variant in view.get("choices", []):
+		if typeof(choice) == TYPE_DICTIONARY and bool((choice as Dictionary).get("enabled", false)):
+			enabled.append(choice)
+	for i in range(enabled.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var swap: Variant = enabled[i]
+		enabled[i] = enabled[j]
+		enabled[j] = swap
+	for choice: Variant in enabled:
+		var entry: Dictionary = choice
+		var before := GameState.serialize()
+		var previous_node := Narrative.current_node_id
+		if Narrative.choose(int(entry.get("index", -1))):
+			if Narrative.current_node_id == previous_node:
+				if _search_exploration_any(rng, depth + 1):
+					return true
+			elif _search_any_ending(rng, depth + 1):
+				return true
+		_restore_walk(before, previous_node)
+	if enabled.is_empty():
+		var before_advance := GameState.serialize()
+		var previous_advance := Narrative.current_node_id
+		var next_id := str(node.get("next", ""))
+		if not next_id.is_empty() and Narrative.advance():
+			if _search_any_ending(rng, depth + 1):
+				return true
+		elif next_id.is_empty() and _search_exploration_any(rng, depth + 1):
+			return true
+		_restore_walk(before_advance, previous_advance)
+	return false
+
+
+func _search_exploration_any(rng: RandomNumberGenerator, depth: int) -> bool:
+	var chapter := Narrative.get_chapter(GameState.chapter_id)
+	var hub := str(chapter.get("start", ""))
+	if not hub.is_empty() and Narrative.has_story_node(hub):
+		var hub_state := GameState.serialize()
+		var hub_node := Narrative.current_node_id
+		GameState.room_id = str(chapter.get("start_room", GameState.room_id))
+		if Narrative.enter_node(hub):
+			if _search_any_ending(rng, depth + 1):
+				return true
+		_restore_walk(hub_state, hub_node)
+	for action: Dictionary in _gate_actions(GameState.chapter_id):
+		var gate_state := GameState.serialize()
+		var gate_node := Narrative.current_node_id
+		GameState.room_id = str(action.get("room", GameState.room_id))
+		if Narrative.enter_node(str(action.get("node", ""))):
+			if _search_any_ending(rng, depth + 1):
+				return true
+		_restore_walk(gate_state, gate_node)
+	var actions := _exploration_actions(GameState.chapter_id)
+	var floor := _exploration_floor
+	for i in range(floor, actions.size()):
+		var entry: Dictionary = actions[i]
+		var before := GameState.serialize()
+		var previous_node := Narrative.current_node_id
+		var previous_floor := _exploration_floor
+		GameState.room_id = str(entry.get("room", GameState.room_id))
+		_exploration_floor = i + 1
+		if Narrative.enter_node(str(entry.get("node", ""))):
+			if _search_any_ending(rng, depth + 1):
+				return true
+		_restore_walk(before, previous_node)
+		_exploration_floor = previous_floor
+	return false
+
+
+func _on_fairness_encounter(encounter: Dictionary) -> void:
+	_fairness_events.append({
+		"t": HorrorDirector.shift_elapsed(),
+		"id": str(encounter.get("id", "")),
+	})
+
+
+func _test_paranormal_fairness() -> void:
+	_begin_suite("paranormal fairness")
+	var state := GameState.serialize()
+	var settings := {}
+	for key: String in ["horror_intensity"]:
+		settings[key] = Settings.get_value(key)
+	GameState.reset_new_game()
+	GameState.room_id = "archive"
+	GameState.unlocked_chapters.append("chapter_4")
+	Settings.set_value("horror_intensity", 1.0, false)
+	ShiftTasks.start_shift()
+	EntityController.reset()
+	EnvironmentController.reset()
+	PsychologicalSystem.reset()
+	HorrorDirector.start_shift(424242)
+	_fairness_events.clear()
+	HorrorDirector.encounter_triggered.connect(_on_fairness_encounter)
+	var floor_min := 100.0
+	var elapsed := 0.0
+	while elapsed < 600.0:
+		HorrorDirector.simulate(0.25)
+		EntityController.tick(0.25)
+		elapsed += 0.25
+		floor_min = minf(floor_min, GameState.sanity)
+	_check_gt("seeded shift triggers encounters", float(_fairness_events.size()), 2.0)
+	var min_gap := 9999.0
+	var last_seen := {}
+	var cooldown_violations: Array[String] = []
+	for i in _fairness_events.size():
+		var event: Dictionary = _fairness_events[i]
+		if i > 0:
+			min_gap = minf(min_gap, float(event["t"]) - float((_fairness_events[i - 1] as Dictionary)["t"]))
+		var id := str(event["id"])
+		if last_seen.has(id):
+			var gap := float(event["t"]) - float(last_seen[id])
+			if gap < 20.0:
+				cooldown_violations.append("%s@%.1f" % [id, gap])
+		last_seen[id] = event["t"]
+	_check("encounters respect the minimum interval", min_gap >= 12.0, "min gap %.2f" % min_gap)
+	_check("encounters respect their cooldowns", cooldown_violations.is_empty(), str(cooldown_violations.slice(0, 4)))
+	_check("sanity never falls through the safety floor", floor_min >= 14.9, "min %.2f" % floor_min)
+
+	HorrorDirector.set_context("dialogue")
+	var before := _fairness_events.size()
+	for i in 240:
+		HorrorDirector.simulate(0.25)
+	_check("no encounters during dialogue", _fairness_events.size() == before)
+	HorrorDirector.set_context("exploration")
+
+	var data: Array = HorrorDirector.get("_encounters")
+	if not data.is_empty():
+		GameState.sanity = 5.0
+		_check("no encounter is offered at the safety floor", not HorrorDirector.can_trigger(data[0] as Dictionary))
+		GameState.sanity = 100.0
+
+	EntityController.set_stage(2)
+	EntityController.set_behavior("observing")
+	_check("entity can manifest", EntityController.appear("archive", "ch4_sighting_archive"))
+	var duration := EntityController.behavior_duration()
+	var ticks := 0
+	while EntityController.is_active() and ticks < 600:
+		EntityController.tick(0.1)
+		ticks += 1
+	_check("a sighting withdraws on its own", not EntityController.is_active())
+	_check("withdrawal matches the behaviour timer", float(ticks) * 0.1 <= duration + 1.0, "%.1fs vs %.1fs" % [float(ticks) * 0.1, duration])
+
+	HorrorDirector.encounter_triggered.disconnect(_on_fairness_encounter)
+	HorrorDirector.stop_shift()
+	for key: String in settings:
+		Settings.set_value(key, settings[key])
+	GameState.deserialize(state)
+	EntityController.reset()
+	PsychologicalSystem.reset()
+
+
+func _test_audio_assets() -> void:
+	_begin_suite("audio assets")
+	var missing_alias: Array[String] = []
+	for alias: String in Narrative.SFX_ALIASES:
+		var path := str(Narrative.SFX_ALIASES[alias])
+		if not FileAccess.file_exists(path):
+			missing_alias.append(alias)
+	_check("every sound alias resolves", missing_alias.is_empty(), str(missing_alias.slice(0, 6)))
+	var bad_streams: Array[String] = []
+	var loops := 0
+	for folder: String in ["res://assets/audio/ambience", "res://assets/audio/music", "res://assets/audio/sfx", "res://assets/audio/ui"]:
+		var dir := DirAccess.open(folder)
+		if dir == null:
+			bad_streams.append("missing " + folder)
+			continue
+		for file_name: String in dir.get_files():
+			if not file_name.ends_with(".wav"):
+				continue
+			var path := folder + "/" + file_name
+			var stream: Resource = load(path)
+			if stream == null or not (stream is AudioStreamWAV):
+				bad_streams.append(file_name + "(load)")
+				continue
+			var wav := stream as AudioStreamWAV
+			if wav.mix_rate != 44100 or not wav.stereo or wav.get_length() <= 0.02:
+				bad_streams.append("%s(%d,%s,%.2f)" % [file_name, wav.mix_rate, str(wav.stereo), wav.get_length()])
+			if folder.ends_with("ambience") or folder.ends_with("music"):
+				loops += 1
+	_check("wav assets are valid 44.1k stereo", bad_streams.is_empty(), str(bad_streams.slice(0, 6)))
+	_check_gt("loopable beds present", float(loops), 10.0)
+	var missing_bus: Array[String] = []
+	for bus_name: String in ["Master", "Music", "Ambience", "SFX", "UI"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			missing_bus.append(bus_name)
+	_check("all five audio buses exist", missing_bus.is_empty(), str(missing_bus))
+	var master := AudioServer.get_bus_index("Master")
+	if _check("master bus exists", master != -1):
+		var limited := false
+		for i in AudioServer.get_bus_effect_count(master):
+			var effect := AudioServer.get_bus_effect(master, i)
+			if effect is AudioEffectHardLimiter or effect is AudioEffectLimiter:
+				limited = true
+		_check("master bus is limited", limited)
+
+
+func _test_export_metadata() -> void:
+	_begin_suite("export metadata")
+	var project := ConfigFile.new()
+	_check("project config loads", project.load("res://project.godot") == OK)
+	var version := str(project.get_value("application", "config/version", ""))
+	_check_eq("project version", version, "0.4.0")
+	var presets := ConfigFile.new()
+	var loaded := presets.load("res://export_presets.cfg") == OK
+	_check("export presets load", loaded)
+	if not loaded:
+		return
+	var windows_section := ""
+	var android_section := ""
+	for section: String in presets.get_sections():
+		if section.ends_with(".options"):
+			continue
+		match str(presets.get_value(section, "name", "")):
+			"Windows Desktop": windows_section = section
+			"Android": android_section = section
+	_check("windows preset present", not windows_section.is_empty())
+	_check("android preset present", not android_section.is_empty())
+	if not windows_section.is_empty():
+		var options := windows_section + ".options"
+		var file_version := str(presets.get_value(options, "application/file_version", ""))
+		var product_version := str(presets.get_value(options, "application/product_version", ""))
+		_check("windows file version matches project", file_version.begins_with(version), file_version)
+		_check("windows product version matches project", product_version.begins_with(version), product_version)
+	if not android_section.is_empty():
+		var options := android_section + ".options"
+		_check_eq("android version name matches project", str(presets.get_value(options, "version/name", "")), version)
+		_check_gt("android version code is monotonic", float(presets.get_value(options, "version/code", 0)), 3.0)
+
+
+func _test_touch_and_accessibility() -> void:
+	_begin_suite("input and accessibility")
+	var config := ConfigFile.new()
+	config.load("res://project.godot")
+	_check("touch emulates the mouse", bool(config.get_value("input_devices", "pointing/emulate_mouse_from_touch", false)))
+	var state := GameState.serialize()
+	GameState.unlocked_chapters.clear()
+	for chapter: Dictionary in Narrative.chapters:
+		GameState.unlocked_chapters.append(str(chapter.get("id", "")))
+	GameState.pending_ending = {
+		"id": "qa_touch", "chapter": "chapter_4", "title": "QA", "epilogue": "QA",
+		"sanity": 50.0, "playtime": 10.0, "choices": [],
+	}
+	var screens := [MENU_SCENE, SETTINGS_SCENE, CHAPTERS_SCENE, PAUSE_SCENE, ENDING_SCENE]
+	for path: String in screens:
+		var packed: Resource = load(path)
+		if not _check("touch audit scene loads: " + path.get_file(), packed is PackedScene):
+			continue
+		var node: Node = (packed as PackedScene).instantiate()
+		add_child(node)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var offenders := _small_touch_targets(node)
+		_check("%s controls meet 44px touch targets" % path.get_file(), offenders.is_empty(), str(offenders.slice(0, 6)))
+		node.queue_free()
+		await get_tree().process_frame
+
+	GameState.evidence.clear()
+	for entry: Dictionary in EvidenceManager.all_entries():
+		GameState.evidence.append(str(entry.get("id", "")))
+	var overlays: Array[Control] = []
+	var cctv: Control = (load("res://scripts/game/cctv_overlay.gd") as GDScript).new()
+	overlays.append(cctv)
+	var evidence: Control = (load("res://scripts/game/evidence_overlay.gd") as GDScript).new()
+	evidence.call("configure", EvidenceManager.collected_entries())
+	overlays.append(evidence)
+	for overlay: Control in overlays:
+		add_child(overlay)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var offenders := _small_touch_targets(overlay)
+		_check("%s meets 44px touch targets" % overlay.name, offenders.is_empty(), str(offenders.slice(0, 6)))
+		_check("%s blocks pointer input behind it" % overlay.name, _has_modal_backdrop(overlay))
+		overlay.queue_free()
+		await get_tree().process_frame
+
+	var game_resource: Resource = load(GAME_SCENE)
+	if game_resource is PackedScene:
+		var game: Node = (game_resource as PackedScene).instantiate()
+		var fx := game.get_node_or_null("FX") as CanvasLayer
+		var interface := game.get_node_or_null("Interface") as CanvasLayer
+		var overlays_layer := game.get_node_or_null("OverlayLayer") as CanvasLayer
+		_check("FX sits below the interface", fx != null and interface != null and fx.layer < interface.layer)
+		_check("overlays sit above the interface", overlays_layer != null and interface != null and overlays_layer.layer > interface.layer)
+		_check("transitions sit above every overlay", overlays_layer != null and Router._layer != null and Router._layer.layer > overlays_layer.layer)
+		game.free()
+	GameState.deserialize(state)
+	GameState.pending_ending = {}
+
+
+func _small_touch_targets(root: Node) -> Array[String]:
+	var out: Array[String] = []
+	for child: Node in root.find_children("*", "Control", true, false):
+		var control := child as Control
+		if control == null or not control.is_visible_in_tree():
+			continue
+		if control is BaseButton or control is HSlider:
+			var height := maxf(control.custom_minimum_size.y, control.size.y)
+			if height < 44.0:
+				out.append("%s(%.0f)" % [control.name, height])
+	return out
+
+
+func _has_modal_backdrop(root: Control) -> bool:
+	for child: Node in root.find_children("*", "ColorRect", true, false):
+		var rect := child as ColorRect
+		if rect == null or not rect.visible:
+			continue
+		if rect.mouse_filter == Control.MOUSE_FILTER_STOP and rect.size.x >= root.size.x - 2.0 and rect.size.y >= root.size.y - 2.0:
+			return true
+	return false
+
+
 func _restore_saves() -> void:
 	DirAccess.make_dir_recursive_absolute("user://saves")
 	for name: String in ["slot_1.json", "autosave.json", "profile.json", "qa_slot.json", "qa_slot.json.tmp"]:
@@ -2193,10 +2989,17 @@ func _write_report() -> void:
 		"failures": _failures,
 		"results": _results,
 	}
-	var file := FileAccess.open("user://qa_output/report.json", FileAccess.WRITE)
+	var target := "user://qa_output/report.json"
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--report="):
+			target = argument.trim_prefix("--report=")
+	var absolute := target if target.is_absolute_path() else ProjectSettings.globalize_path(target)
+	DirAccess.make_dir_recursive_absolute(absolute.get_base_dir())
+	var file := FileAccess.open(absolute, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(report, "\t", true))
 		file.close()
+		print("QA report: " + absolute)
 
 
 func _print_summary() -> void:

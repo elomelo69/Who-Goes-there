@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.4.1
+  GODOT_BIN: godot
+
+jobs:
+  qa:
+    name: QA, audio and boot smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libfontconfig1 libasound2t64 || \
+            sudo apt-get install -y --no-install-recommends libfontconfig1 libasound2
+      - name: Install Godot
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$HOME/godot"
+          chmod +x "$HOME/godot"
+          echo "$HOME" >> "$GITHUB_PATH"
+      - name: Import project
+        run: |
+          mkdir -p artifacts/logs artifacts/qa
+          set -o pipefail
+          "$HOME/godot" --headless --path . --import 2>&1 | tee artifacts/logs/import.log
+      - name: Headless QA suite
+        run: |
+          set -o pipefail
+          "$HOME/godot" --headless --path . tests/qa.tscn -- --report=res://artifacts/qa/report.json 2>&1 | tee artifacts/logs/qa.log
+      - name: Audio validation
+        run: |
+          set -o pipefail
+          python3 tools/validate_audio.py --root . --out artifacts/qa/audio.json 2>&1 | tee artifacts/logs/audio.log
+      - name: Boot smoke test
+        run: |
+          set -o pipefail
+          "$HOME/godot" --headless --path . tests/smoke.tscn 2>&1 | tee artifacts/logs/smoke.log
+      - name: Upload QA results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-results
+          path: artifacts/
+          if-no-files-found: warn
+
+  screenshots:
+    name: Rendered screenshots (Xvfb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install display and software renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb libgl1 libglu1-mesa mesa-utils libfontconfig1 libasound2t64 || \
+          sudo apt-get install -y --no-install-recommends \
+            xvfb libgl1 libglu1-mesa mesa-utils libfontconfig1 libasound2
+      - name: Install Godot
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$HOME/godot"
+          chmod +x "$HOME/godot"
+      - name: Import project
+        run: |
+          set -o pipefail
+          mkdir -p artifacts/logs artifacts/screenshots
+          "$HOME/godot" --headless --path . --import 2>&1 | tee artifacts/logs/import-screens.log
+      - name: Capture screenshots
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1600x900x24" \
+            "$HOME/godot" --path . --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 \
+            tests/capture.tscn -- --out=res://artifacts/screenshots 2>&1 | tee artifacts/logs/capture.log
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: artifacts/screenshots
+          if-no-files-found: warn
+
+  windows-export:
+    name: Windows export
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and export templates
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$HOME/godot"
+          chmod +x "$HOME/godot"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -q templates.tpz -d templates
+          cp templates/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+      - name: Import project
+        run: |
+          set -o pipefail
+          mkdir -p artifacts/logs builds/windows
+          "$HOME/godot" --headless --path . --import 2>&1 | tee artifacts/logs/import-export.log
+      - name: Export Windows build
+        run: |
+          set -o pipefail
+          "$HOME/godot" --headless --path . --export-release "Windows Desktop" "builds/windows/WhoGoesThere.exe" 2>&1 | tee artifacts/logs/export.log
+          test -s builds/windows/WhoGoesThere.exe
+          cd builds/windows && zip -q WhoGoesThere-windows.zip WhoGoesThere.exe
+      - name: Upload Windows build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: |
+            builds/windows/WhoGoesThere.exe
+            builds/windows/WhoGoesThere-windows.zip
+            artifacts/logs/export.log
+          if-no-files-found: warn

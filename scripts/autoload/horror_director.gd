@@ -215,12 +215,15 @@ func simulate(delta: float) -> void:
 	PsychologicalSystem.tick(delta, _active)
 	if _context != "exploration":
 		return
-	_accumulator += delta * _frequency_scale()
-	var interval := _current_interval()
-	while _accumulator >= interval:
-		_accumulator -= interval
-		if not trigger_next():
-			break
+	_accumulator += delta
+	# The frequency setting shortens the interval, it must never shorten it below
+	# the authored floor: two sightings closer than MIN_INTERVAL * 0.7 feel like
+	# a burst rather than a haunting. At most one encounter per simulation step,
+	# so a long frame cannot release several events at once.
+	var interval := maxf(MIN_INTERVAL * 0.7, _current_interval() / _frequency_scale())
+	if _accumulator >= interval:
+		_accumulator = 0.0
+		trigger_next()
 
 
 func _update_intensity(delta: float, elapsed: float) -> void:

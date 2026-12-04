@@ -79,8 +79,8 @@ func _build() -> void:
 	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(_clock)
 
-	_journal = UITheme.button("", 42)
-	_journal.custom_minimum_size = Vector2(132, 42)
+	_journal = UITheme.button("", 44)
+	_journal.custom_minimum_size = Vector2(132, 44)
 	_journal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_journal.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_journal.pressed.connect(func() -> void: journal_pressed.emit())
@@ -96,8 +96,8 @@ func _build() -> void:
 	_evidence_button = _shift_button("evidence.button", func() -> void: evidence_pressed.emit())
 	_flashlight_button = _shift_button("interaction.flashlight", func() -> void: flashlight_pressed.emit())
 
-	_menu = UITheme.button("", 42)
-	_menu.custom_minimum_size = Vector2(104, 42)
+	_menu = UITheme.button("", 44)
+	_menu.custom_minimum_size = Vector2(104, 44)
 	_menu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_menu.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu.pressed.connect(func() -> void: menu_pressed.emit())
@@ -199,8 +199,8 @@ func set_clock(value: String) -> void:
 
 
 func _shift_button(label_key: String, callback: Callable) -> Button:
-	var button := UITheme.button("", 42)
-	button.custom_minimum_size = Vector2(104, 42)
+	var button := UITheme.button("", 44)
+	button.custom_minimum_size = Vector2(104, 44)
 	button.add_theme_font_size_override("font_size", 11)
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.text = Loc.t(label_key).to_upper()
@@ -244,8 +244,8 @@ func set_exits(exits: Array, room_titles: Dictionary) -> void:
 		var label_key := str(entry.get("label_key", ""))
 		if not label_key.is_empty():
 			title = Loc.t(label_key)
-		var button := UITheme.button("→ " + title.to_upper(), 40)
-		button.custom_minimum_size = Vector2(0, 40)
+		var button := UITheme.button("→ " + title.to_upper(), 44)
+		button.custom_minimum_size = Vector2(0, 44)
 		button.add_theme_font_size_override("font_size", 13)
 		button.pressed.connect(func() -> void: exit_selected.emit(room_id))
 		_exits_row.add_child(button)
@@ -342,6 +342,6 @@ func refresh_language() -> void:
 
 func _apply_responsive() -> void:
 	var compact := size.x < 1000
-	_journal.custom_minimum_size = Vector2(104 if compact else 132, 42)
-	_menu.custom_minimum_size = Vector2(84 if compact else 104, 42)
+	_journal.custom_minimum_size = Vector2(104 if compact else 132, 44)
+	_menu.custom_minimum_size = Vector2(84 if compact else 104, 44)
 	_clock.visible = not compact

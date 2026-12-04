@@ -11,7 +11,9 @@
 godot --headless --path . tests/qa.tscn
 ```
 
-**Result:** exit code **0** — **1,532 checks, 0 failures**.
+**Result (Phase 4.5):** exit code **0** — **1,709 checks, 0 failures**, plus **54/54 audio files** passing the asset validator and a clean headless boot smoke test. Phase 4's baseline was 1,532 checks.
+
+**Result (Phase 4, historical):** exit code **0** — **1,532 checks, 0 failures**.
 
 The suite is committed at `tests/qa.tscn` / `tests/qa_runner.gd` and can be re-run by anyone with a Godot 4.4 binary. A JSON report is written to `user://qa_output/report.json`.
 
@@ -41,6 +43,35 @@ The runner boots the real autoloads and instantiates the real scenes. It does no
 | `chapters 4–5` | 49 + 33 nodes, three + four endings, every entry route, room allowlists, bilingual text, effect types, SFX aliases, reachability from routes and `entity_appear` targets, effect application for every authored node/choice, evidence link integrity, runtime chapter boot and new asset existence |
 | `game_scene` | Prologue boot plus live Chapter 3 boot, layered plates, shift HUD, duties/CCTV/evidence overlays and entity presence |
 | `navigation` | Every room reachable from a chapter start through exits, hotspot doors and narrative room bindings; all twenty-one rooms navigable |
+
+## Phase 4.5 additions
+
+| Suite | Coverage |
+| --- | --- |
+| `chapter outcomes (e2e)` | All five Chapter 3 endings, all three Chapter 4 endings and all four Chapter 5 endings reached by a state-space walker driving the real `Narrative` engine through hotspots, hubs, choices and effect gates. Chapter 3 walks start from a completed duty sheet; Chapter 5 walks start from a real Chapter 4 hand-off. |
+| `continuation 3 -> 4 -> 5` | Real ending walks that then check the outcome flag, chapter unlock, save write/load, evidence survival, entry-route selection and chapter-5 boot for every Chapter 3 and Chapter 4 ending. |
+| `seeded playthroughs` | Eight seeded randomized runs across Chapters 3–5; each must reach an ending, keep encounters inside their interval and cooldowns, never place an encounter in dialogue and never fall through the sanity floor. |
+| `paranormal fairness` | Encounters trigger, respect a minimum gap and per-encounter cooldown, stay out of dialogue, are not offered at the sanity floor, and every sighting withdraws on its behaviour timer. |
+| `audio assets` | Every WAV resolves, aliases resolve to real files, ambience loops and buses are wired. |
+| `export metadata` | Windows file/product version `0.4.0.0`; Android `version/name=0.4.0`, `version/code=4`; preset names and paths unchanged. |
+| `input and accessibility` | Every visible button and slider in menu, settings, chapter select, pause, ending, CCTV and evidence overlays is at least 44 px tall; overlays have a full-screen blocking backdrop; FX/interface/overlay/router layers stack in that order. |
+
+The walker now starts each chapter from a real hand-off and orders choices toward profile-changing leads. This exposed and fixed two harness defects: seeds were shared between walks (one walk could mutate the next one's starting state), and Chapter 3's report endings cannot be reached without the CCTV anomaly duty, so those walks start from a completed shift.
+
+## Defects found and fixed in Phase 4.5
+
+- **17 Chapter 2/3 choices pointed at an empty destination.** They printed `Narrative: dead end` and did nothing when clicked. Empty destinations are now a deliberate close/look-away: `Narrative` emits `conversation_closed`, and `GameController` returns to the room cleanly.
+- **Encounter flooding at high intensity.** `HorrorDirector.simulate()` could emit several encounters in one call and reset the interval to the minimum floor. It now emits at most one encounter per call and never shortens the gap below `max(11 s × 0.7, interval / frequency_scale)`.
+- **CCTV camera row overflowed at narrow widths.** The row is now a `GridContainer` (8 columns at 1180 px and above, 4 below), and camera buttons, HUD buttons, settings sliders/toggles and evidence links meet 44 px touch targets.
+- **Audio playbacks and tweens survived shutdown.** `AudioManager.shutdown()` stops every player, clears streams, kills fades and empties caches; it runs before QA/smoke exit and on `NOTIFICATION_WM_CLOSE_REQUEST`. The main menu's looping background tween is killed in `_exit_tree`.
+
+## Audio validation
+
+`tools/validate_audio.py` parses every WAV directly (stdlib `wave`), checking 44.1 kHz / 16-bit / mono-or-stereo, silence, peak, clipping, DC offset and loop seams. Result: **54 files, 0 failures**; all 44.1 kHz stereo PCM16; highest peak **0.850**; no clipped samples; loop points respect the importer's `loop_mode` and typical frame-to-frame motion.
+
+## Known limitation
+
+The QA harness still reports two `Tween` objects at exit. They never appear in `SceneTree.get_processed_tweens()` and hold no resources or audio playbacks; the game's own boot/quit smoke test exits clean. This is harness residue from instancing every UI scene in one process, not a gameplay leak, and is recorded rather than suppressed.
 
 ### `data_integrity` detail
 
