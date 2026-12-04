@@ -36,13 +36,25 @@ func _ready() -> void:
 		_breath.attenuation = 1.4
 		_breath.autoplay = false
 		add_child(_breath)
+		_sync_breath_position()
 		_breath.play()
+	# The control is sized after _ready, so repeat the placement once the first
+	# layout pass has run and the anchor resolves to a real position.
+	_sync_breath_position.call_deferred()
 	set_process(true)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and _breath:
-		_breath.position = Vector2(size.x * anchor.x, size.y * anchor.y)
+	if what == NOTIFICATION_RESIZED:
+		_sync_breath_position()
+
+
+## The breath follows the figure: both are placed from the same anchor, so the
+## positional pan comes from where the silhouette stands rather than from (0,0).
+func _sync_breath_position() -> void:
+	if _breath == null or not is_instance_valid(_breath):
+		return
+	_breath.position = Vector2(size.x * anchor.x, size.y * anchor.y)
 
 
 func configure(name_text: String, target_node: String, at: Vector2, scale_value: float) -> void:
@@ -50,8 +62,7 @@ func configure(name_text: String, target_node: String, at: Vector2, scale_value:
 	node_id = target_node
 	anchor = at
 	figure_scale = clampf(scale_value, 0.55, 1.6)
-	if _breath:
-		_breath.position = Vector2(size.x * anchor.x, size.y * anchor.y)
+	_sync_breath_position()
 	queue_redraw()
 
 
