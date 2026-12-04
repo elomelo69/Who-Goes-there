@@ -1,8 +1,8 @@
-# TEST REPORT — Phases 1–2
+# TEST REPORT — Phases 1–3
 
-**Project:** WHO GOES THERE? 0.2.0
+**Project:** WHO GOES THERE? 0.3.0
 **Date:** 4 December 2026
-**Branch:** `phase-2/the-stairwell`
+**Branch:** `phase-3/night-shift`
 **Engine:** Godot 4.4.1 stable (official Linux build), GL Compatibility renderer
 **Environment:** headless Linux container, no display, no audio device
 **Command:**
@@ -11,7 +11,7 @@
 godot --headless --path . tests/qa.tscn
 ```
 
-**Result:** exit code **0** — **1,009 checks, 0 failures**.
+**Result:** exit code **0** — **1,290 checks, 0 failures**.
 
 The suite is committed at `tests/qa.tscn` / `tests/qa_runner.gd` and can be re-run by anyone with a Godot 4.4 binary. A JSON report is written to `user://qa_output/report.json`.
 
@@ -23,31 +23,35 @@ The runner boots the real autoloads and instantiates the real scenes. It does no
 
 | Suite | Checks | Coverage |
 | --- | ---: | --- |
-| `project_config` | 18 | `project.godot` parses; main scene exists; name, resolution, stretch mode, renderer, bus layout, icon; all seven autoloads present; headless detection |
-| `localization` | 13 | EN/BN tables load; 211 keys each; no missing/orphan keys; no empty Bengali values; lookup, fallback and language switching; every literal `Loc.t("…")` key in `scripts/` exists in the tables |
-| `scripts_and_scenes` | 50 | Every `.gd` in `scripts/` loads as a GDScript (syntax + static analysis); every `.tscn` loads and instantiates |
+| `project_config` | 24 | `project.godot` parses; main scene exists; name, resolution, stretch mode, renderer, bus layout, icon; all thirteen autoloads present; headless detection |
+| `localization` | 13 | EN/BN tables load; 267 keys each; no missing/orphan keys; no empty Bengali values; lookup, fallback and language switching; every literal `Loc.t("…")` key in `scripts/` exists in the tables |
+| `scripts_and_scenes` | 60 | Every `.gd` in `scripts/` loads (syntax + static analysis); every `.tscn` loads and instantiates |
 | `resource_references` | 2 | Regex scan of scripts, scenes and data for `res://` references (art, audio, fonts, scenes, shaders, JSON) — all resolve |
-| `data_integrity` | 544 | Per-node and per-room validation across both chapters, described below |
-| `ui_scenes` | 46 | Main menu, settings, chapter select, credits, ending, pause, phone, journal and item inspector instantiate and behave; button wiring; slider/toggle/language handlers; both playable chapter cards; the ending Continue action; no unwired visible buttons |
-| `inventory_and_state` | 20 | Add/duplicate/remove items; flags and counters; sanity clamping and tiers; journal de-duplication; choice recording; serialize/deserialize roundtrip |
-| `save_load` | 14 | Save writes and reads; full state roundtrip (flags, items, sanity, clock, node, journal); summary; checksum tamper rejection; missing-file rejection |
-| `settings` | 10 | Persistence to `user://settings.cfg`; reload from disk; bus volume application; clamping; locale validation |
-| `audio` | 12 | Five buses; Master limiter; 34 assets import; every SFX alias resolves; de-duplication prevents stacking; stop_all clears ambience |
-| `playthroughs` | 21 | Scripted playthroughs of all six prologue endings, with choices selected by their localized text |
+| `data_integrity` | 680 | Per-node and per-room validation across all three chapters, described below |
+| `ui_scenes` | 48 | Menu, settings, chapter select, credits, both ending hand-offs, pause, phone, journal and inspector instantiate and behave; 267-key localization; seven sliders; three playable chapter cards; no unwired visible buttons |
+| `inventory_and_state` | 20 | Items; flags and counters; sanity clamping and tiers; journal de-duplication; choice recording; serialize/deserialize roundtrip |
+| `save_load` | 14 | Save writes and reads; full state roundtrip; summary; checksum tamper rejection; missing-file rejection |
+| `settings` | 10 | Persistence; reload; bus application; clamping; locale validation |
+| `audio` | 12 | Five buses; Master limiter; every alias resolves; de-duplication; stop_all clears ambience |
+| `playthroughs` | 21 | Scripted playthroughs of all six prologue endings |
 | `chapter_two` | 202 | Chapter 2 graph, edges, conditions/effects, endings, rooms, seven entry routes and full reachability |
-| `chapter_two_playthroughs` | 32 | All seven entry routes; cassette and building plan; tape playback; clock; all three Chapter 2 endings |
-| `game_scene` | 23 | Game scene boots, starts the prologue, renders the bedroom, creates every hotspot, opens the phone with all stages, dispatches inspection, swaps every room, and shows no typing-hook accumulation |
-| `navigation` | 2 | Every room is reachable from a registered chapter start through exits/hotspot doors; all eleven rooms are navigable |
+| `chapter_two_playthroughs` | 32 | All seven entry routes; cassette and plan; tape playback; clock; all three Chapter 2 endings |
+| `caretaker_systems` | 60 | Seeded director, context suppression, interval/cooldown/history, intensity clamps, entity stages and appearance, environment persistence, duties, evidence links, CCTV logging and save-state survival |
+| `chapter_three` | 33 | 68 nodes, five endings, edge resolution, required-duty sources, all entry routes, opening clock, duty/evidence gates, 4A room binding |
+| `chapter_three_playthroughs` | 17 | Scripted Daybreak, Truth, Mimic, Sealed and Resignation endings |
+| `game_scene` | 40 | Prologue boot plus live Chapter 3 boot, layered plates, shift HUD, duties/CCTV/evidence overlays and entity presence |
+| `navigation` | 2 | Every room reachable from a chapter start through exits, hotspot doors and narrative room bindings; all sixteen rooms navigable |
 
 ### `data_integrity` detail
 
-- 74 prologue nodes and 86 Chapter 2 nodes: valid types, text present, every `next` and choice destination resolves (empty destinations are treated as deliberate "leave/close" choices), every choice has text.
+- 74 prologue, 86 Chapter 2 and 68 Chapter 3 nodes: valid types, text present, every `next` and choice destination resolves (empty destinations are treated as deliberate "leave/close" choices), every choice has text.
 - Chapter 2 additionally validates `clock` fields, ending unlocks, seven ordered entry routes with a default, and reachability from every route, room event and hotspot.
-- Conditions recursively validated: unknown keys, unknown item references, malformed flag conditions.
-- Effects validated: unknown types, missing keys, unknown items/rooms/audio aliases, incomplete journal and ending effects.
+- Chapter 3 validates five unique ending ids, its three entry routes, every required duty has a source effect, `entity_withdraw` resolves, and locked report/evidence choices remain visible.
+- Conditions recursively validated: unknown keys, unknown item references, malformed flag conditions, plus `task_done`, `evidence`, `evidence_count`, `entity_stage`, `intensity_above` and `cctv_logged`.
+- Effects validated: unknown types, missing keys, unknown items/rooms/audio aliases, incomplete journal and ending effects, plus `task`, `evidence`, `cctv_log`, `environment`, `entity_stage`, `entity_withdraw` and `intensity`.
 - Six endings: unique ids, title, epilogue, and every unlocked chapter exists in the registry.
 - Graph reachability: BFS from the start node, every hotspot inspection node, every room entry event, every phone stage entry/exit and the sanity-triggered dissolution node. **Every prologue node is reachable; every root resolves.** Chapter 2 has its own equivalent BFS in `chapter_two`.
-- Rooms: name keys, background and ambience files, hotspot id uniqueness, label keys, normalized rectangles inside 0–1, action types, action targets (node/room/phone stage), exit targets.
+- Rooms: name keys, background and ambience files, layered-plate files, hotspot id uniqueness, label keys, normalized rectangles inside 0–1, action types including `cctv`/`tasks`/`evidence`, action targets (node/room/phone stage), exit targets.
 - Items: localized names/descriptions and icon files.
 - Phone: message arrays, stage/node targets, exit nodes.
 - Chapters: title keys and chapter file existence where declared.
@@ -78,13 +82,13 @@ Earlier, during initial compilation, these were also fixed before any test could
 ## Engine output during the passing run
 
 ```
-QA SUMMARY: 1009 checks, 0 failures
+QA SUMMARY: 1290 checks, 0 failures
 ```
 
 - No `SCRIPT ERROR`, no parse errors, no failed scene/resource loads.
 - One intentional `Loc: missing key '__qa_missing__'` warning, produced by the fallback test itself.
 - Two intentional `SaveManager` warnings from the tamper and missing-file tests.
-- `WARNING: ObjectDB instances leaked at exit` and `6 resources still in use at exit` occur only during process shutdown, from cached theme/UI resources. The game scene and all test scenes are freed before exit; no runtime leak was observed during play. This is cosmetic for headless CI but should be re-checked with `--verbose` before release.
+- `WARNING: ObjectDB instances leaked at exit` and `4 resources still in use at exit` occur only during process shutdown, from cached theme/UI resources. The game scene and all test scenes are freed before exit; no runtime leak was observed during play. This is cosmetic for headless CI but should be re-checked with `--verbose` before release.
 
 The project's main scene also smoke-runs headlessly (`--quit-after 180`) with exit code 0 and no script errors.
 
@@ -94,10 +98,10 @@ The project's main scene also smoke-runs headlessly (`--quit-after 180`) with ex
 
 These are real gaps, not passes:
 
-- **Visual rendering.** All automated work is headless. Room framing, typography, shader intensity, cursor art, responsive layout, transitions and the ending screen have **not** been looked at in a running window. They must be judged on a machine with a GPU.
-- **Audio mix.** Assets import and the audio graph is verified, but nothing was listened to. Balance, loop seams, crossfade smoothness and the limiter's behaviour under real playback need human ears.
-- **Feel and pacing.** Whether the prologue is frightening, whether typewriter speed is right, whether choices read clearly — untested.
-- **Manual interaction.** No human has clicked through the game. The suite drives code paths directly, not a mouse.
+- **Visual rendering.** All automated work is headless. Room framing, typography, shader intensity, cursor art, responsive layout, transitions and the ending screen have **not** been looked at in a running window. The five caretaker rooms, their parallax layers, the entity silhouette and the four CCTV stills are generated but have not been seen in-game; only the source plates were inspected as images.
+- **Audio mix.** Assets import and the audio graph is verified, but nothing was listened to. The five caretaker cues (`night_lobby`, `cctv_hum`, `entity_breath`, `task_chime`, `camera_switch`) have never been auditioned; balance, loop seams, crossfade smoothness and limiter behaviour need human ears.
+- **Feel and pacing.** Whether any chapter is frightening, whether duties become tedious, whether the director's pacing feels deliberate rather than random, whether typewriter speed is right — untested.
+- **Manual interaction.** No human has clicked through the game. The suite drives code paths directly, not a mouse; the Chapter 3 overlays were opened by direct calls, not by clicking their HUD buttons.
 - **Windows and Android exports.** No export templates or signing keystore were available; no binary was produced and no device was tested. Touch layout is implemented but unverified on hardware.
 - **Bengali review.** Key parity and rendering fallback are verified; translation quality and line breaking have not been reviewed by a native speaker.
 - **Long-session stability.** The suite runs for seconds. Multi-hour play, repeated save/load cycles on device, and memory growth were not profiled.
@@ -114,7 +118,7 @@ godot --headless --path . --editor --quit
 
 # 2. Run the suite
 godot --headless --path . tests/qa.tscn
-echo $?      # expect 0
+echo $?      # expect 0; QA SUMMARY: 1290 checks, 0 failures
 
 # 3. Read the machine-readable report
 cat ~/.local/share/godot/app_userdata/"WHO GOES THERE"/qa_output/report.json

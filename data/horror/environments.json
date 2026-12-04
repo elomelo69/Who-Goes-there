@@ -1,0 +1,18 @@
+{
+	"version": 1,
+	"defaults": {
+		"light": 1.0,
+		"damp": 0.0,
+		"screen": 1.0,
+		"door_open": 0.0,
+		"flicker": 0.0,
+		"sealed": 0.0
+	},
+	"rooms": {
+		"lobby": {"light": 0.72, "damp": 0.15},
+		"security_office": {"light": 0.85, "screen": 1.0},
+		"night_landing": {"light": 0.55, "flicker": 0.35, "sealed": 1.0},
+		"plant_room": {"light": 0.42, "damp": 0.55},
+		"sealed_4a": {"light": 0.18, "damp": 0.4, "sealed": 1.0}
+	}
+}

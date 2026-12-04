@@ -1,0 +1,170 @@
+{
+	"version": 1,
+	"encounters": [
+		{
+			"id": "lights_dip",
+			"weight": 10,
+			"min_intensity": 0,
+			"max_intensity": 58,
+			"cooldown": 95,
+			"intensity_delta": 2,
+			"sanity": -1,
+			"sfx": "buzz",
+			"caption": {
+				"en": "The lights dip once, as if the building had blinked.",
+				"bn": "আলো একবার নেমে যায়, যেন বাড়িটা একবার চোখ পিটপিট করল।"
+			},
+			"environment": {"light": 0.55}
+		},
+		{
+			"id": "pipe_knock",
+			"weight": 10,
+			"min_intensity": 0,
+			"max_intensity": 75,
+			"cooldown": 80,
+			"intensity_delta": 2,
+			"sanity": -1.5,
+			"sfx": "pipe_knock",
+			"caption": {
+				"en": "Three knocks inside the wall. Water does not knock like that.",
+				"bn": "দেয়ালের ভেতরে তিনটা ঠক। পানি এমন করে ঠকে না।"
+			}
+		},
+		{
+			"id": "footsteps_above",
+			"weight": 8,
+			"min_intensity": 10,
+			"max_intensity": 80,
+			"cooldown": 110,
+			"intensity_delta": 3,
+			"sanity": -2,
+			"sfx": "footsteps",
+			"caption": {
+				"en": "Someone walks across the floor above. This is the top floor.",
+				"bn": "উপরের তলায় কেউ হাঁটছে। এটা সবচেয়ে ওপরের তলা।"
+			}
+		},
+		{
+			"id": "lift_arrives",
+			"weight": 6,
+			"min_intensity": 15,
+			"max_intensity": 80,
+			"cooldown": 140,
+			"intensity_delta": 3,
+			"sanity": -1.5,
+			"sfx": "lift_chime",
+			"caption": {
+				"en": "The lift arrives at your floor. The doors stay closed.",
+				"bn": "লিফট তোমার তলায় এসে থামে। দরজা বন্ধই থাকে।"
+			}
+		},
+		{
+			"id": "whisper_name",
+			"weight": 5,
+			"min_intensity": 30,
+			"max_intensity": 100,
+			"cooldown": 150,
+			"intensity_delta": 3,
+			"sanity": -3,
+			"sfx": "whisper_1",
+			"caption": {
+				"en": "Your name, spoken from the other side of the wall, in your own voice.",
+				"bn": "দেয়ালের ওপার থেকে তোমার নাম, তোমার নিজের গলায়।"
+			}
+		},
+		{
+			"id": "monitor_static",
+			"weight": 5,
+			"min_intensity": 20,
+			"max_intensity": 100,
+			"cooldown": 100,
+			"intensity_delta": 2,
+			"sanity": -1,
+			"sfx": "static",
+			"caption": {
+				"en": "The monitor loses one camera for a second. It comes back on its own.",
+				"bn": "মনিটর এক সেকেন্ডের জন্য একটা ক্যামেরা হারায়। নিজে থেকেই ফিরে আসে।"
+			}
+		},
+		{
+			"id": "entity_doorway",
+			"weight": 4,
+			"min_intensity": 28,
+			"max_intensity": 100,
+			"cooldown": 180,
+			"intensity_delta": 5,
+			"sanity": -3,
+			"sfx": "stinger",
+			"entity_stage": 1,
+			"entity_appear": true,
+			"entity_node": "ch3_sighting_hall",
+			"caption": {
+				"en": "Someone is standing in the doorway. They are facing the wrong way.",
+				"bn": "দরজার চৌকাঠে কেউ দাঁড়িয়ে। তারা উল্টো দিকে মুখ করে আছে।"
+			}
+		},
+		{
+			"id": "entity_reflection",
+			"weight": 3,
+			"min_intensity": 42,
+			"max_intensity": 100,
+			"cooldown": 220,
+			"intensity_delta": 6,
+			"sanity": -3.5,
+			"sfx": "stinger",
+			"entity_stage": 2,
+			"entity_appear": true,
+			"entity_node": "ch3_sighting_office",
+			"caption": {
+				"en": "In the dark monitor, a figure stands behind you. There is no one behind you.",
+				"bn": "অন্ধকার মনিটরে তোমার পেছনে একটা অবয়ব। তোমার পেছনে কেউ নেই।"
+			}
+		},
+		{
+			"id": "sealed_knock",
+			"weight": 4,
+			"min_intensity": 30,
+			"max_intensity": 100,
+			"cooldown": 150,
+			"intensity_delta": 4,
+			"sanity": -2.5,
+			"sfx": "knock_three",
+			"requires": {"flag": "ch3_saw_sealed"},
+			"caption": {
+				"en": "Three knocks from inside 4A. The door is still sealed.",
+				"bn": "৪এ-এর ভেতর থেকে তিনটা ঠক। দরজা এখনও সিল করা।"
+			}
+		},
+		{
+			"id": "blackout",
+			"weight": 2,
+			"min_intensity": 55,
+			"max_intensity": 100,
+			"cooldown": 300,
+			"once": true,
+			"intensity_delta": 8,
+			"sanity": -4,
+			"sfx": "switch",
+			"caption": {
+				"en": "Every light in the building goes out at once. Somewhere, a door opens.",
+				"bn": "বাড়ির সব আলো একসঙ্গে নিভে যায়। কোথাও একটা দরজা খোলে।"
+			},
+			"environment": {"light": 0.05}
+		},
+		{
+			"id": "resident_call",
+			"weight": 3,
+			"min_intensity": 35,
+			"max_intensity": 100,
+			"cooldown": 190,
+			"intensity_delta": 4,
+			"sanity": -2,
+			"sfx": "phone_ping",
+			"requires": {"flag": "ch3_answer_complaint"},
+			"caption": {
+				"en": "The front desk phone rings once. The line is already open.",
+				"bn": "রিসেপশনের ফোন একবার বাজে। লাইন আগেই খোলা।"
+			}
+		}
+	]
+}

@@ -1,34 +1,93 @@
 class_name RoomView
 extends Control
 
-## Renders one room from data/rooms/rooms.json: background plate, weather
-## overlay and interactive hotspots. No room-specific code lives here, so new
-## chapters only add data.
+## Renders one room. Single-plate rooms use the older background path; the
+## caretaker rooms declare back/mid/fore layers and are composed behind a fixed
+## camera with a very small pointer parallax. Environmental light and flicker
+## are applied here, and an entity presence can be shown without changing the
+## hotspot data.
 
 signal action_requested(action: Dictionary)
 signal hover_label(label_text: String, active: bool)
 signal background_pressed
+signal entity_clicked(node_id: String)
+
+const ENTITY_PRESENCE := preload("res://scripts/game/entity_presence.gd")
 
 var room_id: String = ""
 
 var _bg: TextureRect
+var _mid: TextureRect
+var _fore: TextureRect
 var _material: ShaderMaterial
 var _rain: ColorRect
+var _fog: ColorRect
+var _light: ColorRect
 var _hotspot_layer: Control
+var _entity_layer: Control
 var _hotspots: Array[Hotspot] = []
 var _room_data: Dictionary = {}
 var _hotspots_visible: bool = true
+var _layers: bool = false
+var _parallax_target: Vector2 = Vector2.ZERO
+var _parallax_current: Vector2 = Vector2.ZERO
+var _environment: Dictionary = {}
+var _flicker_time: float = 0.0
+var _entity: EntityPresence
+var _dust: CPUParticles2D
+var _headless: bool = false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_headless = DisplayServer.get_name() == "headless"
 	_bg = UIKit.background("")
 	_material = _bg.material as ShaderMaterial
 	add_child(_bg)
 
+	_mid = _make_layer("Midground")
+	_fore = _make_layer("Foreground")
+
 	_rain = UIKit.rain_overlay(0.55)
 	_rain.modulate.a = 0.0
 	add_child(_rain)
+
+	_fog = UIKit.fog(0.12)
+	_fog.modulate.a = 0.0
+	add_child(_fog)
+
+	_dust = CPUParticles2D.new()
+	_dust.name = "DustMotes"
+	_dust.texture = load("res://assets/textures/ui/dust_mote.png")
+	_dust.amount = 28
+	_dust.lifetime = 11.0
+	_dust.preprocess = 6.0
+	_dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_dust.emission_rect_extents = Vector2(760, 420)
+	_dust.position = Vector2(800, 450)
+	_dust.direction = Vector2(0.1, -1.0)
+	_dust.spread = 55.0
+	_dust.gravity = Vector2(0, -2.5)
+	_dust.initial_velocity_min = 2.0
+	_dust.initial_velocity_max = 8.0
+	_dust.scale_amount_min = 0.25
+	_dust.scale_amount_max = 0.85
+	_dust.color = Color(0.92, 0.88, 0.78, 0.22)
+	_dust.emitting = false
+	add_child(_dust)
+
+	_light = ColorRect.new()
+	_light.name = "EnvironmentalLight"
+	_light.color = Color(0.015, 0.02, 0.024, 0.0)
+	_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(_light)
+	add_child(_light)
+
+	_entity_layer = Control.new()
+	_entity_layer.name = "EntityLayer"
+	_entity_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(_entity_layer)
+	add_child(_entity_layer)
 
 	_hotspot_layer = Control.new()
 	_hotspot_layer.name = "Hotspots"
@@ -39,21 +98,62 @@ func _ready() -> void:
 	gui_input.connect(_on_gui_input)
 	if Settings.applied.is_connected(_on_settings_applied) == false:
 		Settings.applied.connect(_on_settings_applied)
+	if EnvironmentController.room_changed.is_connected(_on_environment_changed) == false:
+		EnvironmentController.room_changed.connect(_on_environment_changed)
+
+
+func _make_layer(layer_name: String) -> TextureRect:
+	var node := TextureRect.new()
+	node.name = layer_name
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(node)
+	node.visible = false
+	add_child(node)
+	return node
 
 
 func show_room(room: String, data: Dictionary) -> void:
 	room_id = room
 	_room_data = data
 	var path := str(data.get("background", ""))
-	if ResourceLoader.exists(path):
-		_bg.texture = load(path)
+	var layers: Variant = data.get("layers", {})
+	_layers = typeof(layers) == TYPE_DICTIONARY and not (layers as Dictionary).is_empty()
+	if _dust:
+		_dust.emitting = _layers and not bool(Settings.get_value("reduce_motion"))
+	var back_path := path
+	if _layers:
+		back_path = str((layers as Dictionary).get("back", path))
+	if ResourceLoader.exists(back_path):
+		_bg.texture = load(back_path)
 	else:
-		push_error("RoomView: missing background '%s' for room '%s'" % [path, room])
+		push_error("RoomView: missing background '%s' for room '%s'" % [back_path, room])
+	if _layers:
+		_mid.texture = _texture_or_null(str((layers as Dictionary).get("mid", "")))
+		_fore.texture = _texture_or_null(str((layers as Dictionary).get("fore", "")))
+		_mid.visible = _mid.texture != null
+		_fore.visible = _fore.texture != null
+	else:
+		_mid.visible = false
+		_fore.visible = false
+	hide_entity()
 	var weather := str(data.get("weather", ""))
 	_rain.modulate.a = 1.0 if weather == "rain" else 0.0
+	_fog.modulate.a = clampf(float(data.get("fog", 0.0)), 0.0, 1.0) if not _layers else 0.16
 	_rebuild_hotspots()
 	set_sanity(GameState.sanity_ratio())
-	_material.set_shader_parameter("breathing", 0.0 if bool(Settings.get_value("reduce_motion")) else 0.35)
+	if EnvironmentController:
+		apply_environment(EnvironmentController.room_state(room))
+	_material.set_shader_parameter("breathing", 0.0 if bool(Settings.get_value("reduce_motion")) else 0.3)
+	_parallax_target = Vector2.ZERO
+	_parallax_current = Vector2.ZERO
+
+
+func _texture_or_null(path: String) -> Texture2D:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return load(path)
 
 
 func _rebuild_hotspots() -> void:
@@ -103,8 +203,8 @@ func refresh_labels() -> void:
 func set_sanity(ratio: float) -> void:
 	if _material:
 		_material.set_shader_parameter("sanity", clampf(ratio, 0.0, 1.0))
-		_material.set_shader_parameter("grain_amount", 0.028 + (1.0 - ratio) * 0.03)
-		_material.set_shader_parameter("vignette_strength", 0.5 + (1.0 - ratio) * 0.35)
+		_material.set_shader_parameter("grain_amount", 0.024 + (1.0 - ratio) * 0.025)
+		_material.set_shader_parameter("vignette_strength", 0.46 + (1.0 - ratio) * 0.3)
 
 
 func set_hotspot_visibility(on: bool) -> void:
@@ -113,10 +213,119 @@ func set_hotspot_visibility(on: bool) -> void:
 		hotspot.set_reveal(on)
 
 
+# ---------------------------------------------------------------------------
+# Layered camera and environment
+# ---------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if _layers and not _headless and not bool(Settings.get_value("reduce_motion")):
+		var viewport_size := get_viewport_rect().size
+		if viewport_size.x > 1.0 and viewport_size.y > 1.0:
+			var mouse := get_viewport().get_mouse_position() / viewport_size
+			var target := Vector2((mouse.x - 0.5) * 2.0, (mouse.y - 0.5) * 2.0)
+			_parallax_target = target.limit_length(1.0)
+		_parallax_current = _parallax_current.lerp(_parallax_target, clampf(delta * 2.2, 0.0, 1.0))
+		_shift(_bg, -_parallax_current * 4.0)
+		_shift(_mid, -_parallax_current * 11.0)
+		_shift(_fore, -_parallax_current * 22.0)
+	_flicker_time += delta
+	if _light and float(_environment.get("flicker", 0.0)) > 0.0:
+		var amount := float(_environment.get("flicker", 0.0))
+		var base := clampf(1.0 - float(_environment.get("light", 1.0)), 0.0, 1.0)
+		if bool(Settings.get_value("reduce_flashing")):
+			_light.color.a = base * 0.55
+		else:
+			var wobble := 0.5 + 0.5 * sin(_flicker_time * 9.3) * sin(_flicker_time * 1.7)
+			_light.color.a = clampf(base * (0.45 + wobble * 0.25 * amount), 0.0, 0.85)
+
+
+func _shift(rect: TextureRect, delta: Vector2) -> void:
+	if rect == null:
+		return
+	rect.offset_left = delta.x
+	rect.offset_right = delta.x
+	rect.offset_top = delta.y
+	rect.offset_bottom = delta.y
+
+
+func apply_environment(state: Dictionary) -> void:
+	_environment = state.duplicate(true)
+	var light := clampf(float(state.get("light", 1.0)), 0.0, 1.0)
+	var damp := clampf(float(state.get("damp", 0.0)), 0.0, 1.0)
+	var tint := Color(0.84 - damp * 0.16, 0.9 - damp * 0.06, 0.94, 1.0)
+	_bg.modulate = Color(tint.r * (0.5 + light * 0.5), tint.g * (0.5 + light * 0.5), tint.b * (0.5 + light * 0.5), 1.0)
+	_mid.modulate = _bg.modulate
+	_fore.modulate = Color(tint.r * 0.9, tint.g * 0.92, tint.b * 0.94, 1.0)
+	if _rain:
+		_rain.modulate.a = clampf(float(_room_data.get("rain", 0.0)) if _room_data.has("rain") else (1.0 if str(_room_data.get("weather", "")) == "rain" else 0.0), 0.0, 1.0)
+	if _light:
+		_light.color.a = clampf((1.0 - light) * 0.58, 0.0, 0.82)
+		_light.color = Color(0.012, 0.016, 0.02, _light.color.a)
+
+
+func _on_environment_changed(changed_room: String, state: Dictionary) -> void:
+	if changed_room == room_id:
+		apply_environment(state)
+
+
+# ---------------------------------------------------------------------------
+# Entity
+# ---------------------------------------------------------------------------
+
+func show_entity(display_name: String, node_id: String) -> void:
+	hide_entity()
+	if node_id.is_empty():
+		return
+	var anchor := Vector2(0.56, 0.34)
+	var scale_value := 1.0
+	var raw: Variant = _room_data.get("entity_anchor", [])
+	if typeof(raw) == TYPE_ARRAY and (raw as Array).size() >= 3:
+		anchor = Vector2(float((raw as Array)[0]), float((raw as Array)[1]))
+		scale_value = float((raw as Array)[2])
+	_entity = ENTITY_PRESENCE.new()
+	_entity.name = "EntityPresence"
+	_entity.configure(display_name, node_id, anchor, scale_value)
+	UIKit.fill(_entity)
+	_entity.activated.connect(_on_entity_activated)
+	_entity.hover_state.connect(_on_hotspot_hover_raw)
+	_entity_layer.add_child(_entity)
+
+
+func hide_entity() -> void:
+	if _entity and is_instance_valid(_entity):
+		_entity.queue_free()
+	_entity = null
+
+
+func has_entity() -> bool:
+	return _entity != null and is_instance_valid(_entity)
+
+
+func _on_entity_activated(node_id: String) -> void:
+	hide_entity()
+	entity_clicked.emit(node_id)
+
+
+func _on_hotspot_hover_raw(text: String, active: bool) -> void:
+	hover_label.emit(text, active)
+
+
+# ---------------------------------------------------------------------------
+# Input and hotspots
+# ---------------------------------------------------------------------------
+
 func _on_settings_applied() -> void:
 	if _material:
-		_material.set_shader_parameter("breathing", 0.0 if bool(Settings.get_value("reduce_motion")) else 0.35)
+		_material.set_shader_parameter("breathing", 0.0 if bool(Settings.get_value("reduce_motion")) else 0.3)
+	if _dust:
+		_dust.emitting = _layers and not bool(Settings.get_value("reduce_motion"))
 	set_hotspot_visibility(bool(Settings.get_value("show_hotspots")))
+	if bool(Settings.get_value("reduce_motion")):
+		_parallax_target = Vector2.ZERO
+		_parallax_current = Vector2.ZERO
+		_shift(_bg, Vector2.ZERO)
+		_shift(_mid, Vector2.ZERO)
+		_shift(_fore, Vector2.ZERO)
 
 
 func _on_hotspot_activated(hotspot_id: String) -> void:

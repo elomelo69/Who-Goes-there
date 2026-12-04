@@ -10,6 +10,9 @@ const PAUSE_SCENE := preload("res://scenes/game/pause_menu.tscn")
 const PHONE_SCENE := preload("res://scenes/game/phone_overlay.tscn")
 const JOURNAL_SCENE := preload("res://scenes/game/journal_overlay.tscn")
 const ITEM_SCENE := preload("res://scenes/game/item_inspector.tscn")
+const TASKS_OVERLAY := preload("res://scripts/game/tasks_overlay.gd")
+const CCTV_OVERLAY := preload("res://scripts/game/cctv_overlay.gd")
+const EVIDENCE_OVERLAY := preload("res://scripts/game/evidence_overlay.gd")
 
 @onready var room_view: RoomView = $RoomView
 @onready var hud: GameHUD = $Interface/HUD
@@ -26,6 +29,10 @@ var _pause: Control
 var _phone: Control
 var _journal: Control
 var _inspector: Control
+var _tasks: Control
+var _cctv: Control
+var _evidence: Control
+var _last_encounter: float = -100.0
 var _navigating: bool = false
 var _ending_started: bool = false
 var _auto_timer: Timer
@@ -69,6 +76,8 @@ func _begin() -> void:
 			push_error("GameController: failed to resume session")
 	hud.set_clock(GameState.clock)
 	_restart_whisper_timer()
+	if GameState.chapter_id == "chapter_3":
+		_begin_shift()
 
 
 func _exit_tree() -> void:
@@ -135,6 +144,15 @@ func _connect_signals() -> void:
 	Settings.applied.connect(_on_settings_applied)
 	Loc.language_changed.connect(_on_language_changed)
 	GameState.clock_changed.connect(_on_clock_changed)
+	hud.tasks_pressed.connect(_open_tasks)
+	hud.cctv_pressed.connect(_open_cctv)
+	hud.evidence_pressed.connect(_open_evidence)
+	room_view.entity_clicked.connect(_on_entity_clicked)
+	HorrorDirector.encounter_triggered.connect(_on_encounter)
+	EntityController.appeared.connect(_on_entity_appeared)
+	EntityController.withdrew.connect(_on_entity_withdrew)
+	ShiftTasks.task_completed.connect(_on_task_completed)
+	CCTVSystem.anomaly_logged.connect(_on_cctv_anomaly)
 
 
 # ---------------------------------------------------------------------------
@@ -160,6 +178,14 @@ func _display_room(room_id: String) -> void:
 	hud.set_inventory(GameState.inventory, _items)
 	hud.set_clock(GameState.clock)
 	hud.set_bottom_visible(not dialogue.visible)
+	var shift := GameState.chapter_id == "chapter_3"
+	hud.set_shift_visible(shift)
+	if shift:
+		hud.set_task_progress(ShiftTasks.required_completed_count(), ShiftTasks.required_total())
+		var state := EnvironmentController.room_state(room_id)
+		room_view.apply_environment(state)
+		if EntityController.is_active() and EntityController.active_room() == room_id:
+			room_view.show_entity(EntityController.guise_name(), EntityController.active_node())
 	_apply_sanity()
 
 
@@ -230,6 +256,8 @@ func _navigate(room_id: String, set_flag: String = "") -> void:
 func _on_node_entered(view: Dictionary) -> void:
 	if not is_inside_tree():
 		return
+	HorrorDirector.set_context("dialogue")
+	room_view.hide_entity()
 	var view_room := str(view.get("room", _current_room))
 	if view_room != _current_room and _rooms.has(view_room):
 		_display_room(view_room)
@@ -258,6 +286,7 @@ func _advance() -> void:
 		dialogue.hide_panel()
 		hud.set_bottom_visible(true)
 		hud.set_inventory(GameState.inventory, _items)
+		HorrorDirector.set_context("exploration")
 
 
 func _on_choice_selected(index: int) -> void:
@@ -287,6 +316,12 @@ func _on_action_requested(action: Dictionary) -> void:
 			_navigate(str(action.get("room", "")), str(action.get("set_flag", "")))
 		"phone":
 			_open_phone()
+		"cctv":
+			_open_cctv()
+		"tasks":
+			_open_tasks()
+		"evidence":
+			_open_evidence()
 		_:
 			push_warning("GameController: unknown action '%s'" % kind)
 
@@ -386,6 +421,64 @@ func _on_hover_label(text: String, active: bool) -> void:
 		hud.hide_hover()
 
 
+func _begin_shift() -> void:
+	if GameState.run_seed == 0 or GameState.director_state.is_empty():
+		HorrorDirector.start_shift()
+		ShiftTasks.start_shift()
+		EntityController.reset()
+		EnvironmentController.reset()
+	else:
+		HorrorDirector.resume_shift()
+		if GameState.task_state.is_empty():
+			ShiftTasks.start_shift()
+	HorrorDirector.set_context("exploration")
+	hud.set_task_progress(ShiftTasks.required_completed_count(), ShiftTasks.required_total())
+
+
+func _on_encounter(encounter: Dictionary) -> void:
+	_last_encounter = Time.get_ticks_msec() / 1000.0
+	var sfx := str(encounter.get("sfx", ""))
+	if not sfx.is_empty():
+		Narrative.play_alias(sfx, -8.0)
+	var caption := Loc.resolve(encounter.get("caption", ""), "")
+	if not caption.is_empty():
+		hud.show_ambient(caption)
+	if _rooms.has(_current_room):
+		room_view.apply_environment(EnvironmentController.room_state(_current_room))
+	if EntityController.is_active() and EntityController.active_room() == _current_room:
+		room_view.show_entity(EntityController.guise_name(), EntityController.active_node())
+
+
+func _on_entity_appeared(_guise: Dictionary, room_id: String, node_id: String) -> void:
+	if room_id != _current_room or node_id.is_empty():
+		return
+	room_view.show_entity(EntityController.guise_name(), node_id)
+	Audio.play_sfx("res://assets/audio/ambience/entity_breath.wav", -15.0, 0.05, false)
+
+
+func _on_entity_withdrew() -> void:
+	room_view.hide_entity()
+
+
+func _on_entity_clicked(node_id: String) -> void:
+	if Narrative.has_story_node(node_id):
+		Narrative.enter_node(node_id)
+
+
+func _on_task_completed(task: Dictionary) -> void:
+	var title := Loc.resolve(task.get("title", ""), "")
+	hud.show_toast(Loc.t("tasks.completed") % title)
+	hud.set_task_progress(ShiftTasks.required_completed_count(), ShiftTasks.required_total())
+	Audio.play_sfx("res://assets/audio/sfx/task_chime.wav", -14.0, 0.0, false)
+	SaveManager.checkpoint()
+
+
+func _on_cctv_anomaly(_camera_id: String, note: String) -> void:
+	hud.show_toast(Loc.t("cctv.logged"))
+	if not note.is_empty():
+		hud.show_ambient(note)
+
+
 func _restart_whisper_timer() -> void:
 	if _whisper_timer == null:
 		return
@@ -449,8 +542,49 @@ func _open_journal() -> void:
 	_journal = JOURNAL_SCENE.instantiate()
 	_journal.configure(GameState.journal)
 	overlay_layer.add_child(_journal)
+	HorrorDirector.set_context("task")
 	_journal.closed.connect(func() -> void:
 		_journal = null
+		if not get_tree().paused:
+			HorrorDirector.set_context("exploration")
+	)
+
+
+func _open_tasks() -> void:
+	if _tasks and is_instance_valid(_tasks):
+		return
+	_tasks = TASKS_OVERLAY.new()
+	_tasks.configure(ShiftTasks.all_tasks(), ShiftTasks.completed())
+	overlay_layer.add_child(_tasks)
+	HorrorDirector.set_context("task")
+	_tasks.closed.connect(func() -> void:
+		_tasks = null
+		HorrorDirector.set_context("exploration")
+	)
+
+
+func _open_evidence() -> void:
+	if _evidence and is_instance_valid(_evidence):
+		return
+	_evidence = EVIDENCE_OVERLAY.new()
+	_evidence.configure(EvidenceManager.collected_entries())
+	overlay_layer.add_child(_evidence)
+	HorrorDirector.set_context("task")
+	_evidence.closed.connect(func() -> void:
+		_evidence = null
+		HorrorDirector.set_context("exploration")
+	)
+
+
+func _open_cctv() -> void:
+	if _cctv and is_instance_valid(_cctv):
+		return
+	_cctv = CCTV_OVERLAY.new()
+	overlay_layer.add_child(_cctv)
+	HorrorDirector.set_context("cctv")
+	_cctv.closed.connect(func() -> void:
+		_cctv = null
+		HorrorDirector.set_context("exploration")
 	)
 
 
@@ -525,3 +659,5 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	GameState.playtime += delta
+	if GameState.chapter_id == "chapter_3" and HorrorDirector.is_active():
+		HorrorDirector.simulate(delta)

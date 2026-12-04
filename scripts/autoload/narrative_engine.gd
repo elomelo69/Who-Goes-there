@@ -53,6 +53,9 @@ const SFX_ALIASES := {
 	"phone_ping": "res://assets/audio/sfx/phone_ping.wav",
 	"phone_dial": "res://assets/audio/sfx/phone_dial.wav",
 	"lift_chime": "res://assets/audio/sfx/lift_chime.wav",
+	"camera_switch": "res://assets/audio/sfx/camera_switch.wav",
+	"task_chime": "res://assets/audio/sfx/task_chime.wav",
+	"entity_breath": "res://assets/audio/ambience/entity_breath.wav",
 	"pipe_knock": "res://assets/audio/sfx/pipe_knock.wav",
 	"buzz": "res://assets/audio/ambience/fluorescent_buzz.wav",
 }
@@ -397,6 +400,26 @@ func apply_effects(effects: Variant) -> void:
 				)
 			"checkpoint":
 				checkpoint_requested.emit()
+			"task":
+				ShiftTasks.complete(str(e.get("id", "")))
+			"evidence":
+				EvidenceManager.collect(str(e.get("id", "")))
+			"cctv_log":
+				var camera_id := str(e.get("camera", ""))
+				var note := Loc.resolve(e.get("note", ""), "")
+				CCTVSystem.log_anomaly(camera_id, note)
+			"environment":
+				EnvironmentController.set_value(
+					str(e.get("room", GameState.room_id)),
+					str(e.get("key", "")),
+					e.get("value", 0.0)
+				)
+			"entity_stage":
+				EntityController.set_stage(int(e.get("stage", 1)))
+			"entity_withdraw":
+				EntityController.withdraw()
+			"intensity":
+				HorrorDirector.add_intensity(float(e.get("amount", 0.0)))
 			_:
 				push_warning("Narrative: unknown effect type '%s'" % str(e.get("type", "")))
 
@@ -442,6 +465,24 @@ func evaluate(condition: Variant) -> bool:
 			"chapter_unlocked":
 				if not GameState.unlocked_chapters.has(str(value)):
 					return false
+			"task_done":
+				if not ShiftTasks.is_done(str(value)):
+					return false
+			"evidence":
+				if not EvidenceManager.has(str(value)):
+					return false
+			"evidence_count":
+				if EvidenceManager.count() < int(value):
+					return false
+			"entity_stage":
+				if EntityController.stage() < int(value):
+					return false
+			"intensity_above":
+				if HorrorDirector.intensity() <= float(value):
+					return false
+			"cctv_logged":
+				if not CCTVSystem.logged_camera(str(value)):
+					return false
 			"all":
 				if typeof(value) == TYPE_ARRAY:
 					for sub: Variant in value:
@@ -469,10 +510,20 @@ func _requires_hint(requires: Variant) -> String:
 	if typeof(requires) != TYPE_DICTIONARY:
 		return ""
 	var req: Dictionary = requires
+	for group: String in ["all", "any"]:
+		if req.has(group) and typeof(req[group]) == TYPE_ARRAY:
+			for sub: Variant in req[group]:
+				var hint := _requires_hint(sub)
+				if not hint.is_empty() and hint != Loc.t("choice.locked"):
+					return hint
 	if req.has("item"):
 		return Loc.t("choice.requires_item")
 	if req.has("sanity_below") or req.has("sanity_above"):
 		return Loc.t("choice.requires_composure")
+	if req.has("task_done"):
+		return Loc.t("choice.requires_task")
+	if req.has("evidence") or req.has("evidence_count"):
+		return Loc.t("choice.requires_evidence")
 	return Loc.t("choice.locked")
 
 

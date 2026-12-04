@@ -48,14 +48,46 @@ Not delivered in this phase, carried forward honestly:
 
 ---
 
-## Phase 3 — "The Tenant Below"
+## Phase 3 — "Night Shift" ✅ (complete)
 
-- [ ] Chapter 3 graph, converging the Chapter 2 branches
-- [ ] Basement and sub-basement rooms
-- [ ] The building's history told through documents and recorded calls
-- [ ] Final five endings, with an epilogue that reflects accumulated choices
-- [ ] Credits sequence assembled from the player's route
-- [ ] Full-game save migration and chapter replay
+Delivered on `phase-3/night-shift`:
+
+- [x] 68-node Night Shift graph, entered from all three Chapter 2 outcomes plus a default lobby entry
+- [x] Five layered caretaker rooms: lobby, security office, fourth-floor landing, plant room and sealed 4A
+- [x] Six new autoload systems: `HorrorDirector`, `EntityController`, `EnvironmentController`, `ShiftTasks`, `EvidenceManager`, `CCTVSystem`
+- [x] Seeded horror director with intensity bands, 15-sanity fairness floor, per-event cooldowns, four-event history and context suppression
+- [x] Eleven encounters, three entity stages, per-room environment state and room-bound sightings
+- [x] Seven duties (five required), report lock, full-report evidence lock, duty sheet overlay
+- [x] CCTV console with four feeds, anomaly logging and camera-three evidence; evidence board with eight documents and related links
+- [x] Five endings: Daybreak, The Report, The New Tenant, Sealed and Resignation
+- [x] HUD duties/CCTV/evidence actions and Chapter 2 → Chapter 3 Continue flow
+- [x] Layered `RoomView` with parallax, tint, flicker, entity silhouette and legacy-plate fallback
+- [x] Five new ambience/SFX cues; generated room layers and four CCTV stills
+- [x] Horror intensity and reduce-flashing settings
+- [x] 1,290-check headless QA suite, 0 failures, including a live Chapter 3 scene boot and all five endings
+
+Not delivered in this phase, carried forward honestly:
+
+- [ ] Human visual, audio and device review of the caretaker rooms, entity and CCTV presentation
+- [ ] Bespoke animation for door seals, lift doors and monitor changes (state changes are currently light/tint/flicker)
+- [ ] Native-speaker Bengali review of the caretaker text
+- [ ] Expanded save slots with thumbnails
+- [ ] Room map and a physical evidence wall (the evidence board is a list)
+- [ ] Controller navigation for the new overlays
+- [ ] Windows/Android exports and device profiling
+
+---
+
+## Phase 4 — Polish and release
+
+- [ ] Human visual/audio pass; tune framing, light intensity and mix on real hardware
+- [ ] Animation pass for doors, monitors, entity entrance/withdrawal
+- [ ] Save migration tests across all three chapters
+- [ ] Accessibility pass: subtitle size, overlay focus order, colour-independent CCTV cues
+- [ ] Native Bengali review and line-break tuning
+- [ ] Windows and Android signed builds, device matrix
+- [ ] Store page, content warning and trailer capture
+- [ ] Optional: chapter recap cards and ending-gallery epilogues
 
 ---
 

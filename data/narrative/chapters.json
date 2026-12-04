@@ -68,8 +68,35 @@
 			"order": 3,
 			"title_key": "chapter.ch3.title",
 			"subtitle_key": "chapter.ch3.subtitle",
-			"coming_soon": true,
-			"unlocked": false
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_3.json",
+			"start": "ch3_lobby_intro",
+			"start_room": "lobby",
+			"clock": "23:00",
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "outcome_ch2_signed"
+					},
+					"node": "ch3_arrive_signed"
+				},
+				{
+					"requires": {
+						"flag": "outcome_ch2_erased"
+					},
+					"node": "ch3_arrive_erased"
+				},
+				{
+					"requires": {
+						"flag": "outcome_ch2_below"
+					},
+					"node": "ch3_arrive_below"
+				},
+				{
+					"requires": {},
+					"node": "ch3_lobby_intro"
+				}
+			]
 		}
 	]
 }

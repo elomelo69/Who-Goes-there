@@ -517,6 +517,55 @@ def pipe_knock(seed=340):
     return out
 
 
+def night_lobby(dur=24.0, seed=350):
+    t = time_axis(dur)
+    out = np.zeros_like(t)
+    for f, a in [(41.2, 0.16), (61.7, 0.09), (82.4, 0.05)]:
+        out += a * np.sin(2 * np.pi * f * t) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.07 * t))
+    rain = bandpass(white(dur, seed), 700, 5200) * 0.055
+    out += rain
+    for k, at in enumerate([6.0, 15.5]):
+        idx = int(at * SR)
+        seg = tone(523.25, 2.0, 0.05, tau=0.8)[: int(1.2 * SR)]
+        end = min(len(out), idx + len(seg))
+        out[idx:end] += seg[: end - idx]
+    return loopify(reverb(out, decay=1.8, mix=0.3, seed=seed + 2), 2.0)
+
+
+def cctv_hum(dur=12.0, seed=360):
+    t = time_axis(dur)
+    out = np.zeros_like(t)
+    for f, a in [(60.0, 0.12), (120.0, 0.05), (180.0, 0.02)]:
+        out += a * np.sin(2 * np.pi * f * t)
+    out += bandpass(white(dur, seed), 900, 4200) * 0.018
+    out *= 0.9 + 0.1 * np.sin(2 * np.pi * 0.33 * t)
+    return loopify(out, 1.0)
+
+
+def entity_breath(dur=14.0, seed=370):
+    t = time_axis(dur)
+    envelope = 0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * t - np.pi / 2)
+    noise = bandpass(white(dur, seed), 120, 900) * 0.16
+    out = noise * (envelope ** 2)
+    out += lowpass(white(dur, seed + 1), 90) * 0.05
+    return loopify(reverb(out, decay=1.4, mix=0.4, seed=seed + 3), 1.6)
+
+
+def task_chime():
+    dur = 1.8
+    out = tone(659.25, dur, 0.10, tau=0.45) + tone(987.77, dur, 0.06, tau=0.35)
+    out[: int(0.015 * SR)] *= np.linspace(0, 1, int(0.015 * SR))
+    return out
+
+
+def camera_switch(seed=380):
+    dur = 0.7
+    out = bandpass(white(dur, seed), 1200, 6000) * decay_env(int(dur * SR), 0.001, 0.06) * 0.25
+    click = tone(220.0, 0.08, 0.08, tau=0.03)
+    out[: click.size] += click
+    return out
+
+
 def main():
     write("ambience/room_drone.wav", room_drone(), peak=0.55, stereo_spread=0.011)
     write("ambience/menu_drone.wav", menu_drone(), peak=0.6, stereo_spread=0.013)
@@ -527,6 +576,9 @@ def main():
     write("ambience/stairwell_hum.wav", stairwell_hum(), peak=0.5, stereo_spread=0.012)
     write("ambience/fluorescent_buzz.wav", fluorescent_buzz(), peak=0.28)
     write("ambience/neighbor_tv.wav", neighbor_tv(), peak=0.34, stereo_spread=0.018)
+    write("ambience/night_lobby.wav", night_lobby(), peak=0.42, stereo_spread=0.014)
+    write("ambience/cctv_hum.wav", cctv_hum(), peak=0.22)
+    write("ambience/entity_breath.wav", entity_breath(), peak=0.3, stereo_spread=0.02)
 
     write("music/prologue_theme.wav", room_drone(30.0, 33), peak=0.42, stereo_spread=0.02)
 
@@ -553,6 +605,8 @@ def main():
     write("sfx/phone_dial.wav", phone_dial(), peak=0.35)
     write("sfx/lift_chime.wav", lift_chime(), peak=0.5)
     write("sfx/pipe_knock.wav", pipe_knock(), peak=0.6)
+    write("sfx/task_chime.wav", task_chime(), peak=0.4)
+    write("sfx/camera_switch.wav", camera_switch(), peak=0.35)
 
     write("ui/hover.wav", ui_hover(), peak=0.35)
     write("ui/click.wav", ui_click(), peak=0.5)

@@ -32,6 +32,17 @@ var endings: Array[String] = []
 var playtime: float = 0.0
 var clock: String = "03:13"
 var autosave_enabled: bool = true
+# Night-shift systems. These live here so one checksummed save captures the
+# whole run: seeded horror, entity progress, room damage, duties and evidence.
+var run_seed: int = 0
+var horror_intensity: float = 0.0
+var director_state: Dictionary = {}
+var entity_state: Dictionary = {}
+var environment_state: Dictionary = {}
+var task_state: Dictionary = {}
+var evidence: Array[String] = []
+var cctv_logs: Array[Dictionary] = []
+var seen_encounters: Array[String] = []
 var pending_ending: Dictionary = {}
 var last_room_name: String = ""
 
@@ -54,6 +65,15 @@ func reset_new_game() -> void:
 	playtime = 0.0
 	pending_ending = {}
 	last_room_name = ""
+	run_seed = 0
+	horror_intensity = 0.0
+	director_state = {}
+	entity_state = {}
+	environment_state = {}
+	task_state = {}
+	evidence.clear()
+	cctv_logs.clear()
+	seen_encounters.clear()
 	inventory_changed.emit(inventory.duplicate())
 	sanity_changed.emit(sanity)
 	clock_changed.emit(clock)
@@ -229,6 +249,15 @@ func serialize() -> Dictionary:
 		"endings": endings.duplicate(),
 		"playtime": playtime,
 		"clock": clock,
+		"run_seed": run_seed,
+		"horror_intensity": horror_intensity,
+		"director_state": director_state.duplicate(true),
+		"entity_state": entity_state.duplicate(true),
+		"environment_state": environment_state.duplicate(true),
+		"task_state": task_state.duplicate(true),
+		"evidence": evidence.duplicate(),
+		"cctv_logs": cctv_logs.duplicate(true),
+		"seen_encounters": seen_encounters.duplicate(),
 	}
 
 
@@ -249,6 +278,15 @@ func deserialize(data: Dictionary) -> void:
 	endings = _safe_string_array(data.get("endings"))
 	playtime = maxf(0.0, float(data.get("playtime", 0.0)))
 	clock = str(data.get("clock", "03:13"))
+	run_seed = int(data.get("run_seed", 0))
+	horror_intensity = clampf(float(data.get("horror_intensity", 0.0)), 0.0, 100.0)
+	director_state = _safe_dict(data.get("director_state"))
+	entity_state = _safe_dict(data.get("entity_state"))
+	environment_state = _safe_dict(data.get("environment_state"))
+	task_state = _safe_dict(data.get("task_state"))
+	evidence = _safe_string_array(data.get("evidence"))
+	cctv_logs = _safe_dict_array(data.get("cctv_logs"))
+	seen_encounters = _safe_string_array(data.get("seen_encounters"))
 	pending_ending = {}
 	inventory_changed.emit(inventory.duplicate())
 	sanity_changed.emit(sanity)

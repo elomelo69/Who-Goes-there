@@ -20,6 +20,7 @@ const SLIDER_LABELS := {
 	"ambience_volume": "settings.ambience",
 	"ui_volume": "settings.ui",
 	"text_speed": "settings.text",
+	"horror_intensity": "settings.horror",
 }
 
 var _sliders: Dictionary = {}
@@ -196,7 +197,9 @@ func _build_display(parent: VBoxContainer) -> void:
 func _build_game(parent: VBoxContainer) -> void:
 	var body := _section(parent, "settings.section_game")
 	_slider_row(body, "text_speed", 10.0, 90.0, 1.0, " CPS")
+	_slider_row(body, "horror_intensity", 0.1, 1.0, 0.05, "%")
 	_toggle_row(body, "reduce_motion", "settings.motion")
+	_toggle_row(body, "reduce_flashing", "settings.flashing")
 	_toggle_row(body, "show_hotspots", "settings.hotspots")
 	_toggle_row(body, "custom_cursor", "settings.cursor")
 

@@ -1,0 +1,1451 @@
+{
+	"chapter": "chapter_3",
+	"title": "Night Shift",
+	"start": "ch3_lobby_intro",
+	"start_room": "lobby",
+	"clock": "23:00",
+	"nodes": {
+		"ch3_arrive_signed": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "23:00",
+			"text": {
+				"en": "The employment office called you this afternoon. By evening, the building had already put your name in the night log.\n\nThe page above tonight's is dated tomorrow. You do not remember writing either of them.",
+				"bn": "নিয়োগ অফিস আজ বিকেলে ফোন করেছিল। সন্ধ্যা নাগাদ বাড়িটা রাতের খাতায় তোমার নাম বসিয়ে দিয়েছে।\n\nআজকের উপরের পাতার তারিখ কাল। কোনোটাই তুমি লিখেছ বলে মনে পড়ে না।"
+			},
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "ledger_page"
+				}
+			],
+			"next": "ch3_desk"
+		},
+		"ch3_arrive_erased": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "23:00",
+			"text": {
+				"en": "There is no 4A on the building plan. There is no fourth-floor button in the lift. The caretaker's uniform still fits you, and the key ring still has a key stamped 4A.\n\nYour first duty is at the front desk.",
+				"bn": "বাড়ির নকশায় ৪এ নেই। লিফটে চতুর্থ তলার বোতাম নেই। কেয়ারটেকারের ইউনিফর্ম তোমার গায়ে ঠিক বসে, আর চাবির রিংয়ে ৪এ লেখা একটা চাবি এখনও আছে।\n\nতোমার প্রথম দায়িত্ব রিসেপশনে।"
+			},
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "fuse_4a"
+				}
+			],
+			"next": "ch3_desk"
+		},
+		"ch3_arrive_below": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "23:00",
+			"text": {
+				"en": "You came up from the sublevel at 22:58 and locked the door behind you. The stairwell above it should not exist.\n\nThe lobby is dry. Your shoes are wet. The night log is open at tonight's date.",
+				"bn": "তুমি ২২:৫৮-এ উপস্তর থেকে উঠে এসে পেছনের দরজা লক করেছ। তার উপরে যে সিঁড়ি আছে, তা থাকার কথা নয়।\n\nলবি শুকনো। তোমার জুতা ভেজা। রাতের খাতা আজকের তারিখে খোলা।"
+			},
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "boiler_reading"
+				}
+			],
+			"next": "ch3_desk"
+		},
+		"ch3_lobby_intro": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "23:00",
+			"sfx": [
+				"door_creak"
+			],
+			"text": {
+				"en": "23:00. The building is yours until six.\n\nFour floors, sixteen flats, one sealed door. The previous caretaker left a duty sheet, a key ring and a note in capitals: DO NOT SIGN THE LOG TWICE.",
+				"bn": "২৩:০০। ছটা পর্যন্ত বাড়িটা তোমার দায়িত্বে।\n\nচার তলা, ষোলোটা ফ্ল্যাট, একটা সিল করা দরজা। আগের কেয়ারটেকার রেখে গেছেন একটা ডিউটি শিট, একটা চাবির রিং আর বড় হাতে লেখা একটা নোট: খাতায় দুবার সই করো না।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Read the duty sheet.",
+						"bn": "ডিউটি শিট পড়ো।"
+					},
+					"next": "ch3_duty"
+				},
+				{
+					"text": {
+						"en": "Go to the front desk.",
+						"bn": "রিসেপশনে যাও।"
+					},
+					"next": "ch3_desk"
+				},
+				{
+					"text": {
+						"en": "Stand still and listen.",
+						"bn": "স্থির হয়ে কান পেতে শোনো।"
+					},
+					"next": "ch3_listen_lobby"
+				}
+			]
+		},
+		"ch3_duty": {
+			"type": "narration",
+			"room": "lobby",
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch3_read_duty",
+					"value": true
+				},
+				{
+					"type": "journal",
+					"id": "duty_sheet",
+					"title": {
+						"en": "Duty sheet",
+						"bn": "ডিউটি শিট"
+					},
+					"body": {
+						"en": "Sign in. Check all four cameras. Inspect the fuse board. Patrol the fourth floor. Log one confirmed anomaly. Do not enter 4A.",
+						"bn": "সই করো। চারটা ক্যামেরা দেখো। ফিউজ বোর্ড দেখো। চতুর্থ তলায় টহল দাও। একটা নিশ্চিত অস্বাভাবিকতা লিপিবদ্ধ করো। ৪এ-তে ঢুকো না।"
+					}
+				}
+			],
+			"text": {
+				"en": "The sheet is typed, except for the last line, which is pressed so hard the pen tore the paper.\n\n1. Sign the night log.\n2. Check all four cameras.\n3. Inspect the fuse board.\n4. Patrol the fourth floor.\n5. Log one confirmed anomaly.\n6. Do not enter 4A.",
+				"bn": "শিটটা টাইপ করা, শুধু শেষ লাইনটা এত জোরে লেখা যে কলম কাগজ ছিঁড়ে গেছে।\n\n১. রাতের খাতায় সই করো।\n২. চারটা ক্যামেরা দেখো।\n৩. ফিউজ বোর্ড দেখো।\n৪. চতুর্থ তলায় টহল দাও।\n৫. একটা নিশ্চিত অস্বাভাবিকতা লিপিবদ্ধ করো।\n৬. ৪এ-তে ঢুকো না।"
+			},
+			"next": ""
+		},
+		"ch3_listen_lobby": {
+			"type": "narration",
+			"room": "lobby",
+			"sanity": -1,
+			"text": {
+				"en": "Rain on the glass. The lift motor turning somewhere it should not. A television through the ceiling.\n\nUnder all of it, someone breathing at the same pace as you.",
+				"bn": "কাচে বৃষ্টি। লিফটের মোটর এমন জায়গায় ঘুরছে যেখানে ঘোরার কথা নয়। ছাদের ওপার থেকে টেলিভিশন।\n\nসবকিছুর নিচে কেউ তোমার সঙ্গে একই ছন্দে শ্বাস নিচ্ছে।"
+			},
+			"next": ""
+		},
+		"ch3_desk": {
+			"type": "narration",
+			"room": "lobby",
+			"text": {
+				"en": "The front desk is polished to a dull shine. The ledger lies open. Beside it, a staff photograph is propped against the lamp: four caretakers, one face scratched out.\n\nThe pen is warm.",
+				"bn": "রিসেপশন ডেস্কটা ম্লান করে পালিশ করা। খাতা খোলা। পাশে বাতির পাশে ঠেকানো একটা স্টাফ ছবি: চার কেয়ারটেকার, একটা মুখ আঁচড়ে মুছে ফেলা।\n\nকলমটা উষ্ণ।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Sign the log.",
+						"bn": "খাতায় সই করো।"
+					},
+					"next": "ch3_sign"
+				},
+				{
+					"text": {
+						"en": "Read the page above yours.",
+						"bn": "তোমার উপরের পাতা পড়ো।"
+					},
+					"next": "ch3_previous_page"
+				},
+				{
+					"text": {
+						"en": "Look at the staff photograph.",
+						"bn": "স্টাফের ছবিটা দেখো।"
+					},
+					"next": "ch3_staff_photo"
+				},
+				{
+					"text": {
+						"en": "Leave the desk.",
+						"bn": "ডেস্ক ছেড়ে যাও।"
+					},
+					"next": ""
+				}
+			]
+		},
+		"ch3_ledger": {
+			"type": "narration",
+			"room": "lobby",
+			"text": {
+				"en": "The ledger is ruled in columns: TIME. NAME. INCIDENT. SIGNATURE.\n\nThe last three rows are empty. The pen rests exactly on the fourth.",
+				"bn": "খাতায় কলাম: সময়। নাম। ঘটনা। স্বাক্ষর।\n\nশেষ তিনটা সারি ফাঁকা। কলমটা ঠিক চতুর্থ সারিতে রাখা।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Sign.",
+						"bn": "সই করো।"
+					},
+					"next": "ch3_sign"
+				},
+				{
+					"text": {
+						"en": "Turn back a page.",
+						"bn": "এক পাতা পেছনে যাও।"
+					},
+					"next": "ch3_previous_page"
+				},
+				{
+					"text": {
+						"en": "Close the ledger.",
+						"bn": "খাতা বন্ধ করো।"
+					},
+					"next": ""
+				}
+			]
+		},
+		"ch3_sign": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "23:10",
+			"checkpoint": true,
+			"effects": [
+				{
+					"type": "task",
+					"id": "sign_in"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_signed",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "You write your name. The ink goes down darker than it should, and the page drinks it without drying.\n\nAt the top of the ledger, a line you did not write appears in the same hand: SHIFT STARTED 23:00. WELCOME BACK.",
+				"bn": "তুমি নাম লেখো। কালি কালির চেয়ে গাঢ় হয়ে বসে, আর পাতাটা না শুকিয়েই তা শুষে নেয়।\n\nখাতার উপরে, তুমি লেখনি এমন একটা লাইন তোমার হাতেই ফুটে ওঠে: শিফট শুরু ২৩:০০। ফিরে আসায় স্বাগতম।"
+			},
+			"next": "ch3_first_call"
+		},
+		"ch3_first_call": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "23:12",
+			"sfx": [
+				"phone_ping"
+			],
+			"text": {
+				"en": "The desk phone rings once. There is no dial tone when you lift it, only the soft room-tone of somewhere else in the building.\n\nA voice that is almost yours says: 'You're early.'",
+				"bn": "ডেস্কের ফোন একবার বাজে। তুলতেই ডায়াল টোন নেই, শুধু বাড়ির অন্য কোথাওর নরম ঘর-শব্দ।\n\nপ্রায় তোমার মতো একটা গলা বলে: 'তুমি আগে এসে গেছ।'"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Answer.",
+						"bn": "জবাব দাও।"
+					},
+					"next": "ch3_call_answer"
+				},
+				{
+					"text": {
+						"en": "Put the phone down.",
+						"bn": "ফোন নামিয়ে রাখো।"
+					},
+					"next": "ch3_call_ignore"
+				}
+			]
+		},
+		"ch3_call_answer": {
+			"type": "narration",
+			"room": "lobby",
+			"sanity": -2,
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch3_answered_call",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "'Camera three,' the voice says. 'Check camera three before you sign anything else.'\n\nA pause. Then, fainter, as if the বক্তা has turned away: 'I should have checked camera three.'\n\nThe line goes dead.",
+				"bn": "'ক্যামেরা তিন,' গলা বলছে। 'আর কিছু সই করার আগে ক্যামেরা তিন দেখো।'\n\nএকটা বিরতি। তারপর আরও ক্ষীণ, যেন বক্তা ঘুরে গেছে: 'ক্যামেরা তিন আমার দেখা উচিত ছিল।'\n\nলাইন কেটে যায়।"
+			},
+			"next": "ch3_after_call"
+		},
+		"ch3_call_ignore": {
+			"type": "narration",
+			"room": "lobby",
+			"sanity": -2,
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 1
+				},
+				{
+					"type": "environment",
+					"key": "light",
+					"value": 0.55
+				},
+				{
+					"type": "intensity",
+					"amount": 4
+				}
+			],
+			"text": {
+				"en": "You set the receiver down. It rings again immediately. You lift it and hold it away from your ear.\n\nThe voice is patient. It waits through the whole shift.",
+				"bn": "তুমি রিসিভার নামাও। সঙ্গে সঙ্গে আবার বাজে। তুমি তুলে কানের দূরে ধরে রাখো।\n\nগলাটা ধৈর্যশীল। পুরো শিফট জুড়ে অপেক্ষা করে।"
+			},
+			"next": ""
+		},
+		"ch3_after_call": {
+			"type": "narration",
+			"room": "lobby",
+			"text": {
+				"en": "The duty sheet is still on the desk. Somewhere above, a door closes with the particular softness of a door being closed carefully.\n\nThe security office is behind the desk.",
+				"bn": "ডিউটি শিট এখনও ডেস্কে। উপরে কোথাও একটা দরজা বন্ধ হয়, খুব সাবধানে বন্ধ করার মতো নরম শব্দে।\n\nসিকিউরিটি অফিস ডেস্কের পেছনে।"
+			},
+			"next": ""
+		},
+		"ch3_previous_page": {
+			"type": "narration",
+			"room": "lobby",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "ledger_page"
+				}
+			],
+			"text": {
+				"en": "Yesterday's page is dated tomorrow. The names are all yours, in different hands, and the incident column repeats one phrase: resident reported knocking.\n\nThe final row is signed at 04:10. Under the signature, someone has written: I did not leave.",
+				"bn": "গতকালের পাতার তারিখ কাল। সব নাম তোমার, ভিন্ন হাতের লেখায়, আর ঘটনার কলামে একই বাক্য বারবার: বাসিন্দা ঠকঠক জানিয়েছেন।\n\nশেষ সারিতে সই ০৪:১০-এ। স্বাক্ষরের নিচে কেউ লিখেছে: আমি বের হইনি।"
+			},
+			"next": ""
+		},
+		"ch3_lobby_notice": {
+			"type": "narration",
+			"room": "lobby",
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch3_saw_sealed",
+					"value": true
+				},
+				{
+					"type": "evidence",
+					"id": "sealed_notice"
+				}
+			],
+			"text": {
+				"en": "The notice board holds eight years of water-damage warnings, a fire drill rota, and one housing-office order:\n\nFLAT 4A SEALED. NO ENTRY. NO EXCEPTIONS. The tenant is listed as 'caretaker'.",
+				"bn": "নোটিশ বোর্ডে আট বছরের পানির ক্ষতির সতর্কতা, অগ্নি-মহড়ার রোস্টার, আর হাউজিং অফিসের একটা আদেশ:\n\nফ্ল্যাট ৪এ সিল। প্রবেশ নিষেধ। কোনো ব্যতিক্রম নেই। ভাড়াটের নামে লেখা 'কেয়ারটেকার'।"
+			},
+			"next": ""
+		},
+		"ch3_entrance": {
+			"type": "narration",
+			"room": "lobby",
+			"weather": "rain",
+			"text": {
+				"en": "The street door is chained from the inside. The chain is new. The key is not on your ring.\n\nThrough the glass, the street is empty except for a figure under the awning, facing the building. It does not move when you look at it.",
+				"bn": "রাস্তার দরজা ভেতর থেকে চেইন করা। চেইনটা নতুন। চাবিটা তোমার রিংয়ে নেই।\n\nকাচের ওপারে রাস্তা ফাঁকা, শুধু শামিয়ানার নিচে একটা অবয়ব বাড়ির দিকে মুখ করে। তুমি তাকালে সে নড়ে না।"
+			},
+			"next": ""
+		},
+		"ch3_elevator": {
+			"type": "narration",
+			"room": "lobby",
+			"sanity": -1,
+			"text": {
+				"en": "The lift panel has buttons for B, 1, 2, 3 and 4. The fourth button is smooth, as if it was never cut.\n\nThe doors open on an empty car that smells of wet concrete.",
+				"bn": "লিফটের প্যানেলে বি, ১, ২, ৩ আর ৪-এর বোতাম। চতুর্থ বোতামটা মসৃণ, যেন কখনও কাটা হয়নি।\n\nদরজা খোলে ফাঁকা কারে, ভেজা কংক্রিটের গন্ধ নিয়ে।"
+			},
+			"next": ""
+		},
+		"ch3_office_arrival": {
+			"type": "narration",
+			"room": "security_office",
+			"clock": "23:25",
+			"text": {
+				"en": "The security office smells of warm plastic and old coffee. Four monitors show four corners of the building. A fifth screen is turned to the wall.\n\nThe chair is still warm.",
+				"bn": "সিকিউরিটি অফিসে উষ্ণ প্লাস্টিক আর পুরনো কফির গন্ধ। চারটা মনিটরে বাড়ির চার কোণা। পঞ্চম স্ক্রিনটা দেয়ালের দিকে ঘোরানো।\n\nচেয়ারটা এখনও উষ্ণ।"
+			},
+			"next": ""
+		},
+		"ch3_monitors": {
+			"type": "narration",
+			"room": "security_office",
+			"text": {
+				"en": "CAM 01 lobby. CAM 02 office. CAM 03 fourth floor. CAM 04 plant room.\n\nEach feed is two seconds behind the room you are standing in. You can prove this by raising your hand.",
+				"bn": "ক্যাম ০১ লবি। ক্যাম ০২ অফিস। ক্যাম ০৩ চতুর্থ তলা। ক্যাম ০৪ প্ল্যান্ট রুম।\n\nপ্রতিটা ফিড তুমি যে ঘরে দাঁড়িয়ে তার চেয়ে দুই সেকেন্ড পিছিয়ে। হাত তুলে তা প্রমাণ করতে পারো।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Cycle all four feeds.",
+						"bn": "চারটা ফিড ঘুরিয়ে দেখো।"
+					},
+					"next": "ch3_cctv_cycle"
+				},
+				{
+					"text": {
+						"en": "Look at camera three.",
+						"bn": "ক্যামেরা তিন দেখো।"
+					},
+					"next": "ch3_camera_three"
+				},
+				{
+					"text": {
+						"en": "Turn the fifth monitor around.",
+						"bn": "পঞ্চম মনিটরটা ঘুরিয়ে দেখো।"
+					},
+					"next": "ch3_fifth_monitor"
+				}
+			]
+		},
+		"ch3_cctv_cycle": {
+			"type": "narration",
+			"room": "security_office",
+			"clock": "23:35",
+			"effects": [
+				{
+					"type": "task",
+					"id": "check_cctv"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_checked_cctv",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "Lobby: empty. Office: you, from behind. Fourth floor: empty. Plant room: empty.\n\nOn the second pass, camera three is holding a frame it should have released. A figure stands at the far end of the landing, facing 4A. The timestamp reads 03:13.",
+				"bn": "লবি: ফাঁকা। অফিস: তুমি, পেছন থেকে। চতুর্থ তলা: ফাঁকা। প্ল্যান্ট রুম: ফাঁকা।\n\nদ্বিতীয় বার ঘোরাতে ক্যামেরা তিন এমন ফ্রেম ধরে রাখে যা ছাড়ার কথা ছিল। ল্যান্ডিংয়ের শেষ প্রান্তে একটা অবয়ব ৪এ-এর দিকে মুখ করে। টাইমস্ট্যাম্পে ০৩:১৩।"
+			},
+			"next": "ch3_camera_three"
+		},
+		"ch3_camera_three": {
+			"type": "narration",
+			"room": "security_office",
+			"clock": "23:38",
+			"sanity": -2,
+			"text": {
+				"en": "The figure does not move. The timestamp does not move. The other three feeds continue normally, which is worse.\n\nIn the reflection on the monitor glass, the office door behind you is open. You have not heard it open.",
+				"bn": "অবয়বটা নড়ে না। টাইমস্ট্যাম্প নড়ে না। বাকি তিনটা ফিড স্বাভাবিক চলছে, আর সেটাই আরও খারাপ।\n\nমনিটরের কাচের প্রতিফলনে তোমার পেছনের অফিস দরজা খোলা। খোলার শব্দ তুমি শোননি।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Log the anomaly.",
+						"bn": "অস্বাভাবিকতা লিপিবদ্ধ করো।"
+					},
+					"next": "ch3_log_anomaly"
+				},
+				{
+					"text": {
+						"en": "Mark it as interference.",
+						"bn": "এটা হস্তক্ষেপ বলে ধরে নাও।"
+					},
+					"next": "ch3_dismiss_anomaly"
+				},
+				{
+					"text": {
+						"en": "Open the CCTV console.",
+						"bn": "সিসিটিভি কনসোল খোলো।"
+					},
+					"next": ""
+				}
+			]
+		},
+		"ch3_log_anomaly": {
+			"type": "narration",
+			"room": "security_office",
+			"clock": "23:42",
+			"effects": [
+				{
+					"type": "task",
+					"id": "log_anomaly"
+				},
+				{
+					"type": "evidence",
+					"id": "cctv_camera_3"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_logged_anomaly",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "You type: CAM 03 — figure at sealed door, 03:13 timestamp, eleven seconds. The log accepts the entry and assigns it a report number you did not see it generate.\n\nREPORT 4A-001. STATUS: PREVIOUSLY FILED.",
+				"bn": "তুমি লেখো: ক্যাম ০৩ — সিল করা দরজায় অবয়ব, ০৩:১৩ টাইমস্ট্যাম্প, এগারো সেকেন্ড। লগ এন্ট্রিটা গ্রহণ করে আর এমন একটা রিপোর্ট নম্বর দেয় যা তৈরি হতে তুমি দেখনি।\n\nরিপোর্ট ৪এ-০০১। অবস্থা: আগেই দাখিল করা হয়েছে।"
+			},
+			"next": ""
+		},
+		"ch3_dismiss_anomaly": {
+			"type": "narration",
+			"room": "security_office",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "environment",
+					"key": "screen",
+					"value": 0.3
+				}
+			],
+			"text": {
+				"en": "You reach for the brightness dial. The monitor goes dark before you touch it.\n\nIn the black glass, the figure is standing directly behind your chair. When the picture returns, the landing is empty and your chair has been turned to face the door.",
+				"bn": "তুমি উজ্জ্বলতার ডায়াল ধরো। ছোঁয়ার আগেই মনিটর অন্ধকার হয়ে যায়।\n\nকালো কাচে অবয়বটা তোমার চেয়ারের ঠিক পেছনে দাঁড়িয়ে। ছবি ফিরলে ল্যান্ডিং ফাঁকা, আর তোমার চেয়ারটা দরজার দিকে ঘোরানো।"
+			},
+			"next": ""
+		},
+		"ch3_fifth_monitor": {
+			"type": "narration",
+			"room": "security_office",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch3_fifth_monitor",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "The fifth monitor is not connected to any camera. Its feed shows the security office, from the corner above the door.\n\nOn the screen, you are asleep in the chair. The clock in the corner reads 04:10. A figure stands beside you, wearing your coat.",
+				"bn": "পঞ্চম মনিটর কোনো ক্যামেরার সঙ্গে যুক্ত নয়। তার ফিড সিকিউরিটি অফিস দেখাচ্ছে, দরজার উপরের কোণ থেকে।\n\nস্ক্রিনে তুমি চেয়ারে ঘুমিয়ে। কোণার ঘড়িতে ০৪:১০। একটা অবয়ব তোমার পাশে দাঁড়িয়ে, তোমার কোট পরে।"
+			},
+			"next": ""
+		},
+		"ch3_staff_photo": {
+			"type": "narration",
+			"room": "security_office",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "staff_photo"
+				}
+			],
+			"text": {
+				"en": "Four caretakers outside the building. Three faces are intact. The fourth has been scraped down to the paper.\n\nThe coat on the scraped figure is the one you are wearing. The photo is dated eight years ago.",
+				"bn": "বাড়ির বাইরে চার কেয়ারটেকার। তিনটা মুখ অটুট। চতুর্থটা কাগজ পর্যন্ত আঁচড়ে ফেলা।\n\nমুছে ফেলা অবয়বের কোটটা তুমি এখন পরেই আছ। ছবিটার তারিখ আট বছর আগে।"
+			},
+			"next": ""
+		},
+		"ch3_drawer": {
+			"type": "narration",
+			"room": "security_office",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "previous_shift"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_read_previous",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "The drawer contains a torch with no batteries, a spare key stamped 4A, and a resignation letter dated tonight.\n\nThe letter is in your handwriting. It ends: I am not resigning. I am being replaced.",
+				"bn": "ড্রয়ারে ব্যাটারিহীন একটা টর্চ, ৪এ লেখা একটা অতিরিক্ত চাবি, আর আজকের তারিখের একটা পদত্যাগপত্র।\n\nচিঠিটা তোমার হাতের লেখায়। শেষ লাইন: আমি পদত্যাগ করছি না। আমাকে বদলে দেওয়া হচ্ছে।"
+			},
+			"next": ""
+		},
+		"ch3_chair": {
+			"type": "narration",
+			"room": "security_office",
+			"sanity": -2,
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 2
+				},
+				{
+					"type": "intensity",
+					"amount": 3
+				}
+			],
+			"text": {
+				"en": "The chair swivels to face you. The seat is indented as if someone has just stood up.\n\nOn the backrest, at shoulder height, there are two handprints in the dust. They are yours.",
+				"bn": "চেয়ারটা তোমার দিকে ঘুরে আসে। সিটে এমন চাপা দাগ যেন কেউ এইমাত্র উঠে দাঁড়িয়েছে।\n\nপিঠে, কাঁধের উচ্চতায়, ধুলোয় দুটো হাতের ছাপ। সেগুলো তোমার।"
+			},
+			"next": ""
+		},
+		"ch3_plant_arrival": {
+			"type": "narration",
+			"room": "plant_room",
+			"clock": "00:40",
+			"text": {
+				"en": "The plant room is three degrees colder than the lobby and getting colder. The boiler is silent. The pipes are not.\n\nA gauge on the tank climbs while you watch it.",
+				"bn": "প্ল্যান্ট রুম লবির চেয়ে তিন ডিগ্রি ঠান্ডা, আর আরও ঠান্ডা হচ্ছে। বয়লার নীরব। পাইপগুলো নয়।\n\nট্যাঙ্কের একটা গজ তুমি তাকিয়ে থাকতেই উঠছে।"
+			},
+			"next": ""
+		},
+		"ch3_boiler": {
+			"type": "narration",
+			"room": "plant_room",
+			"text": {
+				"en": "The boiler was decommissioned before you were born. The inspection tag is dated 1998 and signed by a caretaker with your surname.\n\nSomething inside the tank knocks back when you knock.",
+				"bn": "বয়লারটা তোমার জন্মের আগেই বন্ধ করা হয়েছে। পরিদর্শনের ট্যাগ ১৯৯৮ সালের, তোমার পদবিতে এক কেয়ারটেকারের সই।\n\nতুমি ঠকঠক করলে ট্যাঙ্কের ভেতর থেকে কেউ জবাব দেয়।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Record the pressure.",
+						"bn": "চাপ লিখে রাখো।"
+					},
+					"next": "ch3_gauge"
+				},
+				{
+					"text": {
+						"en": "Open the fuse board.",
+						"bn": "ফিউজ বোর্ড খোলো।"
+					},
+					"next": "ch3_fuse"
+				},
+				{
+					"text": {
+						"en": "Answer the knocking.",
+						"bn": "ঠকঠকের জবাব দাও।"
+					},
+					"next": "ch3_boiler_answer"
+				}
+			]
+		},
+		"ch3_gauge": {
+			"type": "narration",
+			"room": "plant_room",
+			"effects": [
+				{
+					"type": "task",
+					"id": "boiler_pressure"
+				}
+			],
+			"text": {
+				"en": "You write 3.3 bar in the maintenance book. The needle climbs to 3.4 as the pen leaves the paper.\n\nThe boiler has no power. The gauge has no pipe connected to it.",
+				"bn": "তুমি রক্ষণাবেক্ষণ বইয়ে ৩.৩ বার লেখো। কলম কাগজ ছাড়তেই কাঁটা ৩.৪-এ ওঠে।\n\nবয়লারে বিদ্যুৎ নেই। গজের সঙ্গে কোনো পাইপ যুক্ত নেই।"
+			},
+			"next": ""
+		},
+		"ch3_fuse": {
+			"type": "narration",
+			"room": "plant_room",
+			"sanity": -2,
+			"effects": [
+				{
+					"type": "task",
+					"id": "fuse_check"
+				},
+				{
+					"type": "evidence",
+					"id": "fuse_4a"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_fuse_seen",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "The board lists circuits for Lobby, Lift, Pumps, Flats 1–3. A fourth fuse sits in an unlabelled slot, warm to the touch, stamped 4A.\n\nYou look up. The fuse board is reflected in the boiler's brass, and in the reflection the fuse is missing.",
+				"bn": "বোর্ডে সার্কিটের তালিকা: লবি, লিফট, পাম্প, ফ্ল্যাট ১–৩। একটা চতুর্থ ফিউজ তালিকাহীন স্লটে, ছুঁলে উষ্ণ, তাতে ৪এ লেখা।\n\nতুমি তাকাও। বয়লারের পিতলে ফিউজ বোর্ডের প্রতিচ্ছবি, আর প্রতিচ্ছবিতে ফিউজটা নেই।"
+			},
+			"next": "ch3_fuse_voice"
+		},
+		"ch3_fuse_voice": {
+			"type": "narration",
+			"room": "plant_room",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 2
+				}
+			],
+			"text": {
+				"en": "'You already checked that one,' says the fuse, in your voice.\n\n'You check it every night. You sign for it every night. You never ask why there are two of us.'",
+				"bn": "'ওটা তুমি আগেই দেখেছ,' ফিউজটা তোমার গলায় বলে।\n\n'প্রতিটা রাতে তুমি এটা দেখো। প্রতিটা রাতে সই করো। কখনও জিজ্ঞেস করো না কেন আমাদের দুজন।'"
+			},
+			"next": ""
+		},
+		"ch3_boiler_answer": {
+			"type": "narration",
+			"room": "plant_room",
+			"sanity": -3,
+			"text": {
+				"en": "You knock three times. The tank answers with four.\n\nThen it answers with your own rhythm, exactly, including the pause where you stopped to listen.",
+				"bn": "তুমি তিনবার ঠকঠক করো। ট্যাঙ্ক চারবার জবাব দেয়।\n\nতারপর তোমার নিজের ছন্দে জবাব দেয়, হুবহু, শোনার জন্য থামার বিরতিটাও ধরে।"
+			},
+			"next": ""
+		},
+		"ch3_pipes": {
+			"type": "narration",
+			"room": "plant_room",
+			"sanity": -2,
+			"text": {
+				"en": "The pipes carry sound from every flat at once: a television, a tap, a chair, someone counting.\n\nThey are all counting the same number, and it is not the number of flats.",
+				"bn": "পাইপগুলো একসঙ্গে সব ফ্ল্যাটের শব্দ বহন করে: টেলিভিশন, কল, চেয়ার, কেউ গুনছে।\n\nসবাই একই সংখ্যা গুনছে, আর সেটা ফ্ল্যাটের সংখ্যা নয়।"
+			},
+			"next": ""
+		},
+		"ch3_drain": {
+			"type": "narration",
+			"room": "plant_room",
+			"sanity": -3,
+			"text": {
+				"en": "The drain is dry. Something below it is moving slowly from one side to the other, the way a person turns over in bed.\n\nWhen you stand up, it stops.",
+				"bn": "ড্রেনটা শুকনো। তার নিচে কিছু একটা ধীরে ধীরে এক পাশ থেকে অন্য পাশে নড়ছে, যেভাবে মানুষ বিছানায় পাশ বদলায়।\n\nতুমি উঠে দাঁড়ালে থেমে যায়।"
+			},
+			"next": ""
+		},
+		"ch3_landing_arrival": {
+			"type": "narration",
+			"room": "night_landing",
+			"clock": "01:10",
+			"sfx": [
+				"pipe_knock"
+			],
+			"text": {
+				"en": "01:10. The fourth-floor landing is colder than the stairwell, and the fluorescent tube is doing its old trick: bright, then almost out, then bright.\n\n4A is sealed with two planks, a housing-office notice and a strip of tape that has been cut and re-pressed from the inside.",
+				"bn": "০১:১০। চতুর্থ তলার ল্যান্ডিং সিঁড়িঘরের চেয়ে ঠান্ডা, আর ফ্লুরোসেন্ট টিউবটা পুরনো খেলা করছে: উজ্জ্বল, প্রায় নিভে যাওয়া, আবার উজ্জ্বল।\n\n৪এ সিল করা দুটো তক্তা, হাউজিং অফিসের নোটিশ আর এক টুকরো টেপ দিয়ে, যা ভেতর থেকে কেটে আবার চাপা হয়েছে।"
+			},
+			"next": ""
+		},
+		"ch3_sealed_door": {
+			"type": "narration",
+			"room": "night_landing",
+			"sanity": -2,
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch3_saw_sealed",
+					"value": true
+				},
+				{
+					"type": "evidence",
+					"id": "sealed_notice"
+				}
+			],
+			"text": {
+				"en": "The tape on 4A is intact on your side. On the other side it has been peeled back, then pressed down again by fingers that did not care about the edges.\n\nThe door is warm.",
+				"bn": "৪এ-এর টেপ তোমার দিক থেকে অটুট। ওপারে তা খোলা হয়েছিল, তারপর এমন আঙুলে আবার চাপা হয়েছে যারা কিনারা নিয়ে মাথা ঘামায়নি।\n\nদরজাটা উষ্ণ।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Put your ear to the door.",
+						"bn": "দরজায় কান ঠেকাও।"
+					},
+					"next": "ch3_listen_4a"
+				},
+				{
+					"text": {
+						"en": "Knock.",
+						"bn": "ঠকঠক করো।"
+					},
+					"next": "ch3_knock_4a"
+				},
+				{
+					"text": {
+						"en": "Read the sealing notice.",
+						"bn": "সিল করার নোটিশ পড়ো।"
+					},
+					"next": "ch3_seal_notice"
+				},
+				{
+					"text": {
+						"en": "Step away.",
+						"bn": "সরে যাও।"
+					},
+					"next": ""
+				}
+			]
+		},
+		"ch3_listen_4a": {
+			"type": "narration",
+			"room": "night_landing",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 2
+				}
+			],
+			"text": {
+				"en": "Breathing. Slow, wet, patient. Then a voice on the other side says your name with the exact intonation your mother used.\n\n'You left the door open,' it says. 'You always leave the door open.'",
+				"bn": "শ্বাস। ধীর, ভেজা, ধৈর্যশীল। তারপর ওপারের গলা তোমার নাম বলে, ঠিক সেই সুরে যেভাবে তোমার মা বলতেন।\n\n'তুমি দরজা খোলা রেখে গেছ,' সে বলে। 'তুমি সবসময় দরজা খোলা রাখো।'"
+			},
+			"next": ""
+		},
+		"ch3_knock_4a": {
+			"type": "narration",
+			"room": "night_landing",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "environment",
+					"key": "light",
+					"value": 0.25
+				},
+				{
+					"type": "intensity",
+					"amount": 5
+				}
+			],
+			"sfx": [
+				"knock_three"
+			],
+			"text": {
+				"en": "You knock three times. The landing light goes out.\n\nFrom inside 4A, three knocks answer. Then the handle turns a quarter inch, against the seal, and stops.",
+				"bn": "তুমি তিনবার ঠকঠক করো। ল্যান্ডিংয়ের আলো নিভে যায়।\n\n৪এ-এর ভেতর থেকে তিনটা ঠক জবাব দেয়। তারপর হাতলটা সিলের বিপরীতে এক চতুর্থাংশ ইঞ্চি ঘোরে, তারপর থামে।"
+			},
+			"next": "ch3_knock_4a_2"
+		},
+		"ch3_knock_4a_2": {
+			"type": "choice",
+			"room": "night_landing",
+			"text": {
+				"en": "The handle waits. Somewhere below, the lobby clock ticks over to 01:13.\n\nThe seal is still intact. It would take one pull to change that.",
+				"bn": "হাতলটা অপেক্ষা করে। নিচে কোথাও লবির ঘড়ি ০১:১৩-এ গড়ায়।\n\nসিল এখনও অটুট। বদলাতে এক টান লাগবে।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Pull the seal open.",
+						"bn": "সিলটা টেনে খোলো।"
+					},
+					"next": "ch3_open_4a"
+				},
+				{
+					"text": {
+						"en": "Step back.",
+						"bn": "পিছিয়ে যাও।"
+					},
+					"next": "ch3_landing_after_knock"
+				}
+			]
+		},
+		"ch3_landing_after_knock": {
+			"type": "narration",
+			"room": "night_landing",
+			"text": {
+				"en": "You step back. The handle turns the rest of the way by itself, then returns.\n\nThe landing light comes back on. The seal is exactly as it was. Your hands are shaking.",
+				"bn": "তুমি পিছিয়ে যাও। হাতলটা বাকি পথ নিজেই ঘোরে, তারপর ফিরে আসে।\n\nল্যান্ডিংয়ের আলো ফিরে আসে। সিল আগের মতোই। তোমার হাত কাঁপছে।"
+			},
+			"next": ""
+		},
+		"ch3_seal_notice": {
+			"type": "narration",
+			"room": "night_landing",
+			"effects": [
+				{
+					"type": "task",
+					"id": "fourth_patrol"
+				}
+			],
+			"text": {
+				"en": "The housing-office notice is water-stained but legible: FLAT 4A. STRUCTURAL FAILURE. SEALED BY ORDER. The date is eight years ago.\n\nAt the bottom, a duty signature has been added in fresh ink: PATROLLED. ALL CLEAR. YOUR NAME.",
+				"bn": "হাউজিং অফিসের নোটিশে পানির দাগ, তবু পড়া যায়: ফ্ল্যাট ৪এ। কাঠামোগত ত্রুটি। আদেশে সিল। তারিখ আট বছর আগে।\n\nনিচে তাজা কালিতে একটা ডিউটি স্বাক্ষর যোগ করা: টহল সম্পন্ন। সব ঠিক। তোমার নাম।"
+			},
+			"next": ""
+		},
+		"ch3_4b_door": {
+			"type": "narration",
+			"room": "night_landing",
+			"text": {
+				"en": "4B's door is open on a chain. Mrs. Chowdhury's television is on, but she is standing in the gap, not watching it.\n\n'I heard you knocking,' she says. 'I heard you knocking from inside 4A.'",
+				"bn": "৪বি-এর দরজা চেইনে খোলা। মিসেস চৌধুরীর টেলিভিশন চালু, কিন্তু তিনি ফাঁকে দাঁড়িয়ে, টিভি দেখছেন না।\n\n'আমি তোমার ঠকঠক শুনেছি,' তিনি বলেন। 'আমি ৪এ-এর ভেতর থেকে তোমার ঠকঠক শুনেছি।'"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Answer her.",
+						"bn": "তাকে জবাব দাও।"
+					},
+					"next": "ch3_4b_answer"
+				},
+				{
+					"text": {
+						"en": "Listen at her wall.",
+						"bn": "তার দেয়ালে কান পেতে শোনো।"
+					},
+					"next": "ch3_4b_listen"
+				},
+				{
+					"text": {
+						"en": "Say nothing and leave.",
+						"bn": "কিছু না বলে চলে যাও।"
+					},
+					"next": ""
+				}
+			]
+		},
+		"ch3_4b_answer": {
+			"type": "narration",
+			"room": "night_landing",
+			"effects": [
+				{
+					"type": "task",
+					"id": "answer_complaint"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_answer_complaint",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "She listens without blinking. When you finish, she says: 'You answered the same way last night.'\n\nShe closes the door. The chain does not rattle. It was never unhooked.",
+				"bn": "তিনি পলক না ফেলে শোনেন। তুমি শেষ করলে বলেন: 'গত রাতেও তুমি একইভাবে জবাব দিয়েছিলে।'\n\nতিনি দরজা বন্ধ করেন। চেইনটা ঝনঝন করে না। সেটা কখনও খোলা হয়নি।"
+			},
+			"next": ""
+		},
+		"ch3_4b_listen": {
+			"type": "narration",
+			"room": "night_landing",
+			"sanity": -2,
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "cassette_4a"
+				},
+				{
+					"type": "item",
+					"id": "cassette"
+				}
+			],
+			"text": {
+				"en": "Behind her wall, a cassette is playing. A caretaker is dictating the night: the same rounds, the same boiler, the same sealed door.\n\nThe voice is yours. It reaches 04:10 and says: 'I am going to open it now.'",
+				"bn": "তার দেয়ালের পেছনে একটা ক্যাসেট চলছে। একজন কেয়ারটেকার রাতের বর্ণনা দিচ্ছে: একই রাউন্ড, একই বয়লার, একই সিল করা দরজা।\n\nগলাটা তোমার। এটা ০৪:১০-এ পৌঁছে বলে: 'এখন আমি এটা খুলব।'"
+			},
+			"next": ""
+		},
+		"ch3_lift_landing": {
+			"type": "narration",
+			"room": "night_landing",
+			"sanity": -1,
+			"text": {
+				"en": "The lift is waiting on the fourth floor with its doors open. The panel inside has no fourth button, but the car smells of your coat.\n\nOn the mirror, someone has written in the condensation: 4A IS NOT SEALED.",
+				"bn": "লিফট চতুর্থ তলায় দরজা খুলে অপেক্ষা করছে। ভেতরের প্যানেলে চতুর্থ বোতাম নেই, কিন্তু কারে তোমার কোটের গন্ধ।\n\nআয়নায় কেউ বাষ্পে লিখেছে: ৪এ সিল করা নেই।"
+			},
+			"next": ""
+		},
+		"ch3_landing_light": {
+			"type": "narration",
+			"room": "night_landing",
+			"text": {
+				"en": "The tube flickers with the rhythm of the knocking below. Between flickers, the landing is longer.\n\nOn the seventh flicker, there is a chair at the end of the corridor. It was not there before.",
+				"bn": "টিউবটা নিচের ঠকঠকের ছন্দে কাঁপে। প্রতিটা ঝলকের মাঝে ল্যান্ডিংটা লম্বা হয়।\n\nসপ্তম ঝলকে করিডোরের শেষে একটা চেয়ার। আগে সেখানে ছিল না।"
+			},
+			"next": ""
+		},
+		"ch3_flyer": {
+			"type": "narration",
+			"room": "night_landing",
+			"text": {
+				"en": "A takeaway flyer lies face up on the carpet. It advertises a restaurant that closed six years ago.\n\nSomeone has written on the back, in pencil: 'The building has been very quiet since you started.'",
+				"bn": "কার্পেটে উল্টো করে একটা টেকঅ্যাওয়ে ফ্লায়ার। বিজ্ঞাপন দেয় ছয় বছর আগে বন্ধ হওয়া একটা রেস্টুরেন্টের।\n\nকেউ পেছনে পেন্সিলে লিখেছে: 'তুমি কাজ শুরু করার পর থেকে বাড়িটা খুব শান্ত।'"
+			},
+			"next": ""
+		},
+		"ch3_inside_4a": {
+			"type": "narration",
+			"room": "sealed_4a",
+			"clock": "01:50",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "environment",
+					"key": "sealed",
+					"value": 0
+				}
+			],
+			"text": {
+				"en": "Inside, 4A is not empty. It is furnished exactly like the flat in your memory: the same chair, the same table, the same water stain above the window.\n\nThe dust is undisturbed except for a path from the door to the table. Someone has been walking it for years.",
+				"bn": "ভেতরে ৪এ ফাঁকা নয়। এটা তোমার স্মৃতির ফ্ল্যাটের মতোই সাজানো: একই চেয়ার, একই টেবিল, জানালার উপরে একই পানির দাগ।\n\nধুলো অটুট, শুধু দরজা থেকে টেবিল পর্যন্ত একটা পথ। কেউ বছরের পর বছর এই পথ হেঁটেছে।"
+			},
+			"next": "ch3_inside_4a_2"
+		},
+		"ch3_inside_4a_2": {
+			"type": "narration",
+			"room": "sealed_4a",
+			"text": {
+				"en": "On the table, a cassette player is mid-play. The tape turns although there is no power.\n\nA chair is pulled out for you. It is still warm.",
+				"bn": "টেবিলে একটা ক্যাসেট প্লেয়ার চলছে। বিদ্যুৎ নেই, তবু টেপ ঘুরছে।\n\nতোমার জন্য একটা চেয়ার টানা। চেয়ারটা এখনও উষ্ণ।"
+			},
+			"next": ""
+		},
+		"ch3_sighting_hall": {
+			"type": "narration",
+			"room": "night_landing",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "entity_withdraw"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_saw_entity",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "Someone is standing at the end of the landing, in a caretaker's coat. They are facing 4A, so you cannot see the face.\n\nWhen you take a step, they take a step. When you stop, they stop. The landing light goes out, and when it returns there is only the chair.",
+				"bn": "ল্যান্ডিংয়ের শেষে কেউ দাঁড়িয়ে, কেয়ারটেকারের কোটে। তারা ৪এ-এর দিকে মুখ করে, তাই মুখ দেখা যায় না।\n\nতুমি এক পা বাড়ালে তারা এক পা বাড়ায়। তুমি থামলে থামে। ল্যান্ডিংয়ের আলো নিভে যায়, ফিরলে শুধু চেয়ারটা থাকে।"
+			},
+			"next": ""
+		},
+		"ch3_sighting_office": {
+			"type": "narration",
+			"room": "security_office",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "entity_withdraw"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_saw_entity",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "In the dark monitor, a figure stands behind your chair. It is wearing Mrs. Chowdhury's cardigan, buttoned wrong.\n\nYou turn around. The office is empty. In the monitor, the figure has not moved.",
+				"bn": "অন্ধকার মনিটরে একটা অবয়ব তোমার চেয়ারের পেছনে। তার গায়ে মিসেস চৌধুরীর কার্ডিগান, ভুলভাবে বোতাম আঁটা।\n\nতুমি ঘুরে তাকাও। অফিস ফাঁকা। মনিটরে অবয়বটা নড়েনি।"
+			},
+			"next": ""
+		},
+		"ch3_sighting_lobby": {
+			"type": "narration",
+			"room": "lobby",
+			"sanity": -3,
+			"effects": [
+				{
+					"type": "entity_withdraw"
+				},
+				{
+					"type": "flag",
+					"key": "ch3_saw_entity",
+					"value": true
+				}
+			],
+			"text": {
+				"en": "The street door is open. A figure stands in the rain with their back to you, wearing your coat.\n\nOn the desk, the ledger has turned to a new page. It is already signed.",
+				"bn": "রাস্তার দরজা খোলা। বৃষ্টিতে একটা অবয়ব পেছন ফিরে দাঁড়িয়ে, তোমার কোট পরে।\n\nডেস্কে খাতা নতুন পাতায় খোলা। তাতে আগেই সই করা।"
+			},
+			"next": ""
+		},
+		"ch3_end_shift": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "03:13",
+			"text": {
+				"en": "03:13. The lobby clock has stopped, but the rain has not. Your shift is nearly over.\n\nThe ledger is open at the final report page. The building is waiting to see what you write.",
+				"bn": "০৩:১৩। লবির ঘড়ি থেমে গেছে, বৃষ্টি থামেনি। তোমার শিফট প্রায় শেষ।\n\nখাতা শেষ রিপোর্টের পাতায় খোলা। বাড়িটা অপেক্ষা করছে তুমি কী লেখো।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "File the shift report.",
+						"bn": "শিফট রিপোর্ট দাখিল করো।"
+					},
+					"next": "ch3_report",
+					"requires": {
+						"all": [
+							{
+								"task_done": "sign_in"
+							},
+							{
+								"task_done": "check_cctv"
+							},
+							{
+								"task_done": "fuse_check"
+							},
+							{
+								"task_done": "fourth_patrol"
+							},
+							{
+								"task_done": "log_anomaly"
+							}
+						]
+					},
+					"show_locked": true
+				},
+				{
+					"text": {
+						"en": "Go back up to 4A.",
+						"bn": "আবার ৪এ-তে যাও।"
+					},
+					"next": "ch3_return_4a",
+					"requires": {
+						"evidence": "sealed_notice"
+					}
+				},
+				{
+					"text": {
+						"en": "Wait for dawn.",
+						"bn": "ভোরের অপেক্ষা করো।"
+					},
+					"next": "ch3_dawn_wait"
+				},
+				{
+					"text": {
+						"en": "Leave the building now.",
+						"bn": "এখনই বাড়ি ছেড়ে যাও।"
+					},
+					"next": "ch3_ending_resign"
+				}
+			]
+		},
+		"ch3_report": {
+			"type": "narration",
+			"room": "lobby",
+			"text": {
+				"en": "The report form has three lines: INCIDENTS. ACTIONS. SIGNATURE.\n\nThere is enough space for the truth, if you use small handwriting.",
+				"bn": "রিপোর্ট ফর্মে তিনটা লাইন: ঘটনা। পদক্ষেপ। স্বাক্ষর।\n\nসত্য লেখার জায়গা আছে, যদি ছোট হাতে লেখো।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Write 'all clear' and sign.",
+						"bn": "'সব ঠিক' লিখে সই করো।"
+					},
+					"next": "ch3_ending_daybreak",
+					"requires": {
+						"all": [
+							{
+								"task_done": "sign_in"
+							},
+							{
+								"task_done": "check_cctv"
+							},
+							{
+								"task_done": "fuse_check"
+							},
+							{
+								"task_done": "fourth_patrol"
+							},
+							{
+								"task_done": "log_anomaly"
+							}
+						]
+					},
+					"show_locked": true
+				},
+				{
+					"text": {
+						"en": "Write everything.",
+						"bn": "সবকিছু লেখো।"
+					},
+					"next": "ch3_ending_truth",
+					"requires": {
+						"all": [
+							{
+								"task_done": "sign_in"
+							},
+							{
+								"task_done": "check_cctv"
+							},
+							{
+								"task_done": "fuse_check"
+							},
+							{
+								"task_done": "fourth_patrol"
+							},
+							{
+								"task_done": "log_anomaly"
+							},
+							{
+								"evidence_count": 4
+							}
+						]
+					},
+					"show_locked": true
+				},
+				{
+					"text": {
+						"en": "Leave the form blank.",
+						"bn": "ফর্ম ফাঁকা রেখে দাও।"
+					},
+					"next": "ch3_dawn_wait"
+				}
+			]
+		},
+		"ch3_return_4a": {
+			"type": "narration",
+			"room": "night_landing",
+			"clock": "03:33",
+			"sanity": -2,
+			"text": {
+				"en": "4A is open. The planks have been set down neatly, the notice folded, the tape cut from your side this time.\n\nInside, a light is on that was not on before.",
+				"bn": "৪এ খোলা। তক্তাগুলো যত্নে নামানো, নোটিশটা ভাঁজ করা, টেপ এবার তোমার দিক থেকে কাটা।\n\nভেতরে একটা আলো জ্বলছে যা আগে জ্বলছিল না।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Step inside.",
+						"bn": "ভেতরে পা বাড়াও।"
+					},
+					"next": "ch3_open_4a"
+				},
+				{
+					"text": {
+						"en": "Pull the door shut.",
+						"bn": "দরজা টেনে বন্ধ করো।"
+					},
+					"next": "ch3_reseal"
+				},
+				{
+					"text": {
+						"en": "Back away.",
+						"bn": "পিছিয়ে যাও।"
+					},
+					"next": ""
+				}
+			]
+		},
+		"ch3_open_4a": {
+			"type": "narration",
+			"room": "sealed_4a",
+			"clock": "03:40",
+			"sanity": -4,
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 3
+				},
+				{
+					"type": "intensity",
+					"amount": 8
+				}
+			],
+			"text": {
+				"en": "The flat is warm. The television is on with the sound off. A meal is set for two on the table, and the second chair is pulled out.\n\nSomeone is standing at the window with their back to you. They are wearing your coat. They do not turn around. They say: 'You're late.'",
+				"bn": "ফ্ল্যাটটা উষ্ণ। টেলিভিশন চালু, শব্দ বন্ধ। টেবিলে দুজনের খাবার সাজানো, দ্বিতীয় চেয়ারটা টানা।\n\nজানালার পাশে কেউ পেছন ফিরে দাঁড়িয়ে, তোমার কোট পরে। তারা ঘোরে না। বলে: 'তুমি দেরি করেছ।'"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Sit down.",
+						"bn": "বসে পড়ো।"
+					},
+					"next": "ch3_ending_mimic"
+				},
+				{
+					"text": {
+						"en": "Pull the door shut behind you.",
+						"bn": "পেছনের দরজা টেনে বন্ধ করো।"
+					},
+					"next": "ch3_ending_sealed"
+				}
+			]
+		},
+		"ch3_reseal": {
+			"type": "narration",
+			"room": "night_landing",
+			"clock": "03:48",
+			"text": {
+				"en": "You pull the door shut and press the tape back down, edge to edge, the way the previous caretaker did.\n\nThe handle turns once from the inside. Then it stops.",
+				"bn": "তুমি দরজা টেনে বন্ধ করো আর টেপটা আগের কেয়ারটেকারের মতো কিনারা মিলিয়ে আবার চেপে দাও।\n\nহাতলটা ভেতর থেকে একবার ঘোরে। তারপর থামে।"
+			},
+			"next": "ch3_ending_sealed"
+		},
+		"ch3_dawn_wait": {
+			"type": "narration",
+			"room": "lobby",
+			"clock": "04:10",
+			"sanity": -2,
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 3
+				},
+				{
+					"type": "intensity",
+					"amount": 6
+				}
+			],
+			"text": {
+				"en": "You sit behind the desk and watch the clock not move. At 04:10 the front door opens by itself.\n\nA figure in a caretaker's coat comes in out of the rain, nods to you, and signs the ledger. It has your face.",
+				"bn": "তুমি ডেস্কের পেছনে বসে ঘড়িটার না-নড়া দেখো। ০৪:১০-এ সামনের দরজা নিজে থেকে খোলে।\n\nকেয়ারটেকারের কোটে একটা অবয়ব বৃষ্টি থেকে ঢোকে, তোমাকে মাথা নাড়ে, খাতায় সই করে। তার মুখটা তোমার।"
+			},
+			"choices": [
+				{
+					"text": {
+						"en": "Stay until six.",
+						"bn": "ছটা পর্যন্ত থাকো।"
+					},
+					"next": "ch3_ending_daybreak",
+					"requires": {
+						"all": [
+							{
+								"task_done": "sign_in"
+							},
+							{
+								"task_done": "check_cctv"
+							},
+							{
+								"task_done": "fuse_check"
+							},
+							{
+								"task_done": "fourth_patrol"
+							},
+							{
+								"task_done": "log_anomaly"
+							}
+						]
+					},
+					"show_locked": true
+				},
+				{
+					"text": {
+						"en": "Walk out into the rain.",
+						"bn": "বৃষ্টিতে বেরিয়ে যাও।"
+					},
+					"next": "ch3_ending_resign"
+				},
+				{
+					"text": {
+						"en": "Follow it up to 4A.",
+						"bn": "তার পেছনে ৪এ-তে যাও।"
+					},
+					"next": "ch3_open_4a"
+				}
+			]
+		},
+		"ch3_sheet": {
+			"type": "narration",
+			"room": "sealed_4a",
+			"text": {
+				"en": "The sheet covers a sofa. Under it, the cushions still hold the shape of someone sitting.\n\nWhen you lift a corner, the television behind you turns on.",
+				"bn": "চাদরটা একটা সোফার উপর। নিচে বালিশগুলো এখনও কারও বসার আকৃতি ধরে আছে।\n\nতুমি এক কোণা তুললে পেছনের টেলিভিশন জ্বলে ওঠে।"
+			},
+			"next": ""
+		},
+		"ch3_window": {
+			"type": "narration",
+			"room": "sealed_4a",
+			"sanity": -2,
+			"text": {
+				"en": "The window has been boarded from the inside. The nails are new.\n\nBetween two boards, you can see the street. A caretaker in your coat is standing under the awning, looking up at this window.",
+				"bn": "জানালাটা ভেতর থেকে তক্তা করা। পেরেকগুলো নতুন।\n\nদুটো তক্তার ফাঁকে রাস্তা দেখা যায়। শামিয়ানার নিচে তোমার কোটে একজন কেয়ারটেকার দাঁড়িয়ে এই জানালার দিকে তাকিয়ে।"
+			},
+			"next": ""
+		},
+		"ch3_table": {
+			"type": "narration",
+			"room": "sealed_4a",
+			"text": {
+				"en": "Two plates. Two glasses. The food is warm and has never been eaten.\n\nA place card in front of the second chair reads: CARETAKER. The handwriting is yours.",
+				"bn": "দুটো প্লেট। দুটো গ্লাস। খাবার উষ্ণ, কখনও খাওয়া হয়নি।\n\nদ্বিতীয় চেয়ারের সামনে প্লেস কার্ডে লেখা: কেয়ারটেকার। হাতের লেখা তোমার।"
+			},
+			"next": ""
+		},
+		"ch3_cassette": {
+			"type": "narration",
+			"room": "sealed_4a",
+			"effects": [
+				{
+					"type": "item",
+					"id": "cassette"
+				},
+				{
+					"type": "evidence",
+					"id": "cassette_4a"
+				}
+			],
+			"text": {
+				"en": "The cassette player has one button: PLAY. It is already pressed.\n\nYour voice describes the room you are standing in, including the part where you find the cassette.",
+				"bn": "ক্যাসেট প্লেয়ারে একটা বোতাম: প্লে। সেটা আগেই চাপা।\n\nতোমার গলা সেই ঘরটার বর্ণনা দিচ্ছে যেখানে তুমি দাঁড়িয়ে, এমনকি সেই অংশ যেখানে তুমি ক্যাসেটটা পাও।"
+			},
+			"next": ""
+		},
+		"ch3_ending_daybreak": {
+			"type": "ending",
+			"room": "lobby",
+			"text": {
+				"en": "You write ALL CLEAR in block capitals, sign the report, and lock the ledger in the desk.\n\nAt six, the morning caretaker arrives. He does not look at your face. He signs the same page, under your name, and tells you the building has been very quiet.",
+				"bn": "তুমি বড় হাতে 'সব ঠিক' লেখো, রিপোর্টে সই করো, খাতা ডেস্কে তালাবদ্ধ করো।\n\nছটায় সকালের কেয়ারটেকার আসে। সে তোমার মুখের দিকে তাকায় না। একই পাতায়, তোমার নামের নিচে সই করে, আর বলে বাড়িটা খুব শান্ত ছিল।"
+			},
+			"ending": {
+				"id": "ch3_daybreak",
+				"title": {
+					"en": "Daybreak Report",
+					"bn": "ভোরের রিপোর্ট"
+				},
+				"epilogue": {
+					"en": "The building stays on your record as 'all clear'. You are paid for the shift. The next roster has you down for tomorrow night, in the same handwriting you used to sign.",
+					"bn": "বাড়িটা তোমার রেকর্ডে 'সব ঠিক' হয়ে থাকে। শিফটের টাকা পাও। পরের রোস্টারে কাল রাতের জন্য তোমার নাম, ঠিক সেই হাতের লেখায় যাতে তুমি সই করেছ।"
+				}
+			}
+		},
+		"ch3_ending_truth": {
+			"type": "ending",
+			"room": "lobby",
+			"text": {
+				"en": "You write everything: the unlisted fuse, the figure on camera three, the cassette in 4B, the notice that names a caretaker as the tenant.\n\nThe report is eleven pages. The desk accepts it without printing a copy.",
+				"bn": "তুমি সব লেখো: তালিকাহীন ফিউজ, ক্যামেরা তিনের অবয়ব, ৪বি-এর ক্যাসেট, যে নোটিশে ভাড়াটেকে কেয়ারটেকার বলা।\n\nরিপোর্ট এগারো পাতা। ডেস্ক এটা কোনো কপি না ছাপিয়েই গ্রহণ করে।"
+			},
+			"ending": {
+				"id": "ch3_truth",
+				"title": {
+					"en": "The Full Report",
+					"bn": "পূর্ণ রিপোর্ট"
+				},
+				"epilogue": {
+					"en": "At nine, the housing office opens 4A. The flat is empty, dustless, and has no door on the inside. Your report is filed under a case number that was opened eight years before you were hired.",
+					"bn": "নয়টায় হাউজিং অফিস ৪এ খোলে। ফ্ল্যাট ফাঁকা, ধুলোহীন, আর ভেতরের দিকে কোনো দরজা নেই। তোমার রিপোর্ট এমন কেস নম্বরে দাখিল হয় যা তোমাকে নিয়োগের আট বছর আগে খোলা হয়েছিল।"
+				}
+			}
+		},
+		"ch3_ending_mimic": {
+			"type": "ending",
+			"room": "sealed_4a",
+			"sfx": [
+				"ending_swell"
+			],
+			"text": {
+				"en": "You sit down. The figure at the window finally turns around.\n\nIt has your face, but it looks tired in a way you do not remember being. It pours you a drink and says: 'I'll take the next shift. You rest.'",
+				"bn": "তুমি বসে পড়ো। জানালার পাশের অবয়ব অবশেষে ঘোরে।\n\nতার মুখটা তোমার, কিন্তু সে এমন ক্লান্ত দেখায় যেভাবে তুমি নিজেকে মনে করতে পারো না। সে তোমাকে পানীয় ঢালে আর বলে: 'পরের শিফট আমি নিচ্ছি। তুমি বিশ্রাম নাও।'"
+			},
+			"ending": {
+				"id": "ch3_mimic",
+				"title": {
+					"en": "The New Tenant",
+					"bn": "নতুন ভাড়াটে"
+				},
+				"epilogue": {
+					"en": "The night log gains a new signature that looks exactly like yours. The caretaker who arrives at six finds the lobby clean, the report filed, and a stranger asleep in the security office wearing your coat.",
+					"bn": "রাতের খাতায় নতুন সই যোগ হয় যা হুবহু তোমার মতো। ছটায় আসা কেয়ারটেকার দেখে লবি পরিষ্কার, রিপোর্ট দাখিল, আর সিকিউরিটি অফিসে তোমার কোট পরে এক অপরিচিত ঘুমিয়ে।"
+				}
+			}
+		},
+		"ch3_ending_sealed": {
+			"type": "ending",
+			"room": "night_landing",
+			"text": {
+				"en": "You press the tape down and hold it until your hands stop shaking.\n\nThe landing light steadies. Somewhere inside 4A, someone sits down heavily, as if they have been standing for a very long time.",
+				"bn": "তুমি টেপ চেপে ধরো আর হাত কাঁপা থামা পর্যন্ত ছাড়ো না।\n\nল্যান্ডিংয়ের আলো স্থির হয়। ৪এ-এর ভেতর কোথাও কেউ ভারীভাবে বসে পড়ে, যেন অনেকক্ষণ দাঁড়িয়ে ছিল।"
+			},
+			"ending": {
+				"id": "ch3_sealed",
+				"title": {
+					"en": "Sealed",
+					"bn": "সিল"
+				},
+				"epilogue": {
+					"en": "The building is quiet for the rest of your shift. At dawn, the tape on 4A is intact from the corridor side. From inside, the shape of a hand is pressed into it.",
+					"bn": "বাকি শিফট বাড়িটা শান্ত। ভোরে ৪এ-এর টেপ করিডোরের দিক থেকে অটুট। ভেতর থেকে একটা হাতের ছাপ তাতে চাপা।"
+				}
+			}
+		},
+		"ch3_ending_resign": {
+			"type": "ending",
+			"room": "lobby",
+			"text": {
+				"en": "You leave the keys on the desk, take your coat from the hook, and walk out into the rain.\n\nThe chain on the street door is already unhooked. Behind you, the lobby light stays on.",
+				"bn": "তুমি ডেস্কে চাবি রেখে, হুক থেকে কোট নিয়ে বৃষ্টিতে বেরিয়ে যাও।\n\nরাস্তার দরজার চেইন আগেই খোলা। পেছনে লবির আলো জ্বলতে থাকে।"
+			},
+			"ending": {
+				"id": "ch3_resign",
+				"title": {
+					"en": "Off the Clock",
+					"bn": "শিফটের বাইরে"
+				},
+				"epilogue": {
+					"en": "You never sign the report. Three days later, the building advertises the night caretaker position again. The listing says experience is not required. It says the last caretaker left in a hurry.",
+					"bn": "তুমি রিপোর্টে কখনও সই করো না। তিন দিন পরে বাড়িটা আবার রাতের কেয়ারটেকারের বিজ্ঞাপন দেয়। তাতে লেখা অভিজ্ঞতা লাগবে না। লেখা আগের কেয়ারটেকার তাড়াহুড়ো করে চলে গেছে।"
+				}
+			}
+		}
+	}
+}

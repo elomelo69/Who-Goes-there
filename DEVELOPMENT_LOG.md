@@ -1,8 +1,8 @@
-# DEVELOPMENT LOG — Phases 1–2
+# DEVELOPMENT LOG — Phases 1–3
 
 **Project:** WHO GOES THERE?
 **Phases:** 1 — Game Foundation; 2 — The Stairwell
-**Branch:** `phase-2/the-stairwell` (built on Phase 1; `main` preserved and untouched)
+**Branches:** `phase-1/foundation` → `phase-2/the-stairwell` → `phase-3/night-shift` (`main` preserved and untouched)
 **Period:** 4 December 2026
 **Engine:** Godot 4.4.1 stable, GDScript, GL Compatibility
 
@@ -174,9 +174,50 @@ Two text defects were also fixed before testing: a stray Chinese `铅笔` in a B
 - `godot --headless --path . tests/qa.tscn`: **1,009 checks, 0 failures**, exit 0.
 - Headless boot smoke run (`--quit-after 180`): exit 0, no script errors.
 
-## Open items carried into Phase 3
+## Phase 3 — "Night Shift"
 
-- Human visual, audio and device review remains outstanding, exactly as in Phase 1.
-- Chapter 2 shipped at 86 nodes rather than the planned 90–120; the graph is complete, but a later pass could deepen optional exploration.
-- Chapter 3 has no content file yet; Chapter 2 endings unlock it symbolically and the menu says so.
-- Undelivered Phase 2 systems (map view, evidence board, extra save slots, generated recap, lighting/phone sanity effects, per-floor audio filtering) are listed honestly in `ROADMAP.md`.
+### Starting point
+
+`phase-3/night-shift` branched from the completed Phase 2 tip (`ea4ef60`). The prologue and Chapter 2 were already green at 1,009 checks. The brief changed the game's direction: first-person fixed-camera psychological horror, routine duties, CCTV, a dynamic director, an impersonating entity and a sealed flat. The existing narrative engine, saves, localization and presentation layer were kept; the new layer was added beside them.
+
+### Build order and rationale
+
+1. **Systems before content.** Six autoloads were written first: `HorrorDirector`, `EntityController`, `EnvironmentController`, `ShiftTasks`, `EvidenceManager`, `CCTVSystem`. Their state lives inside `GameState`, so the existing checksummed save envelope captures it without a format fork.
+2. **Data before rooms.** Encounters, entity stages, environment defaults, seven duties, eight evidence entries and four cameras were authored as JSON. The chapter was written only after the ids those files expose were stable.
+3. **Rooms internally connected.** The five caretaker rooms link to each other and nowhere else. That keeps Chapter 2 from wandering into Night Shift and keeps Night Shift's navigation legible.
+4. **Presentation after data.** `RoomView` was rebuilt around back/plate/mid/fore layers while retaining legacy single-plate support. Procedural art produced the plates, layers and CCTV stills; no external imagery was introduced.
+5. **Graph with gates, not scripts.** The report and full report use ordinary `requires` conditions. Locked choices remain visible with a reason. The director cannot alter duties, items or room.
+6. **Wire last.** HUD buttons, overlays, entity signals, environment application, chapter boot and Continue flow were connected after the systems passed isolated tests.
+
+### Defects found and fixed
+
+- `HorrorDirector` validated `encounter.environment` with `get()` and then indexed it directly; any encounter without an environment block raised a runtime error. It now stores the returned dictionary once.
+- CCTV anomaly logging attempted to collect evidence ids of the form `cctv_cam_lobby`, which do not exist. Camera logging now maps `cam_fourth` to the authored `cctv_camera_3` document and rejects duplicate logs.
+- The four-room layer test initially asserted an array where `RoomView` exposes a boolean `_layers` flag, producing a headless script error. The test now checks the flag.
+- The Chapter 3 route test called `EntityController.appear()` at stage 0, where the entity is intentionally dormant. The test advances to stage 1 before asserting presence.
+- The report was reachable before any duty was complete. Duty and evidence conditions were added to the report and dawn-wait choices, with `show_locked` so the requirement is visible.
+- Three stray non-Bengali words (`powinির`, `speaker`, `incluso`) were removed from Bengali lines.
+
+### QA additions
+
+The suite grew from 1,009 to **1,290 checks**:
+
+- `caretaker_systems` (60): data loads, seeded director, context suppression, minimum interval, cooldown/history, intensity clamps, entity stages/appearance, environment persistence, duties, evidence links, CCTV logging and state survival through `serialize()`/`deserialize()`.
+- `chapter_three` (33): 68 nodes, five endings, edge resolution, required-duty sources, all entry routes, opening clock, report duty gate, full-report evidence gate, 4A room binding and sighting withdrawal.
+- `chapter_three_playthroughs` (17): scripted Daybreak, Truth, Mimic, Sealed and Resignation endings.
+- `game_scene` (40): a live headless Chapter 3 boot, layered plates, shift HUD, all three overlays, entity presence.
+- Existing suites were extended for 13 autoloads, new action/effect/condition contracts, 267 localization keys, seven settings sliders, three playable chapter cards, the Chapter 2 → Chapter 3 Continue button, and narrative-teleport room reachability.
+
+### Verification
+
+- Headless import: exit 0; only the container's `fontconfig` warning.
+- QA: **1,290 checks, 0 failures**, exit 0.
+- Headless boot smoke (`--quit-after 180`): exit 0, no script errors.
+- Not performed: a windowed visual pass, audio listening, manual mouse play, Windows/Android export or device test.
+
+### Open items carried into Phase 4
+
+- Human visual and audio review remains the largest gap, now concentrated on the caretaker rooms and entity presentation.
+- The new room state is expressed through tint, flicker and light rather than bespoke animation.
+- Bengali caretaker text has parity but no native review.
+- Exports and device profiling remain undone.

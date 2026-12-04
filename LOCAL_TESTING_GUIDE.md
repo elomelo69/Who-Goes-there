@@ -9,10 +9,10 @@ Everything below is done on your own machine. The project has no install script,
 ```bash
 git clone https://github.com/elomelo69/Who-Goes-there.git
 cd Who-Goes-there
-git checkout phase-2/the-stairwell
+git checkout phase-3/night-shift
 ```
 
-`main` is intentionally untouched by Phases 1–2. The development branch is `phase-2/the-stairwell`, built directly on the completed Phase 1 branch.
+`main` is intentionally untouched by the development phases. The current branch is `phase-3/night-shift`, built directly on the completed Phase 2 branch.
 
 ---
 
@@ -54,11 +54,11 @@ Boot card (3 s, click or Enter to skip)
   → Main Menu
       → New Game → Prologue
       → Continue (enabled only when a save exists)
-      → Chapter Selection (prologue playable; 2 and 3 marked in development)
+      → Chapter Selection (all three chapters playable)
       → Settings / Credits
 ```
 
-A full route is 15–25 minutes. You can reach an ending quickly by going straight to the front door from the bedroom via the corridor, but the intended experience is to explore first.
+A full prologue route is 15–25 minutes; Night Shift is roughly 15–25 minutes depending on how much of the building you inspect. You can reach a prologue ending quickly by going straight to the front door via the corridor, but the intended experience is to explore first. Chapter 3 opens after any Chapter 2 ending.
 
 ---
 
@@ -70,7 +70,9 @@ A full route is 15–25 minutes. You can reach an ending quickly by going straig
 | Advance dialogue | Left click, `Enter`, `Space`, or tap |
 | Skip typewriter | One click/tap while text is typing |
 | Choose | Click/tap a choice |
-| Journal | `J` or the top-right Journal button |
+| Journal | `J` or the top-right Journal button (prologue/Chapter 2) |
+| Duties / CCTV / Evidence | Top-right buttons in Night Shift |
+| Log a CCTV anomaly | Open CCTV and use **Log anomaly** on the compromised feed |
 | Pause | `Esc` or the top-right Menu button |
 | Toggle fullscreen | Settings → Display |
 
@@ -85,9 +87,9 @@ godot --headless --path . tests/qa.tscn
 echo $?        # 0 = pass
 ```
 
-Expected: `QA SUMMARY: 1009 checks, 0 failures`.
+Expected: `QA SUMMARY: 1290 checks, 0 failures`.
 
-The runner exercises the real autoloads and scenes, including scripted playthroughs of all nine endings, all seven Chapter 2 entry routes, the story clock and the new rooms/items. It temporarily edits saves/settings and restores them before exiting. If you see a failure, the detail string names the exact node, room, asset or key.
+The runner exercises the real autoloads and scenes, including scripted playthroughs of all fourteen endings, all seven Chapter 2 entry routes and all three caretaker entry routes, duty/evidence gates, the seeded director, entities, environment state, CCTV logging, a live Chapter 3 scene boot and all sixteen rooms. It temporarily edits saves/settings and restores them before exiting. If you see a failure, the detail string names the exact node, room, asset or key.
 
 To inspect the machine-readable report:
 
@@ -142,7 +144,14 @@ The automated suite cannot judge presentation or feel. Please check these by han
 - [ ] Journal records clues and updates.
 - [ ] `Esc` pauses; save from the pause menu; Continue from the main menu restores the exact room, node and inventory.
 - [ ] Autosave toast appears at checkpoints; Continue uses the manual slot.
-- [ ] Reach all six endings (see below) and confirm each unlocks Chapter 2.
+- [ ] Reach all six prologue endings (see below) and confirm each unlocks Chapter 2.
+- [ ] Reach all three Chapter 2 endings and confirm each unlocks Night Shift and offers Continue.
+- [ ] In Night Shift, the duty sheet lists five required and two optional duties.
+- [ ] The shift report is visibly locked until all five required duties are done; the full report is locked until four pieces of evidence are collected.
+- [ ] The director only interrupts exploration, never dialogue or an overlay, and never repeats the same event twice in a row.
+- [ ] CCTV shows four feeds; the compromised feed changes when the entity is active in that room; logging it adds evidence and cannot be repeated.
+- [ ] The entity silhouette appears only in its bound room, can be clicked, and withdraws cleanly.
+- [ ] Horror intensity and Reduce flashing change presentation without blocking progress.
 
 ### Endings to reach
 
@@ -153,7 +162,17 @@ The automated suite cannot judge presentation or feel. Please check these by han
 5. Find the **brass key**, open the **service door** in the corridor.
 6. Let sanity fall to zero by confronting disturbing objects and replies.
 
-After each, return to the menu and confirm the ending was recorded and Chapter 2 is listed as unlocked (though not yet playable).
+After each, return to the menu and confirm the ending was recorded and Chapter 2 is unlocked and playable.
+
+### Night Shift endings to reach
+
+1. Complete all five required duties, file the report with **all clear**, sign — `ch3_daybreak`.
+2. Complete all five duties, collect at least four evidence items, then write everything — `ch3_truth`.
+3. Open 4A and sit down — `ch3_mimic`.
+4. Open 4A or return to it, then pull the door shut — `ch3_sealed`.
+5. Leave the building from the shift clock — `ch3_resign`.
+
+Confirm each ending is recorded and the full-report choice stays disabled until its evidence requirement is met.
 
 ### Save integrity
 
@@ -200,6 +219,7 @@ python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install pillow numpy
 python tools/generate_art.py
+python tools/generate_caretaker_art.py
 python tools/generate_audio.py
 ```
 
@@ -229,6 +249,6 @@ Include:
 - the route and ending, or the exact hotspot/node,
 - the Godot version and OS,
 - the relevant lines from the console (Godot prints script errors with file and line),
-- whether the QA suite still reports 1009/0.
+- whether the QA suite still reports 1290/0.
 
 Narrative or room data fixes usually live in `data/`, presentation fixes in `scripts/ui/` or `scripts/game/`, and engine behaviour in `scripts/autoload/`.

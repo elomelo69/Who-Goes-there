@@ -161,11 +161,12 @@ func _refresh() -> void:
 	_epilogue.text = str(_ending.get("epilogue", ""))
 	_menu_button.text = Loc.t("ending.menu").to_upper()
 	_retry_button.text = Loc.t("ending.retry").to_upper()
-	_continue_button.text = Loc.t("ending.continue").to_upper()
-	var can_continue := str(_ending.get("chapter", "")) == "prologue" \
-		and Narrative.get_chapter("chapter_2").has("file") \
-		and GameState.unlocked_chapters.has("chapter_2")
-	_continue_button.visible = can_continue
+	var next_chapter := _next_chapter()
+	if not next_chapter.is_empty():
+		_continue_button.text = (Loc.t("ending.continue") + " — " + Narrative.get_chapter_title(next_chapter)).to_upper()
+	else:
+		_continue_button.text = Loc.t("ending.continue").to_upper()
+	_continue_button.visible = not next_chapter.is_empty()
 
 	for child in _stats_row.get_children():
 		child.queue_free()
@@ -239,9 +240,25 @@ func _on_menu() -> void:
 	Router.goto_menu(0.8)
 
 
-func _on_continue() -> void:
-	var next_chapter := "chapter_2"
+func _next_chapter() -> String:
+	var current := str(_ending.get("chapter", ""))
+	var next_chapter := ""
+	if current == "prologue":
+		next_chapter = "chapter_2"
+	elif current == "chapter_2":
+		next_chapter = "chapter_3"
+	if next_chapter.is_empty():
+		return ""
 	if not Narrative.get_chapter(next_chapter).has("file"):
+		return ""
+	if not GameState.unlocked_chapters.has(next_chapter):
+		return ""
+	return next_chapter
+
+
+func _on_continue() -> void:
+	var next_chapter := _next_chapter()
+	if next_chapter.is_empty():
 		return
 	GameState.begin_chapter(next_chapter)
 	Audio.play_ui_preset("page")

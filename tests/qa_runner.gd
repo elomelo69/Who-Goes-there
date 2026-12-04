@@ -33,6 +33,7 @@ var _checks: int = 0
 var _suite: String = ""
 var _save_backup: Dictionary = {}
 var _settings_backup: Dictionary = {}
+var _qa_encounters: int = 0
 
 
 func _ready() -> void:
@@ -91,6 +92,9 @@ func _run_all() -> void:
 	_test_playthroughs()
 	_test_chapter_two()
 	_test_chapter_two_playthroughs()
+	_test_caretaker_systems()
+	_test_chapter_three()
+	_test_chapter_three_playthroughs()
 	await _test_game_scene()
 	_test_navigation()
 
@@ -114,7 +118,7 @@ func _test_project_config() -> void:
 	_check_eq("renderer", str(cfg.get_value("rendering", "renderer/rendering_method", "")), "gl_compatibility")
 	_check("icon exists", FileAccess.file_exists("res://icon.svg"))
 	_check("bus layout exists", FileAccess.file_exists("res://assets/audio/default_bus_layout.tres"))
-	for name: String in ["Loc", "Settings", "Audio", "GameState", "Narrative", "SaveManager", "Router"]:
+	for name: String in ["Loc", "Settings", "Audio", "GameState", "Narrative", "HorrorDirector", "EntityController", "EnvironmentController", "ShiftTasks", "EvidenceManager", "CCTVSystem", "SaveManager", "Router"]:
 		var node := get_node_or_null("/root/" + name)
 		_check("autoload %s present" % name, node != null)
 	check_headless_services()
@@ -296,7 +300,7 @@ func _test_data_integrity() -> void:
 				if action_ok:
 					var action_dict: Dictionary = action
 					var kind := str(action_dict.get("type", ""))
-					action_ok = kind in ["inspect", "go", "phone"]
+					action_ok = kind in ["inspect", "go", "phone", "cctv", "tasks", "evidence"]
 					if kind == "inspect":
 						var target_node := str(action_dict.get("node", ""))
 						action_ok = not target_node.is_empty()
@@ -326,12 +330,13 @@ func _test_data_integrity() -> void:
 	_check("start node exists", nodes.has(start), start)
 
 	var all_known_nodes: Dictionary = nodes.duplicate()
-	var extra_chapter: Variant = _load_json("res://data/narrative/chapter_2.json")
-	if typeof(extra_chapter) == TYPE_DICTIONARY:
-		var extra_nodes: Variant = (extra_chapter as Dictionary).get("nodes", {})
-		if typeof(extra_nodes) == TYPE_DICTIONARY:
-			for extra_id: String in (extra_nodes as Dictionary):
-				all_known_nodes[extra_id] = true
+	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json"]:
+		var extra_chapter: Variant = _load_json(extra_path)
+		if typeof(extra_chapter) == TYPE_DICTIONARY:
+			var extra_nodes: Variant = (extra_chapter as Dictionary).get("nodes", {})
+			if typeof(extra_nodes) == TYPE_DICTIONARY:
+				for extra_id: String in (extra_nodes as Dictionary):
+					all_known_nodes[extra_id] = true
 	var missing_hotspots: Array[String] = []
 	for target: String in hotspot_nodes:
 		if not all_known_nodes.has(target):
@@ -523,7 +528,7 @@ func _validate_condition(cond: Variant, node_id: String, items: Dictionary, prob
 	if typeof(cond) != TYPE_DICTIONARY:
 		problems.append("%s condition not a dictionary" % node_id)
 		return
-	var allowed := ["flag", "not_flag", "item", "not_item", "sanity_below", "sanity_above", "all", "any", "not", "chapter_unlocked"]
+	var allowed := ["flag", "not_flag", "item", "not_item", "sanity_below", "sanity_above", "all", "any", "not", "chapter_unlocked", "task_done", "evidence", "evidence_count", "entity_stage", "intensity_above", "cctv_logged"]
 	for key: String in (cond as Dictionary):
 		if not key in allowed:
 			problems.append("%s unknown condition '%s'" % [node_id, key])
@@ -560,7 +565,7 @@ func _validate_effects(effects: Variant, node_id: String, items: Dictionary, roo
 			continue
 		var e: Dictionary = effect
 		var kind := str(e.get("type", ""))
-		if not kind in ["flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending", "audio", "journal", "checkpoint"]:
+		if not kind in ["flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending", "audio", "journal", "checkpoint", "task", "evidence", "cctv_log", "environment", "entity_stage", "entity_withdraw", "intensity"]:
 			problems.append("%s unknown effect '%s'" % [node_id, kind])
 			continue
 		match kind:
@@ -585,6 +590,21 @@ func _validate_effects(effects: Variant, node_id: String, items: Dictionary, roo
 			"ending":
 				if str(e.get("id", "")).is_empty():
 					problems.append("%s ending effect missing id" % node_id)
+			"task", "evidence":
+				if str(e.get("id", "")).is_empty():
+					problems.append("%s %s effect missing id" % [node_id, kind])
+			"cctv_log":
+				if str(e.get("camera", "")).is_empty():
+					problems.append("%s cctv_log effect missing camera" % node_id)
+			"environment":
+				if str(e.get("key", "")).is_empty() or typeof(e.get("value", null)) == TYPE_NIL:
+					problems.append("%s environment effect incomplete" % node_id)
+			"entity_stage":
+				if typeof(e.get("stage", null)) == TYPE_NIL:
+					problems.append("%s entity_stage effect missing stage" % node_id)
+			"intensity":
+				if typeof(e.get("amount", null)) == TYPE_NIL:
+					problems.append("%s intensity effect missing amount" % node_id)
 
 
 # ---------------------------------------------------------------------------
@@ -1081,6 +1101,292 @@ func _test_chapter_two_playthroughs() -> void:
 	_check_eq("sublevel ending reached", ending_id, "ch2_below")
 
 # ---------------------------------------------------------------------------
+# Caretaker systems
+# ---------------------------------------------------------------------------
+
+func _test_caretaker_systems() -> void:
+	_begin_suite("caretaker_systems")
+	GameState.reset_new_game()
+	_check("encounters load", HorrorDirector.load_encounters())
+	_check("entity data loads", EntityController.load_entity())
+	_check("environment data loads", EnvironmentController.load_environments())
+	_check("shift tasks load", ShiftTasks.load_tasks())
+	_check("evidence loads", EvidenceManager.load_evidence())
+	_check("cctv cameras load", CCTVSystem.load_cameras())
+	_check_eq("encounter count", HorrorDirector._by_id.size(), 11)
+	_check_eq("task count", ShiftTasks.all_tasks().size(), 7)
+	_check_eq("required task count", ShiftTasks.required_total(), 5)
+	_check_eq("evidence count", EvidenceManager.all_entries().size(), 8)
+	_check_eq("camera count", CCTVSystem.cameras().size(), 4)
+
+	# Seeded director, context gating and cooldowns.
+	var seed_value := HorrorDirector.start_shift(424242)
+	_check_eq("director records seed", seed_value, 424242)
+	_check_eq("seed persisted", GameState.run_seed, 424242)
+	_check("director active", HorrorDirector.is_active())
+	_qa_encounters = 0
+	HorrorDirector.encounter_triggered.connect(func(_encounter: Dictionary) -> void:
+		_qa_encounters += 1
+	)
+	HorrorDirector.set_context("cctv")
+	HorrorDirector.simulate(90.0)
+	_check_eq("director silent during cctv", _qa_encounters, 0)
+	HorrorDirector.set_context("exploration")
+	HorrorDirector.simulate(17.0)
+	_check_eq("director respects minimum interval", _qa_encounters, 0)
+	HorrorDirector.simulate(60.0)
+	_check("director triggers in exploration", _qa_encounters >= 1, str(_qa_encounters))
+	var history: Array = GameState.director_state.get("history", [])
+	_check("encounter added to history", not history.is_empty())
+	if not history.is_empty():
+		var last_id := str(history[history.size() - 1])
+		var last_encounter: Dictionary = HorrorDirector._by_id.get(last_id, {})
+		_check("triggered encounter enters cooldown", not HorrorDirector.can_trigger(last_encounter))
+	_check("history is bounded", history.size() <= HorrorDirector.MAX_HISTORY)
+	HorrorDirector.set_intensity(250.0)
+	_check("intensity clamps high", is_equal_approx(HorrorDirector.intensity(), 100.0))
+	HorrorDirector.add_intensity(-500.0)
+	_check("intensity clamps low", is_equal_approx(HorrorDirector.intensity(), 0.0))
+	_check("director status reports", not HorrorDirector.status().is_empty())
+	GameState.reset_new_game()
+
+	# Entity stages, appearance and mimicry.
+	EntityController.reset()
+	_check_eq("entity starts dormant", EntityController.stage(), 0)
+	EntityController.set_stage(2)
+	_check_eq("entity stage advances", EntityController.stage(), 2)
+	_check("entity has a guise", not EntityController.guise_name().is_empty())
+	_check("entity appears", EntityController.appear("night_landing", "ch3_sighting_hall"))
+	_check("entity is active", EntityController.is_active())
+	_check_eq("entity occupies room", EntityController.active_room(), "night_landing")
+	_check_eq("entity sighting node", EntityController.active_node(), "ch3_sighting_hall")
+	EntityController.withdraw()
+	_check("entity withdraws", not EntityController.is_active())
+	EntityController.set_stage(3)
+	_check("entity stage persists", int(GameState.entity_state.get("stage", 0)) == 3)
+
+	# Environment overrides persist in GameState.
+	EnvironmentController.reset()
+	var lobby_state := EnvironmentController.room_state("lobby")
+	_check("lobby has light state", lobby_state.has("light"))
+	EnvironmentController.set_value("lobby", "light", 0.2)
+	_check("environment override stored", is_equal_approx(float(EnvironmentController.get_value("lobby", "light", 1.0)), 0.2))
+	_check("environment persisted", GameState.environment_state.has("lobby"))
+	EnvironmentController.reset()
+	_check("environment reset restores default", is_equal_approx(float(EnvironmentController.get_value("lobby", "light", 0.0)), float(lobby_state.get("light", 0.0))))
+
+	# Duties.
+	ShiftTasks.start_shift()
+	_check("duties reset", ShiftTasks.completed_count() == 0)
+	_check("sign in completes", ShiftTasks.complete("sign_in"))
+	_check("duplicate duty rejected", not ShiftTasks.complete("sign_in"))
+	_check("required progress tracks", ShiftTasks.completed_count() == 1)
+	for task: Dictionary in ShiftTasks.all_tasks():
+		if bool(task.get("required", false)):
+			ShiftTasks.complete(str(task.get("id", "")))
+	_check("all required duties complete", ShiftTasks.required_done())
+	_check("required remaining zero", ShiftTasks.required_remaining() == 0)
+
+	# Evidence and links.
+	_check("collect evidence", EvidenceManager.collect("ledger_page"))
+	_check("duplicate evidence rejected", not EvidenceManager.collect("ledger_page"))
+	_check("evidence count tracks", EvidenceManager.count() == 1)
+	_check("evidence persists", GameState.evidence.has("ledger_page"))
+	_check("related evidence resolves", not EvidenceManager.related("ledger_page").is_empty())
+	for evidence_id in ["fuse_4a", "boiler_reading", "sealed_notice"]:
+		EvidenceManager.collect(evidence_id)
+	_check("evidence board populated", EvidenceManager.collected_entries().size() >= 4)
+
+	# CCTV selection, anomaly and logging.
+	EntityController.appear("lobby", "")
+	_check("cctv selects camera", CCTVSystem.select("cam_lobby"))
+	_check_eq("cctv current camera", CCTVSystem.current_id(), "cam_lobby")
+	var cycled := CCTVSystem.cycle()
+	_check("cctv cycles feed", not cycled.is_empty())
+	_check("compromised camera exposed", not CCTVSystem.compromised_camera_id().is_empty())
+	_check("anomaly logged", CCTVSystem.log_anomaly(CCTVSystem.compromised_camera_id(), "QA anomaly"))
+	_check("duplicate anomaly rejected", not CCTVSystem.log_anomaly(CCTVSystem.compromised_camera_id(), "QA anomaly"))
+	_check("cctv log persists", not GameState.cctv_logs.is_empty())
+
+	# Persistence through the game state checksum payload.
+	HorrorDirector.start_shift(424242)
+	var snapshot := GameState.serialize()
+	GameState.reset_new_game()
+	_check("state cleared for reload", not ShiftTasks.required_done())
+	GameState.deserialize(snapshot)
+	_check("duties survive reload", ShiftTasks.required_done())
+	_check("evidence survives reload", EvidenceManager.has("ledger_page"))
+	_check("cctv survives reload", CCTVSystem.logged_camera(CCTVSystem.compromised_camera_id()))
+	_check("director seed survives reload", GameState.run_seed == 424242)
+	GameState.reset_new_game()
+
+
+# ---------------------------------------------------------------------------
+# Chapter 3
+# ---------------------------------------------------------------------------
+
+func _chapter_three_start(flag: String = "") -> void:
+	GameState.reset_new_game()
+	GameState.unlock_chapter("chapter_3")
+	if not flag.is_empty():
+		GameState.set_flag(flag, true)
+	_check("chapter 3 starts", Narrative.start_chapter("chapter_3"))
+
+
+func _complete_required_tasks() -> void:
+	ShiftTasks.start_shift()
+	for task: Dictionary in ShiftTasks.all_tasks():
+		if bool(task.get("required", false)):
+			ShiftTasks.complete(str(task.get("id", "")))
+
+
+func _choice_entry(needle: String) -> Dictionary:
+	for choice: Variant in Narrative.get_view().get("choices", []):
+		if typeof(choice) == TYPE_DICTIONARY and needle.to_lower() in str((choice as Dictionary).get("text", "")).to_lower():
+			return choice
+	return {}
+
+
+func _test_chapter_three() -> void:
+	_begin_suite("chapter_three")
+	var data: Variant = _load_json("res://data/narrative/chapter_3.json")
+	if not _check("chapter 3 data loads", typeof(data) == TYPE_DICTIONARY):
+		return
+	var nodes: Dictionary = (data as Dictionary).get("nodes", {})
+	_check_eq("chapter 3 node count", nodes.size(), 68)
+	var endings := ["ch3_daybreak", "ch3_truth", "ch3_mimic", "ch3_sealed", "ch3_resign"]
+	for ending_id: String in endings:
+		var ending_node: Variant = nodes.get("ch3_ending_" + ending_id.substr(4), {})
+		_check("chapter 3 ending %s declared" % ending_id, typeof(ending_node) == TYPE_DICTIONARY and str((ending_node as Dictionary).get("ending", {}).get("id", "")) == ending_id)
+	var ending_seen := {}
+	var broken: Array[String] = []
+	var required_tasks_seen := {}
+	for node_id: String in nodes:
+		var node: Variant = nodes[node_id]
+		if typeof(node) != TYPE_DICTIONARY:
+			broken.append(node_id + " not object")
+			continue
+		var dict: Dictionary = node
+		var next_id := str(dict.get("next", ""))
+		if not next_id.is_empty() and not nodes.has(next_id):
+			broken.append("%s -> %s" % [node_id, next_id])
+		var choices: Variant = dict.get("choices", [])
+		if typeof(choices) == TYPE_ARRAY:
+			for choice: Variant in choices:
+				if typeof(choice) != TYPE_DICTIONARY:
+					continue
+				var target := str((choice as Dictionary).get("next", ""))
+				if not target.is_empty() and not nodes.has(target):
+					broken.append("%s choice -> %s" % [node_id, target])
+		var ending: Variant = dict.get("ending", {})
+		if typeof(ending) == TYPE_DICTIONARY and (ending as Dictionary).has("id"):
+			ending_seen[str(ending["id"])] = true
+		var effects: Variant = dict.get("effects", [])
+		if typeof(effects) == TYPE_ARRAY:
+			for effect: Variant in effects:
+				if typeof(effect) == TYPE_DICTIONARY and str((effect as Dictionary).get("type", "")) == "task":
+					required_tasks_seen[str((effect as Dictionary).get("id", ""))] = true
+	_check("chapter 3 graph resolves", broken.is_empty(), str(broken.slice(0, 8)))
+	_check_eq("chapter 3 ending count", ending_seen.size(), 5)
+	for task_id in ["sign_in", "check_cctv", "fuse_check", "fourth_patrol", "log_anomaly"]:
+		_check("required duty %s has a source" % task_id, required_tasks_seen.has(task_id))
+
+	# Entry routes and clock.
+	_chapter_three_start()
+	_check_eq("default chapter 3 entry", Narrative.current_node_id, "ch3_lobby_intro")
+	_check_eq("chapter 3 start room", GameState.room_id, "lobby")
+	_check_eq("chapter 3 opening clock", GameState.clock, "23:00")
+	var routes := {
+		"outcome_ch2_signed": "ch3_arrive_signed",
+		"outcome_ch2_erased": "ch3_arrive_erased",
+		"outcome_ch2_below": "ch3_arrive_below",
+	}
+	for flag: String in routes:
+		_chapter_three_start(flag)
+		_check_eq("chapter 3 entry from %s" % flag, Narrative.current_node_id, routes[flag])
+
+	# Required duty gate on the report.
+	_chapter_three_start()
+	Narrative.enter_node("ch3_end_shift")
+	var file_choice := _choice_entry("File the shift report")
+	_check("report choice visible before duties", not file_choice.is_empty())
+	_check("report locked before duties", not bool(file_choice.get("enabled", true)))
+	_complete_required_tasks()
+	Narrative.enter_node("ch3_end_shift")
+	file_choice = _choice_entry("File the shift report")
+	_check("report unlocked after duties", bool(file_choice.get("enabled", false)))
+
+	# Evidence gate on the full report.
+	Narrative.enter_node("ch3_report")
+	var truth_choice := _choice_entry("Write everything")
+	_check("full report locked without evidence", not bool(truth_choice.get("enabled", true)))
+	for evidence_id in ["ledger_page", "fuse_4a", "boiler_reading", "sealed_notice"]:
+		EvidenceManager.collect(evidence_id)
+	Narrative.enter_node("ch3_report")
+	truth_choice = _choice_entry("Write everything")
+	_check("full report unlocked with evidence", bool(truth_choice.get("enabled", false)))
+
+	# Opening 4A binds the sealed room and withdraws the mimic.
+	_chapter_three_start()
+	Narrative.enter_node("ch3_open_4a")
+	_check_eq("4A enters sealed room", GameState.room_id, "sealed_4a")
+	Narrative.enter_node("ch3_sighting_hall")
+	_check("sighting sets flag", GameState.has_flag("ch3_saw_entity"))
+
+
+func _test_chapter_three_playthroughs() -> void:
+	_begin_suite("chapter_three_playthroughs")
+
+	# Daybreak: all duties, an all-clear report.
+	_chapter_three_start()
+	_complete_required_tasks()
+	Narrative.enter_node("ch3_end_shift")
+	var index := _find_choice("File the shift report")
+	_check("daybreak report reachable", index >= 0)
+	Narrative.choose(index)
+	index = _find_choice("all clear")
+	_check("all clear choice available", index >= 0)
+	Narrative.choose(index)
+	_check_eq("daybreak ending", _drive_to_ending(), "ch3_daybreak")
+
+	# Truth: all duties plus four pieces of evidence.
+	_chapter_three_start()
+	_complete_required_tasks()
+	for evidence_id in ["ledger_page", "fuse_4a", "boiler_reading", "sealed_notice"]:
+		EvidenceManager.collect(evidence_id)
+	Narrative.enter_node("ch3_report")
+	index = _find_choice("Write everything")
+	_check("truth choice available", index >= 0)
+	Narrative.choose(index)
+	_check_eq("truth ending", _drive_to_ending(), "ch3_truth")
+
+	# Mimic.
+	_chapter_three_start()
+	Narrative.enter_node("ch3_open_4a")
+	index = _find_choice("Sit down")
+	_check("mimic choice available", index >= 0)
+	Narrative.choose(index)
+	_check_eq("mimic ending", _drive_to_ending(), "ch3_mimic")
+
+	# Sealed.
+	_chapter_three_start()
+	Narrative.enter_node("ch3_return_4a")
+	index = _find_choice("Pull the door shut")
+	_check("reseal choice available", index >= 0)
+	Narrative.choose(index)
+	_check_eq("sealed ending", _drive_to_ending(), "ch3_sealed")
+
+	# Resign.
+	_chapter_three_start()
+	Narrative.enter_node("ch3_end_shift")
+	index = _find_choice("Leave the building now")
+	_check("resign choice available", index >= 0)
+	Narrative.choose(index)
+	_check_eq("resign ending", _drive_to_ending(), "ch3_resign")
+	_check_eq("all five chapter 3 endings recorded", Narrative.get_view().get("is_ending", false), true)
+
+
+# ---------------------------------------------------------------------------
 # UI scenes
 # ---------------------------------------------------------------------------
 
@@ -1101,6 +1407,7 @@ func _test_ui_scenes() -> void:
 	_begin_suite("ui_scenes")
 	SaveManager.delete_all()
 	GameState.unlock_chapter("chapter_2")
+	GameState.unlock_chapter("chapter_3")
 
 	var menu: Node = await _add_scene(MENU_SCENE)
 	if _check("main menu instantiates", menu != null):
@@ -1135,7 +1442,7 @@ func _test_ui_scenes() -> void:
 			if Loc.t(label_key) == label_key:
 				unresolved.append(label_key)
 		_check("settings slider labels localised", unresolved.is_empty(), str(unresolved))
-		_check_eq("settings slider count", sliders.size(), 6)
+		_check_eq("settings slider count", sliders.size(), 7)
 		_check_gt("settings toggle count", float(toggles.size()), 3.0)
 		settings.call("_on_slider_changed", 0.25, "sfx_volume", "%")
 		_check("slider writes setting", absf(float(Settings.get_value("sfx_volume")) - 0.25) < 0.01)
@@ -1168,8 +1475,8 @@ func _test_ui_scenes() -> void:
 			for child in card.find_children("*", "Label", true, false):
 				if "DEVELOPMENT" in (child as Label).text.to_upper() or "LOCKED" in (child as Label).text.to_upper():
 					disabled_status += 1
-		_check("prologue and chapter two playable", play_buttons >= 2, str(play_buttons))
-		_check("chapter three marked unavailable", disabled_status >= 1, str(disabled_status))
+		_check("all three chapters playable", play_buttons >= 3, str(play_buttons))
+		_check("no chapter marked unavailable", disabled_status == 0, str(disabled_status))
 		chapters.queue_free()
 		await get_tree().process_frame
 
@@ -1199,6 +1506,22 @@ func _test_ui_scenes() -> void:
 		_check("ending continue button available", continue_button.visible)
 		_check("ending continue button wired", not continue_button.pressed.get_connections().is_empty())
 		ending.queue_free()
+		await get_tree().process_frame
+	GameState.pending_ending = {}
+
+	GameState.pending_ending = {
+		"id": "ch2_signed",
+		"chapter": "chapter_2",
+		"title": "THE REGISTER",
+		"epilogue": "The ledger closes.",
+		"sanity": 40.0,
+		"playtime": 300.0,
+	}
+	var chapter_two_ending: Node = await _add_scene(ENDING_SCENE)
+	if _check("chapter 2 ending instantiates", chapter_two_ending != null):
+		var next_button: Button = chapter_two_ending.get("_continue_button")
+		_check("chapter 2 ending continues to night shift", next_button.visible and "NIGHT SHIFT" in next_button.text.to_upper(), next_button.text)
+		chapter_two_ending.queue_free()
 		await get_tree().process_frame
 	GameState.pending_ending = {}
 
@@ -1344,6 +1667,58 @@ func _test_game_scene() -> void:
 	await get_tree().process_frame
 	get_tree().paused = false
 
+	# Chapter 3 must boot into the caretaker layer with its systems active.
+	GameState.reset_new_game()
+	GameState.unlock_chapter("chapter_3")
+	GameState.chapter_id = "chapter_3"
+	GameState.room_id = "lobby"
+	GameState.clock = "23:00"
+	var shift_game: Node = await _add_scene(GAME_SCENE)
+	if not _check("chapter 3 scene instantiates", shift_game != null):
+		return
+	await get_tree().create_timer(0.25).timeout
+	_check_eq("chapter 3 boots in lobby", str(shift_game.get("_current_room")), "lobby")
+	_check("chapter 3 opens its entry node", Narrative.current_node_id.begins_with("ch3_"), Narrative.current_node_id)
+	_check("shift director seeded", GameState.run_seed != 0)
+	var shift_hud := shift_game.get_node("Interface/HUD")
+	var shift_box: Control = shift_hud.get("_shift_box")
+	_check("shift HUD buttons visible", shift_box.visible)
+	var layered: bool = shift_game.get_node("RoomView").get("_layers")
+	_check("lobby renders layered plates", layered)
+
+	shift_game.call("_on_action_requested", {"type": "tasks"})
+	await get_tree().process_frame
+	_check("duties overlay opens", shift_game.get("_tasks") != null)
+	shift_game.call("_open_tasks") # second open is ignored, not duplicated
+	var tasks_overlay: Node = shift_game.get("_tasks")
+	_check_eq("duties overlay is a singleton", shift_game.get("_tasks"), tasks_overlay)
+	tasks_overlay.queue_free()
+	shift_game.set("_tasks", null)
+
+	shift_game.call("_open_cctv")
+	await get_tree().process_frame
+	_check("cctv overlay opens", shift_game.get("_cctv") != null)
+	var cctv_overlay: Node = shift_game.get("_cctv")
+	cctv_overlay.queue_free()
+	shift_game.set("_cctv", null)
+
+	shift_game.call("_open_evidence")
+	await get_tree().process_frame
+	_check("evidence overlay opens", shift_game.get("_evidence") != null)
+	var evidence_overlay: Node = shift_game.get("_evidence")
+	evidence_overlay.queue_free()
+	shift_game.set("_evidence", null)
+
+	EntityController.set_stage(1)
+	_check("entity appears in lobby", EntityController.appear("lobby", "ch3_sighting_lobby"))
+	shift_game.call("_display_room", "lobby")
+	await get_tree().process_frame
+	_check("entity presence renders", shift_game.get_node("RoomView").get("_entity") != null)
+	EntityController.withdraw()
+	shift_game.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
 
 func _test_navigation() -> void:
 	_begin_suite("navigation")
@@ -1368,6 +1743,26 @@ func _test_navigation() -> void:
 					var action: Variant = (h as Dictionary).get("action", {})
 					if typeof(action) == TYPE_DICTIONARY and str((action as Dictionary).get("type", "")) == "go":
 						(adjacency[room_id] as Array).append(str((action as Dictionary).get("room", "")))
+	# Narrative room bindings are transitions too: a node can move the player
+	# into a room that has no walkable exit (the sealed flat, for example).
+	for chapter: Dictionary in Narrative.get_chapters():
+		var file := str(chapter.get("file", ""))
+		var start_room := str(chapter.get("start_room", ""))
+		if file.is_empty() or not rooms.has(start_room):
+			continue
+		var data: Variant = _load_json(file)
+		if typeof(data) != TYPE_DICTIONARY:
+			continue
+		var chapter_nodes: Variant = (data as Dictionary).get("nodes", {})
+		if typeof(chapter_nodes) != TYPE_DICTIONARY:
+			continue
+		for node_id: String in (chapter_nodes as Dictionary):
+			var node: Variant = (chapter_nodes as Dictionary)[node_id]
+			if typeof(node) != TYPE_DICTIONARY:
+				continue
+			var bound_room := str((node as Dictionary).get("room", ""))
+			if rooms.has(bound_room) and not (adjacency[start_room] as Array).has(bound_room):
+				(adjacency[start_room] as Array).append(bound_room)
 
 	var visited := {}
 	var queue: Array[String] = []

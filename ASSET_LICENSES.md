@@ -6,14 +6,15 @@
 
 ## 1. Generated visual assets
 
-**Files:** `assets/textures/**` (29 PNG files)
+**Files:** `assets/textures/**` (54 PNG files)
 
-- `rooms/` — bedroom, living_room, kitchen, bathroom, corridor, front_door, title, landing, stairwell, neighbor, lift, basement_landing
+- `rooms/` — bedroom, living_room, kitchen, bathroom, corridor, front_door, title, landing, stairwell, neighbor, lift, basement_landing, plus `lobby`, `security_office`, `night_landing`, `plant_room`, `sealed_4a` and their `_back`/`_mid`/`_fore` layers
+- `cctv/` — four camera stills (lobby, office, fourth floor, plant room)
 - `photos/` — three polaroids
 - `items/` — phone, crowbar, key, pills, polaroid, photograph, note, candle, cassette, floor_plan
-- `ui/` — two cursors, grain/noise tile, boot texture
+- `ui/` — two cursors, grain/noise tile, dust mote, boot texture
 
-**Source:** `tools/generate_art.py` (Pillow + NumPy).
+**Source:** `tools/generate_art.py` and `tools/generate_caretaker_art.py` (Pillow + NumPy).
 **Origin:** Original procedural work created for this project. No photographs, textures, scans or stock imagery were used as input.
 **License:** CC0 1.0 / project-owned, as stated in the generator header. You may use, modify and redistribute them with the project without attribution.
 
@@ -21,13 +22,13 @@
 
 ## 2. Generated audio assets
 
-**Files:** `assets/audio/**` (39 WAV files)
+**Files:** `assets/audio/**` (44 WAV files)
 
 | Folder | Files |
 | --- | --- |
-| `ambience/` | breathing, fridge_hum, fluorescent_buzz, menu_drone, rain_loop, room_drone, stairwell_hum, wind_loop |
+| `ambience/` | breathing, fridge_hum, fluorescent_buzz, menu_drone, night_lobby, rain_loop, room_drone, stairwell_hum, wind_loop, cctv_hum, entity_breath |
 | `music/` | prologue_theme |
-| `sfx/` | chain_rattle, door_creak, drip, ending_swell, footsteps, heartbeat, knock_five, knock_single, knock_triple, lift_chime, lock_click, neighbor_tv, phone_dial, phone_ping, phone_vibrate, pipe_knock, stinger, switch, thunder_close, thunder_far, tv_static, whisper_1, whisper_2, whisper_3 |
+| `sfx/` | chain_rattle, door_creak, drip, ending_swell, footsteps, heartbeat, knock_five, knock_single, knock_triple, lift_chime, lock_click, neighbor_tv, phone_dial, phone_ping, phone_vibrate, pipe_knock, stinger, switch, thunder_close, thunder_far, tv_static, whisper_1, whisper_2, whisper_3, task_chime, camera_switch |
 | `ui/` | back, click, error, hover, page, type |
 
 **Source:** `tools/generate_audio.py` (synthesis from noise and oscillators).
@@ -68,7 +69,7 @@ No Python code or Python runtime is required to play the game.
 
 ## 5. Shaders and code
 
-All GDScript, shaders (`.gdshader`), scenes, JSON data and documentation in this repository are original work created for **WHO GOES THERE?** during Phases 1–2. No code was copied from asset packs, tutorials or other projects.
+All GDScript, shaders (`.gdshader`), scenes, JSON data and documentation in this repository are original work created for **WHO GOES THERE?** during Phases 1–3, including the six caretaker systems, layered room renderer, entity silhouette and overlay interfaces. No code was copied from asset packs, tutorials or other projects.
 
 The CRT, fog, rain and room shaders are hand-written GLSL for Godot 4 and use no external texture inputs beyond the project's own noise tile.
 

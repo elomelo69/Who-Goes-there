@@ -6,6 +6,9 @@ extends Control
 
 signal journal_pressed
 signal menu_pressed
+signal tasks_pressed
+signal cctv_pressed
+signal evidence_pressed
 signal exit_selected(room_id: String)
 signal item_selected(item_id: String)
 
@@ -14,6 +17,10 @@ var _room: Label
 var _clock: Label
 var _journal: Button
 var _menu: Button
+var _shift_box: HBoxContainer
+var _tasks_button: Button
+var _cctv_button: Button
+var _evidence_button: Button
 var _bottom: HBoxContainer
 var _inventory_label: Label
 var _inventory_row: HBoxContainer
@@ -21,6 +28,8 @@ var _exits_label: Label
 var _exits_row: HBoxContainer
 var _hover: Label
 var _toast: Label
+var _ambient: Label
+var _ambient_tween: Tween
 var _hover_tween: Tween
 var _toast_tween: Tween
 var _item_defs: Dictionary = {}
@@ -74,6 +83,15 @@ func _build() -> void:
 	_journal.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_journal.pressed.connect(func() -> void: journal_pressed.emit())
 	top.add_child(_journal)
+
+	_shift_box = HBoxContainer.new()
+	_shift_box.add_theme_constant_override("separation", 6)
+	_shift_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_shift_box.visible = false
+	top.add_child(_shift_box)
+	_tasks_button = _shift_button("tasks.button", func() -> void: tasks_pressed.emit())
+	_cctv_button = _shift_button("cctv.button", func() -> void: cctv_pressed.emit())
+	_evidence_button = _shift_button("evidence.button", func() -> void: evidence_pressed.emit())
 
 	_menu = UITheme.button("", 42)
 	_menu.custom_minimum_size = Vector2(104, 42)
@@ -140,6 +158,18 @@ func _build() -> void:
 	_exits_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	exits_block.add_child(_exits_row)
 
+	_ambient = UITheme.label("", 17, Color(0.84, 0.81, 0.73), UITheme.serif())
+	_ambient.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ambient.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ambient.modulate.a = 0.0
+	_ambient.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ambient.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_ambient.offset_left = -340
+	_ambient.offset_right = 340
+	_ambient.offset_top = 150
+	_ambient.offset_bottom = 260
+	add_child(_ambient)
+
 	_toast = UITheme.label("", 12, UITheme.BONE)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.modulate.a = 0.0
@@ -163,6 +193,30 @@ func set_clock(value: String) -> void:
 	if value.is_empty():
 		return
 	_clock.text = value
+
+
+func _shift_button(label_key: String, callback: Callable) -> Button:
+	var button := UITheme.button("", 42)
+	button.custom_minimum_size = Vector2(104, 42)
+	button.add_theme_font_size_override("font_size", 11)
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.text = Loc.t(label_key).to_upper()
+	button.pressed.connect(callback)
+	_shift_box.add_child(button)
+	return button
+
+
+func set_shift_visible(on: bool) -> void:
+	_shift_box.visible = on
+	_journal.visible = not on
+	if on:
+		_tasks_button.text = Loc.t("tasks.button").to_upper()
+		_cctv_button.text = Loc.t("cctv.button").to_upper()
+		_evidence_button.text = Loc.t("evidence.button").to_upper()
+
+
+func set_task_progress(done: int, total: int) -> void:
+	_tasks_button.text = (Loc.t("tasks.button") + " %d/%d" % [done, total]).to_upper()
 
 
 func set_exits(exits: Array, room_titles: Dictionary) -> void:
@@ -233,6 +287,19 @@ func show_toast(text: String) -> void:
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.8)
 
 
+func show_ambient(text: String) -> void:
+	if text.is_empty():
+		return
+	_ambient.text = text
+	_ambient.modulate.a = 0.0
+	if _ambient_tween and _ambient_tween.is_valid():
+		_ambient_tween.kill()
+	_ambient_tween = create_tween()
+	_ambient_tween.tween_property(_ambient, "modulate:a", 0.95, 0.6)
+	_ambient_tween.tween_interval(3.6)
+	_ambient_tween.tween_property(_ambient, "modulate:a", 0.0, 1.2)
+
+
 func show_hover(text: String) -> void:
 	if text.is_empty():
 		hide_hover()
@@ -254,6 +321,9 @@ func hide_hover() -> void:
 func refresh_language() -> void:
 	_journal.text = Loc.t("game.journal").to_upper()
 	_menu.text = Loc.t("game.menu").to_upper()
+	_tasks_button.text = Loc.t("tasks.button").to_upper()
+	_cctv_button.text = Loc.t("cctv.button").to_upper()
+	_evidence_button.text = Loc.t("evidence.button").to_upper()
 	_inventory_label.text = Loc.t("game.inventory")
 	_exits_label.text = Loc.t("game.exits")
 	set_inventory(GameState.inventory, _item_defs)

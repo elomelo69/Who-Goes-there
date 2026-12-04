@@ -1,14 +1,14 @@
 # GAME DESIGN DOCUMENT
 
 **WHO GOES THERE?**
-Text-driven psychological horror
-Studio Mire — v0.2.0 (Phases 1–2)
+First-person, fixed-camera psychological and supernatural horror
+Studio Mire — v0.3.0 (Phases 1–3)
 
 ---
 
 ## 1. Vision
 
-A quiet apartment at 3:13 AM becomes the entire world. There is a door, a phone, and a version of your life that someone else is already living.
+A quiet apartment at 3:13 AM becomes the entire world. Later, the whole building becomes the shift: a caretaker's desk, four camera feeds, a sealed flat and a version of your life that someone else is already living.
 
 The game is about **the moment before certainty** — the seconds between a knock and an answer, when the mind builds a visitor out of plumbing, rain and imagination. It is not about monsters jumping out of cupboards. It is about the slow realisation that the space you trust has been rearranged, and that you cannot prove it.
 
@@ -16,7 +16,7 @@ The game is about **the moment before certainty** — the seconds between a knoc
 
 1. **Domestic uncanny.** Horror lives in ordinary objects: a clock that will not move, a photograph with one extra figure, a fridge that hums a note too low.
 2. **The door as a decision.** The central interaction is not fighting; it is deciding whether to open, speak, barricade or wait. Every ending is an answer to that question.
-3. **Text as texture.** Prose is the primary rendering of fear. Typewriter cadence, sentence length and what is *not* described do the work.
+3. **Text as texture, space as pressure.** Prose still carries the voice, but fixed-camera rooms, layered plates, light state and what moves at the edge of the frame do the spatial work. Neither layer is a visual novel backdrop.
 4. **Consequence without a scoreboard.** Sanity is hidden. Flags are silent. The player feels the drift rather than reading a meter.
 5. **Restraint.** Crimson is an accent, not a palette. Grain is a texture, not a filter. Silence is a sound.
 
@@ -78,7 +78,16 @@ The building becomes the map. Each of the six prologue outcomes opens on a diffe
 - **Two new items:** a cassette from 4B and a fire-evacuation plan that reveals a second basement. A crowbar carried from the prologue can pry the basement bar loose.
 - **Three endings:** `ch2_signed` (The Register), `ch2_erased` (No One on the Fourth Floor) and `ch2_below` (Sublevel). All three unlock Chapter 3.
 
-- **Chapter 3 — The Tenant Below.** The building's history, the basement, and the convergence of all routes.
+### Chapter 3 — "Night Shift"
+
+The player becomes the building's night caretaker. The chapter opens in the lobby at 23:00 and runs until dawn. Every Chapter 2 outcome routes here, carrying a different piece of evidence: the signed ledger page, the fuse record from 4A, or the boiler reading from below.
+
+- **Five rooms:** lobby, security office, fourth-floor landing, plant room and sealed flat 4A. The caretaker rooms are internally connected; the earlier chapters cannot wander into them.
+- **68 nodes, five endings:** `ch3_daybreak` (The Daybreak), `ch3_truth` (The Report), `ch3_mimic` (The New Tenant), `ch3_sealed` (Sealed) and `ch3_resign` (Resignation).
+- **Routine as structure.** Sign in, cycle the CCTV, check the fuse board, patrol the fourth floor and log the anomaly. The shift report is locked until all five required duties are done. The full report needs four pieces of evidence.
+- **The sealed flat.** 4A is a fixed point the story circles. Listening, knocking, reading the notice and opening the seal each change what the building admits.
+- **The mimic.** The entity appears in three stages, wearing the protagonist's coat and eventually their face. Sightings are room-bound and can be clicked, but the story never depends on a random appearance.
+- **Safety.** The director cannot fire during dialogue or overlays, cannot repeat the previous two events, and cannot move, block or consume anything required by the report. Failure is narrative, not a dead run.
 
 ---
 
@@ -122,13 +131,13 @@ The engine produces a **view** for the UI: localized text, filtered choices with
 
 ### 5.2 Conditions
 
-`flag`, `not_flag`, `item`, `not_item`, `sanity_below`, `sanity_above`, `chapter_unlocked`, `all`, `any`, `not`.
+`flag`, `not_flag`, `item`, `not_item`, `sanity_below`, `sanity_above`, `chapter_unlocked`, `task_done`, `evidence`, `evidence_count`, `entity_stage`, `intensity_above`, `cctv_logged`, `all`, `any`, `not`.
 
 Conditions are used for choice availability, room entry events, and chapter gating. They are validated recursively by the QA suite.
 
 ### 5.3 Effects
 
-`flag` (set/bool), `flag_inc` (counter), `item` (add/remove), `sanity` (delta), `room` (force move), `unlock_chapter`, `ending`, `audio`, `journal`, `checkpoint`.
+`flag` (set/bool), `flag_inc` (counter), `item` (add/remove), `sanity` (delta), `room` (force move), `unlock_chapter`, `ending`, `audio`, `journal`, `checkpoint`, `task` (complete duty), `evidence` (collect document), `cctv_log`, `environment` (room key/value), `entity_stage`, `entity_withdraw`, `intensity`.
 
 ### 5.4 Flags and consequences
 
@@ -144,15 +153,24 @@ Flags are namespaced by intent: `outcome_*` (ending route), `visits_*` (room cou
 
 ### 5.6 Inventory and inspection
 
-Nine items across two chapters. Items have localized names, descriptions, icons and optional `use` data. The inspector shows a large plate, prose, and a use affordance when applicable. The phone is always carried; pills can be taken once; the crowbar and brass key unlock choices at the door, the service door and the basement; the cassette and building plan unlock Chapter 2 choices.
+Nine items across three chapters. Items have localized names, descriptions, icons and optional `use` data. The inspector shows a large plate, prose, and a use affordance when applicable. The phone is always carried; pills can be taken once; the crowbar and brass key unlock choices at the door, the service door and the basement; the cassette and building plan unlock Chapter 2 choices.
 
 ### 5.7 Rooms and hotspots
 
-Eleven rooms across two chapters, each with a background plate, ambience, optional weather, exits, entry events and hotspots. Hotspot rectangles are normalized, so the same data works across resolutions. Hotspots reveal their label on hover/focus, and can be highlighted from Settings. Entry events are one-time or repeatable, with optional flag requirements and thresholds.
+Sixteen rooms across three chapters. The five caretaker rooms use separate back/mid/fore layers, parallax, environmental tint, drifting dust particles and a room-bound entity anchor with positional breath; legacy rooms keep a single plate. All rooms share normalized hotspots, ambience, exits and entry events. Hotspot rectangles are normalized, so the same data works across resolutions. Hotspots reveal their label on hover/focus, and can be highlighted from Settings. Entry events are one-time or repeatable, with optional flag requirements and thresholds.
 
-### 5.8 Save, checkpoints, endings
+### 5.8 Caretaker systems
 
-Manual save, autosave checkpoints at key beats, and a profile of unlocks. The story clock is part of the saved state. Endings are recorded by id; the ending screen shows title, epilogue, sanity, playtime and choice count. Prologue endings unlock Chapter 2 and offer a Continue action; Chapter 2 endings unlock Chapter 3.
+- **Director.** A seeded `RandomNumberGenerator` drives weighted encounter selection. Intensity bands, a 15-sanity fairness floor, per-event cooldowns and a four-event history prevent repeats. Context must be `exploration`.
+- **Entity.** Three stages, each with its own guise, appearance rule and sighting anchors. The silhouette can be inspected to trigger a sighting node, then withdraws.
+- **Environment.** Default light/damp/screen/flicker values are overridden per room and persisted.
+- **Duties and evidence.** Required and optional duties; documents with source and related links. Report gates are conditions, not scripted checks.
+- **CCTV.** Four feeds, one compromised camera, one anomaly entry per camera, evidence mapping for camera three.
+- **Accessibility.** Horror intensity scales encounter frequency and intensity drift; reduce-flashing suppresses the caretaker's hard light pulse while preserving state changes.
+
+### 5.9 Save, checkpoints, endings
+
+Manual save, autosave checkpoints at key beats, and a profile of unlocks. The story clock is part of the saved state. Endings are recorded by id; the ending screen shows title, epilogue, sanity, playtime and choice count. Prologue endings unlock Chapter 2 and offer Continue; Chapter 2 endings unlock Chapter 3 and offer Continue into Night Shift. The caretaker chapter adds duty, evidence, environment, entity and CCTV state to the same checksummed save envelope.
 
 ---
 
@@ -171,7 +189,7 @@ Manual save, autosave checkpoints at key beats, and a profile of unlocks. The st
 Boot → Main Menu → (New Game / Continue / Chapter Selection / Settings / Credits / Exit) → Game (HUD, dialogue, phone, journal, inspector, pause) → Ending.
 
 - **Main menu:** title plate with drifting fog, breathing background, distant thunder, flickering title, a clock frozen at 03:13, numbered entries, save hint, disabled Continue with an explanation.
-- **Chapter selection:** playable prologue and Chapter 2 cards with play actions; Chapter 3 clearly marked in development, not clickable.
+- **Chapter selection:** three playable chapter cards. Each card names its rooms and endings; locked cards explain the unlock condition instead of offering a dead action.
 - **Settings:** audio (master, music, ambience, SFX, UI), display (fullscreen, V-Sync), game (text speed, reduce motion, hotspot highlight, custom cursor), language (English/বাংলা), reset defaults.
 - **Ending:** title, epilogue, sanity/playtime/choices, retry chapter and return to menu.
 
@@ -199,7 +217,7 @@ Full provenance and licensing: [ASSET_LICENSES.md](ASSET_LICENSES.md).
 
 ## 8. Localization
 
-English and Bengali, 211 keys each, complete parity. UI strings live in JSON; narrative prose carries both languages inline so a line and its translation never drift apart. The language switch is live and persists. Bengali uses Noto Sans Bengali with a bundled font, so no system font dependency exists.
+English and Bengali, 267 keys each, complete parity. UI strings live in JSON; narrative prose carries both languages inline so a line and its translation never drift apart. The language switch is live and persists. Bengali uses Noto Sans Bengali with a bundled font, so no system font dependency exists.
 
 Known limitation: the Bengali text has not been reviewed by a native speaker, and mixed-script line breaking should be checked on device.
 
@@ -208,7 +226,9 @@ Known limitation: the Bengali text has not been reviewed by a native speaker, an
 ## 9. Technical architecture
 
 ```
-Autoloads (Loc → Settings → Audio → GameState → Narrative → SaveManager → Router)
+Autoloads (Loc → Settings → Audio → GameState → Narrative → HorrorDirector →
+           EntityController → EnvironmentController → ShiftTasks →
+           EvidenceManager → CCTVSystem → SaveManager → Router)
         │
         ├── data/*.json  (chapters, rooms, items, phone, localization)
         │
@@ -223,7 +243,7 @@ Autoloads (Loc → Settings → Audio → GameState → Narrative → SaveManage
 
 - **Engine:** Godot 4.4, GL Compatibility, 2D only.
 - **Save format:** JSON envelope `{version, payload, checksum}` with SHA-256; atomic temp-file replace; profile separate.
-- **Data validation:** runtime guards plus a 1,009-check headless suite.
+- **Data validation:** runtime guards plus a 1,290-check headless suite.
 - **No addons, no plugins, no network calls.**
 
 ---
@@ -238,7 +258,18 @@ Autoloads (Loc → Settings → Audio → GameState → Narrative → SaveManage
 
 ---
 
-## 11. Success criteria for Phase 2
+## 11. Success criteria for Phase 3
+
+- [x] Night Shift playable from all three Chapter 2 outcomes and a default lobby entry
+- [x] Five caretaker rooms with layered plates, environment state and entity anchors
+- [x] Five required duties, report lock, four-evidence full-report lock
+- [x] Seeded director with context suppression, cooldowns, history and a sanity floor
+- [x] CCTV, evidence and duty overlays reachable from the HUD
+- [x] All five Chapter 3 endings reachable and tested
+- [x] 1,290 automated checks pass headless, including a live Chapter 3 scene boot
+- [ ] Human visual, audio and device review (see the testing guide)
+
+## 11b. Success criteria for Phase 2
 
 - [x] Chapter 2 opens correctly from all six prologue outcomes and a default route
 - [x] All eleven rooms, all hotspots and all nine endings reachable and tested

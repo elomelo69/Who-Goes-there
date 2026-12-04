@@ -1,0 +1,61 @@
+{
+	"version": 1,
+	"entries": [
+		{
+			"id": "ledger_page",
+			"title": {"en": "Ledger page", "bn": "খাতার পাতা"},
+			"body": {"en": "The night log's previous page is dated tomorrow and signed with your name. The ink is still wet.", "bn": "রাতের খাতার আগের পাতার তারিখ কাল এবং তোমার নামে সই করা। কালি এখনও ভেজা।"},
+			"source": "lobby desk",
+			"links": ["staff_photo"]
+		},
+		{
+			"id": "staff_photo",
+			"title": {"en": "Staff photograph", "bn": "স্টাফের ছবি"},
+			"body": {"en": "Four caretakers in front of the building. The fourth face has been scratched away, but the coat matches yours.", "bn": "বাড়ির সামনে চার কেয়ারটেকার। চতুর্থ মুখটা আঁচড়ে মুছে ফেলা, কিন্তু কোটটা তোমার মতো।"},
+			"source": "security office wall",
+			"links": ["ledger_page", "previous_shift"]
+		},
+		{
+			"id": "boiler_reading",
+			"title": {"en": "Boiler gauge", "bn": "বয়লারের গজ"},
+			"body": {"en": "Pressure at 3.3 bar with the boiler cold. The needle trembles whenever someone speaks in 4A.", "bn": "বয়লার ঠান্ডা থাকলেও চাপ ৩.৩ বার। ৪এ-তে কেউ কথা বললেই কাঁটা কেঁপে ওঠে।"},
+			"source": "plant room",
+			"links": ["fuse_4a"]
+		},
+		{
+			"id": "fuse_4a",
+			"title": {"en": "Unlisted fuse", "bn": "তালিকাহীন ফিউজ"},
+			"body": {"en": "A fuse labelled 4A sits warm in a board that has no circuit 4A. It feeds a line that leaves the building's plan.", "bn": "৪এ লেখা একটা ফিউজ উষ্ণ, অথচ বোর্ডে ৪এ সার্কিট নেই। এটা এমন লাইনে চলে যা বাড়ির নকশার বাইরে।"},
+			"source": "plant room",
+			"links": ["boiler_reading", "sealed_notice"]
+		},
+		{
+			"id": "sealed_notice",
+			"title": {"en": "Sealing notice", "bn": "সিল করার নোটিশ"},
+			"body": {"en": "4A was sealed by the housing office eight years ago. The notice names the tenant as the building's caretaker.", "bn": "আট বছর আগে হাউজিং অফিস ৪এ সিল করেছে। নোটিশে ভাড়াটের নামে লেখা বাড়ির কেয়ারটেকার।"},
+			"source": "fourth-floor landing",
+			"links": ["fuse_4a", "cassette_4a"]
+		},
+		{
+			"id": "cctv_camera_3",
+			"title": {"en": "Camera 3 anomaly", "bn": "ক্যামেরা ৩-এর অস্বাভাবিকতা"},
+			"body": {"en": "Camera 3 holds a figure at the edge of the frame for eleven seconds. The timestamp jumps back to 03:13.", "bn": "ক্যামেরা ৩ ফ্রেমের কোণে এগারো সেকেন্ড একটা অবয়ব ধরে রাখে। টাইমস্ট্যাম্প ০৩:১৩-তে ফিরে যায়।"},
+			"source": "CCTV log",
+			"links": ["previous_shift"]
+		},
+		{
+			"id": "cassette_4a",
+			"title": {"en": "Cassette from 4A", "bn": "৪এ থেকে ক্যাসেট"},
+			"body": {"en": "A caretaker dictation, in your voice, describing this exact shift. It ends with the sound of the sealed door opening.", "bn": "এক কেয়ারটেকারের ডিক্টেশন, তোমার গলায়, ঠিক এই শিফটের বর্ণনা। শেষ হয় সিল করা দরজা খোলার শব্দে।"},
+			"source": "4B cassette deck",
+			"links": ["sealed_notice", "previous_shift"]
+		},
+		{
+			"id": "previous_shift",
+			"title": {"en": "Previous shift report", "bn": "আগের শিফটের রিপোর্ট"},
+			"body": {"en": "The last caretaker resigned at 04:10. His handwriting deteriorates into a single repeated sentence: it was already logged.", "bn": "শেষ কেয়ারটেকার ০৪:১০-এ পদত্যাগ করেন। তার হাতের লেখা একই বাক্য বারবার হয়ে যায়: এটা আগেই লিপিবদ্ধ ছিল।"},
+			"source": "security office drawer",
+			"links": ["staff_photo", "cctv_camera_3", "cassette_4a"]
+		}
+	]
+}

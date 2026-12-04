@@ -1,16 +1,16 @@
 # WHO GOES THERE?
 
-A text-driven psychological horror story for **Windows PC** and **Android**, built in **Godot 4.4** with GDScript.
+A first-person, fixed-camera psychological and supernatural horror game for **Windows PC** and **Android**, built in **Godot 4.4** with GDScript.
 
 > 3:13 AM. Someone is knocking at your front door.
 > Your phone buzzes. The message is from your own number.
 
-**Phases 1–2** deliver two complete, playable chapters — the prologue **Someone at the Door** and **The Stairwell** — on top of a data-driven narrative engine, a full analog-horror presentation layer, an audio system, save/load with integrity checks, English/Bengali localization and a 1,009-check automated headless test suite.
+**Phases 1–3** deliver three complete, playable chapters — the prologue **Someone at the Door**, **The Stairwell** and the caretaker chapter **Night Shift** — on top of a data-driven narrative engine, layered fixed-camera rooms, a dynamic horror director, an audio system, save/load with integrity checks, English/Bengali localization and a 1,290-check automated headless test suite.
 
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 - **Engine:** Godot 4.4.x (GL Compatibility renderer)
 - **Studio:** Studio Mire
-- **Branch:** `phase-2/the-stairwell`
+- **Branch:** `phase-3/night-shift`
 
 ---
 
@@ -32,22 +32,23 @@ A text-driven psychological horror story for **Windows PC** and **Android**, bui
 
 ## What is playable
 
-Two complete chapters are playable, not a tech demo:
+Three complete chapters are playable, not a tech demo:
 
-- **Eleven rooms** — the prologue's bedroom, living room, kitchen, bathroom, corridor and front door, plus Chapter 2's landing, stairwell, neighbour's flat (4B), lift and basement.
-- **160 narrative nodes** (74 in the prologue, 86 in Chapter 2) across exploration, dialogue, internal monologue and choices.
-- **Nine distinct endings** — six prologue endings and three Chapter 2 endings, all reachable and all unlocking the next chapter.
-- **Chapter 2 entry routing** — the prologue's six outcomes each open Chapter 2 on a different arrival scene, with a default route for unusual states.
-- **A story clock** that moves from 03:13 to 03:33 to 04:00, displayed in the HUD and serialized in saves.
-- **Interactive phone** with three conversation stages and a message thread from the protagonist's own number.
-- **Inspectable objects** — mirror, photographs, clock, wardrobe, fridge, bathtub, door chain, peephole, service door and more.
-- **Nine inventory items** across both chapters. The phone and pills can be used from inspection; Chapter 2 adds the cassette and the building plan, and a carried crowbar opens an optional basement approach.
-- **Hidden sanity** that shifts text, colour, grain and whisper frequency — and can end the story on its own.
-- **Persistent flags, choices and story clock** written into the save, ready for Chapter 3.
-- **Autosave checkpoints**, a manual save slot, and a save format that detects tampering.
-- **English and Bengali UI/story text**, switchable at runtime.
+- **Sixteen rooms** — the prologue's six, Chapter 2's five, and Chapter 3's lobby, security office, fourth-floor landing, plant room and sealed flat 4A. The five caretaker rooms are layered plates with parallax, independent environment tint, light flicker and an entity presence.
+- **228 narrative nodes** (74 prologue, 86 Chapter 2, 68 Chapter 3) across exploration, dialogue, internal monologue and choices.
+- **Fourteen endings** — six prologue, three Chapter 2 and five Chapter 3 (`daybreak`, `truth`, `mimic`, `sealed`, `resign`).
+- **Chapter entry routing** — every prologue outcome opens Chapter 2 differently; every Chapter 2 outcome opens Night Shift in the lobby, arriving with the evidence that route earned.
+- **A story clock** that runs from 03:13 through 04:10, displayed in the HUD and serialized in saves.
+- **Night duties** — sign the log, cycle the CCTV, check the fuse board, patrol the fourth floor and log the anomaly. The shift report stays locked until all five required duties are complete; the full report also needs four pieces of evidence.
+- **Eleven horror encounters** selected by a seeded director with intensity bands, per-event cooldowns, a four-event history and a sanity floor, so random events never block the critical path or repeat back-to-back.
+- **CCTV console** with four feeds, a compromised camera, anomaly logging and evidence links; **evidence board** with eight documents and related-item links; **duty sheet** with required and optional tasks.
+- **Entity mimicry** across three stages, with room-bound sighting nodes and a silhouette that can be clicked, approached or withdrawn before the story advances.
+- **Interactive phone**, inspectable objects and nine inventory items across all chapters.
+- **Hidden sanity** that shifts text, colour, grain, whisper frequency and the caretaker's environmental flicker.
+- **Persistent flags, choices, clock, duties, evidence and CCTV logs** written into the checksummed save.
+- **English and Bengali UI/story text**, switchable at runtime, with 267 keys in each table.
 
-The main menu exposes Chapter Selection and Continue with honest disabled states rather than broken buttons. Chapters 1 and 2 are playable; Chapter 3 is listed as in development.
+The main menu exposes Chapter Selection and Continue with honest disabled states rather than broken buttons. All three chapters are playable; finishing Chapter 2 offers Continue into Night Shift.
 
 ---
 
@@ -127,32 +128,41 @@ scenes/
 
 scripts/
   boot.gd
-  autoload/                Loc, Settings, Audio, GameState, Narrative, SaveManager, Router
+  autoload/                Loc, Settings, Audio, GameState, Narrative, HorrorDirector,
+                           EntityController, EnvironmentController, ShiftTasks,
+                           EvidenceManager, CCTVSystem, SaveManager, Router
   ui/                      UITheme, UIKit, TypewriterLabel and the menu/settings screens
-  game/                    GameController, RoomView, Hotspot, DialoguePanel, HUD,
-                           phone/journal/inspector overlays, pause menu
+  game/                    GameController, RoomView, EntityPresence, Hotspot,
+                           DialoguePanel, HUD, phone/journal/inspector,
+                           tasks/cctv/evidence overlays, pause menu
 
 data/
-  narrative/chapters.json  Chapter registry (prologue and Chapter 2 playable)
+  narrative/chapters.json  Chapter registry (all three chapters playable)
   narrative/prologue.json  74-node prologue graph and its six endings
   narrative/chapter_2.json 86-node Chapter 2 graph, entry routes and three endings
+  narrative/chapter_3.json 68-node Night Shift graph, five endings and duty gates
   narrative/phone.json     Three phone conversation stages
-  rooms/rooms.json         Eleven rooms: plates, ambience, hotspots, exits, entry events
+  horror/                  Encounters, entity stages and environment defaults
+  tasks/shift_tasks.json   Seven night duties, five required
+  evidence/evidence.json   Eight documents with related-item links
+  cctv/cameras.json        Four feeds, anomaly text and compromised camera
+  rooms/rooms.json         Sixteen rooms: plates, ambience, hotspots, exits, entry events
   items/items.json         Nine items: names, descriptions, icons, use effects
-  localization/en.json     211 keys
-  localization/bn.json     211 keys (complete parity)
+  localization/en.json     267 keys
+  localization/bn.json     267 keys (complete parity)
 
 assets/
-  textures/rooms/          Twelve original room plates (incl. title)
+  textures/rooms/          Seventeen original room plates plus caretaker layers (incl. title)
   textures/items/          Ten item/polaroid icons
   textures/ui/             Cursors and grain tile
-  audio/ambience|music|sfx|ui   39 original WAV assets
+  audio/ambience|music|sfx|ui   44 original WAV assets (incl. caretaker room beds)
   audio/default_bus_layout.tres Master / Music / Ambience / SFX / UI buses
   shaders/                 room_fx, crt_overlay, fog, rain_overlay
   fonts/                   Four OFL families + licenses
 
 tests/qa.tscn, qa_runner.gd   Headless automated QA
-tools/generate_art.py          Reproducible procedural art generator
+tools/generate_art.py          Reproducible procedural art generator (prologue/Chapter 2)
+tools/generate_caretaker_art.py Reprocessable Chapter 3 room plates, layers and CCTV stills
 tools/generate_audio.py        Reproducible procedural audio generator
 ```
 
@@ -183,9 +193,11 @@ Choices may be locked behind conditions, which stay visible but disabled with a 
 
 Supported conditions: `flag`, `not_flag`, `item`, `not_item`, `sanity_below`, `sanity_above`, `chapter_unlocked`, `all`, `any`, `not`.
 
-Supported effects: `flag`, `flag_inc`, `item`, `sanity`, `clock`, `room`, `unlock_chapter`, `ending`, `audio`, `journal`, `checkpoint`.
+Supported effects: `flag`, `flag_inc`, `item`, `sanity`, `clock`, `room`, `unlock_chapter`, `ending`, `audio`, `journal`, `checkpoint`, `task`, `evidence`, `cctv_log`, `environment`, `entity_stage`, `entity_withdraw`, `intensity`.
 
 Chapters may declare `entry_routes` in the registry: ordered `requires`/`node` pairs evaluated when a chapter starts, so the previous chapter's outcome selects the opening scene without engine changes. A chapter-level `clock` sets the story time; nodes may advance it with a `clock` field.
+
+Caretaker effects extend the same contract: `task`, `evidence`, `cctv_log`, `environment`, `entity_stage`, `entity_withdraw` and `intensity`. Conditions add `task_done`, `evidence`, `evidence_count`, `entity_stage`, `intensity_above` and `cctv_logged`. Locked report and investigation choices stay visible with a localized reason instead of disappearing.
 
 Node views are presentation-ready: text is resolved for the active locale, choices are filtered and annotated with `enabled`, and locked reasons are localized.
 
@@ -219,7 +231,22 @@ Five buses: Master, Music, Ambience, SFX, UI. A hard limiter sits on Master to p
 
 ### Localization
 
-`Loc` reads `data/localization/*.json`, supports `{en, bn}` inline narrative text and `{placeholder}` interpolation, and emits `language_changed` so every live screen refreshes. Both tables currently hold the same 211 keys.
+`Loc` reads `data/localization/*.json`, supports `{en, bn}` inline narrative text and `{placeholder}` interpolation, and emits `language_changed` so every live screen refreshes. Both tables currently hold the same 267 keys.
+
+### Caretaker layer (`scripts/autoload/`, `scripts/game/`)
+
+Night Shift is data-driven, not a separate engine:
+
+- `HorrorDirector` owns the run seed, intensity (0–100), safety floor (15 sanity), context gates, weighted selection, per-event cooldowns and a four-event recent history. It only fires during `exploration`, so dialogue, the duty sheet, CCTV and evidence overlays suppress it.
+- `EntityController` stages the mimic across three guises, binds appearances to room sighting nodes, and persists appearance/withdrawal in `GameState.entity_state`.
+- `EnvironmentController` applies per-room light, damp, screen and flicker values over shared defaults.
+- `ShiftTasks` tracks seven duties; five are required before the report unlocks. Completing a duty appends to the journal and triggers its data-defined effects.
+- `EvidenceManager` stores eight documents, their sources and related-item links.
+- `CCTVSystem` selects and cycles four feeds, exposes the compromised feed, logs anomalies once, and maps the fourth-floor camera to the `cctv_camera_3` evidence.
+- `RoomView` composes `_back`, plate, `_mid` and `_fore` layers with mouse parallax, environment tint/flicker, drifting dust motes and a drawn entity silhouette whose breath is positional. Legacy single-plate rooms still render.
+- `GameHUD` exposes Duties, CCTV and Evidence only in the caretaker chapter; the journal is available in the earlier chapters.
+
+The randomized layer is constrained by construction: encounters cannot move the player, consume items, alter duties, or fire while a gate is open. The report and full-report choices re-check duties and evidence, so a bad roll cannot strand a run.
 
 ---
 
@@ -265,8 +292,8 @@ No signing material, credentials or local paths are stored in the repository. Ou
 
 ## Known limitations
 
-- Chapter 3 is listed in the chapter registry but is not implemented; the menu states this rather than offering a dead entry.
+- All three chapters are implemented; the caretaker chapter is the shortest route at roughly 15–25 minutes and rewards exploration with the full-report ending.
 - Bengali coverage is complete for UI and narrative strings, but the Bengali text has not been reviewed by a native speaker.
-- Automated QA runs headless; it cannot judge framing, timing, mix balance or how the horror actually feels. Those need a human at the keyboard — see the testing guide.
+- Automated QA runs headless; it can boot the caretaker scene and exercise its systems, but it cannot judge framing, lighting, timing, mix balance or how the horror actually feels. Chapter 3's layered rooms, entity silhouette and CCTV stills have not been inspected in a running window.
 - No Windows/Android binaries are committed, and no device export was produced in the build environment.
 - The exit-time ObjectDB warning in headless runs comes from cached theme resources being released at shutdown; it does not affect gameplay.

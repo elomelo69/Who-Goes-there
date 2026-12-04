@@ -6,8 +6,8 @@ config_version=5
 [application]
 
 config/name="WHO GOES THERE?"
-config/version="0.1.0"
-config/description="A text-driven psychological horror story. Prologue: Someone at the Door."
+config/version="0.3.0"
+config/description="A first-person, fixed-camera psychological horror game. Night Shift at the building."
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 boot_splash/bg_color=Color(0.015, 0.019, 0.024, 1)
@@ -25,6 +25,12 @@ Settings="*res://scripts/autoload/settings_manager.gd"
 Audio="*res://scripts/autoload/audio_manager.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 Narrative="*res://scripts/autoload/narrative_engine.gd"
+HorrorDirector="*res://scripts/autoload/horror_director.gd"
+EntityController="*res://scripts/autoload/entity_controller.gd"
+EnvironmentController="*res://scripts/autoload/environment_controller.gd"
+ShiftTasks="*res://scripts/autoload/shift_tasks.gd"
+EvidenceManager="*res://scripts/autoload/evidence_manager.gd"
+CCTVSystem="*res://scripts/autoload/cctv_system.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 Router="*res://scripts/autoload/scene_router.gd"
 

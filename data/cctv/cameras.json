@@ -1,0 +1,33 @@
+{
+	"version": 1,
+	"cameras": [
+		{
+			"id": "cam_lobby",
+			"name": {"en": "CAM 01 — LOBBY", "bn": "ক্যাম ০১ — লবি"},
+			"room": "lobby",
+			"feed": "res://assets/textures/cctv/lobby.png",
+			"anomaly": {"en": "A figure stands at the inner door. It has {name}'s coat.", "bn": "ভেতরের দরজায় একটা অবয়ব। তার গায়ে {name}-এর কোট।"}
+		},
+		{
+			"id": "cam_office",
+			"name": {"en": "CAM 02 — SECURITY", "bn": "ক্যাম ০২ — সিকিউরিটি"},
+			"room": "security_office",
+			"feed": "res://assets/textures/cctv/security_office.png",
+			"anomaly": {"en": "The chair turns. No one is sitting in it. {name} is reflected in the monitor.", "bn": "চেয়ারটা ঘোরে। তাতে কেউ বসে নেই। মনিটরে {name}-এর প্রতিচ্ছবি।"}
+		},
+		{
+			"id": "cam_fourth",
+			"name": {"en": "CAM 03 — FOURTH FLOOR", "bn": "ক্যাম ০৩ — চতুর্থ তলা"},
+			"room": "night_landing",
+			"feed": "res://assets/textures/cctv/night_landing.png",
+			"anomaly": {"en": "The seal on 4A is intact, but {name} is standing on the wrong side of it.", "bn": "৪এ-এর সিল অটুট, কিন্তু {name} তার ভুল দিকে দাঁড়িয়ে।"}
+		},
+		{
+			"id": "cam_plant",
+			"name": {"en": "CAM 04 — PLANT ROOM", "bn": "ক্যাম ০৪ — প্ল্যান্ট রুম"},
+			"room": "plant_room",
+			"feed": "res://assets/textures/cctv/plant_room.png",
+			"anomaly": {"en": "The boiler gauge climbs while {name} watches it. The boiler is not running.", "bn": "{name} তাকিয়ে থাকতেই বয়লারের গজ ওঠে। বয়লার চলছে না।"}
+		}
+	]
+}

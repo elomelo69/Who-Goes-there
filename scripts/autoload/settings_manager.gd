@@ -22,6 +22,8 @@ const DEFAULTS := {
 	"text_speed": 38.0,
 	"language": "en",
 	"reduce_motion": false,
+	"reduce_flashing": false,
+	"horror_intensity": 0.7,
 	"show_hotspots": true,
 	"custom_cursor": true,
 }
@@ -146,7 +148,9 @@ func _coerce(key: String, value: Variant) -> Variant:
 	var default: Variant = DEFAULTS.get(key)
 	match typeof(default):
 		TYPE_FLOAT:
-			return clampf(float(value), 0.0, 1.0) if key.ends_with("_volume") else maxf(float(value), 1.0)
+			if key.ends_with("_volume") or key == "horror_intensity":
+				return clampf(float(value), 0.0, 1.0)
+			return maxf(float(value), 1.0)
 		TYPE_BOOL:
 			return bool(value)
 		TYPE_STRING:

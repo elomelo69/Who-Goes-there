@@ -1,0 +1,30 @@
+{
+	"version": 1,
+	"guises": [
+		{
+			"id": "resident_4b",
+			"name": {"en": "Mrs. Chowdhury, 4B", "bn": "মিসেস চৌধুরী, ৪বি"},
+			"resident": "4B",
+			"detail": {"en": "Her cardigan is buttoned wrong. She does not blink.", "bn": "তার কার্ডিগান ভুলভাবে বোতাম আঁটা। সে চোখ পলক ফেলে না।"}
+		},
+		{
+			"id": "previous_caretaker",
+			"name": {"en": "The previous caretaker", "bn": "আগের কেয়ারটেকার"},
+			"resident": "staff",
+			"detail": {"en": "The man from the staff photograph, still wearing the same coat.", "bn": "স্টাফের ছবির লোকটা, একই কোট পরা।"}
+		},
+		{
+			"id": "own_face",
+			"name": {"en": "You, from behind", "bn": "পেছন থেকে তুমি"},
+			"resident": "4A",
+			"detail": {"en": "Your posture. Your coat. It turns around before you do.", "bn": "তোমার ভঙ্গি। তোমার কোট। তুমি ঘোরার আগেই সে ঘুরে যায়।"}
+		}
+	],
+	"stages": [
+		{"label": {"en": "dormant", "bn": "নিষ্ক্রিয়"}, "appears": false},
+		{"label": {"en": "watching", "bn": "দেখছে"}, "appears": true},
+		{"label": {"en": "wearing a face", "bn": "মুখ পরে আছে"}, "appears": true},
+		{"label": {"en": "no longer hiding", "bn": "আর লুকোচ্ছে না"}, "appears": true}
+	],
+	"sighting_nodes": ["ch3_sighting_hall", "ch3_sighting_office", "ch3_sighting_lobby"]
+}
