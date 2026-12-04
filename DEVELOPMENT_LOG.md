@@ -294,7 +294,7 @@ Seeded playthroughs run eight randomized shifts and assert that each reaches an 
 
 ## CI and exports
 
-`.github/workflows/ci.yml` runs on every non-main branch push and pull request: headless QA with a JSON report and logs, the audio validator, the boot smoke test, rendered screenshots under Xvfb with Mesa, and a Windows export with the official 4.4.1 templates. Artifacts: `qa-results`, `screenshots`, `windows-build`. Results of the first run are recorded in the final report rather than assumed here.
+`.github/workflows/ci.yml` runs on every non-main branch push and pull request: headless QA with a JSON report and logs, the audio validator, the boot smoke test, rendered screenshots under Xvfb with Mesa, and a Windows export with the official 4.4.1 templates. Artifacts: `qa-results`, `screenshots`, `windows-build`. First run: [47378985975](https://github.com/elomelo69/Who-Goes-there/actions/runs/47378985975) — all three jobs succeeded; artifacts `qa-results`, `screenshots` and `windows-build` (169 MB) were produced. The screenshot harness rejects blank or undersized frames, and the Windows binary was exported with the official 4.4.1 templates.
 
 ## Shutdown
 

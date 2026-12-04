@@ -165,6 +165,6 @@ Delivered on `phase-advanced/horror-production`:
 - [x] Shutdown cleanup for audio playbacks, fades and the menu background tween
 - [x] Windows/Android version metadata aligned to 0.4.0
 - [x] CI for QA, audio, boot smoke, rendered screenshots and Windows export
-- [ ] Screenshots and Windows artifact confirmed from a completed CI run (see final audit note)
+- [x] Screenshots and Windows artifact produced by a successful CI run ([47378985975](https://github.com/elomelo69/Who-Goes-there/actions/runs/47378985975))
 - [ ] Human visual/audio review on real hardware
 - [ ] Native Bengali review and line-break tuning

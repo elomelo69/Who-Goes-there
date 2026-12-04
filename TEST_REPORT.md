@@ -69,6 +69,18 @@ The walker now starts each chapter from a real hand-off and orders choices towar
 
 `tools/validate_audio.py` parses every WAV directly (stdlib `wave`), checking 44.1 kHz / 16-bit / mono-or-stereo, silence, peak, clipping, DC offset and loop seams. Result: **54 files, 0 failures**; all 44.1 kHz stereo PCM16; highest peak **0.850**; no clipped samples; loop points respect the importer's `loop_mode` and typical frame-to-frame motion.
 
+## CI verification (actual run)
+
+Workflow `CI` ran on push to `phase-4.5/verification`: **run [47378985975](https://github.com/elomelo69/Who-Goes-there/actions/runs/47378985975)**, all three jobs completed **success**.
+
+| Job | Result | Artifact |
+| --- | --- | --- |
+| QA, audio and boot smoke | success | `qa-results` (30,323 bytes: JSON report + import/QA/audio/smoke logs) |
+| Rendered screenshots (Xvfb) | success | `screenshots` (7,780,589 bytes; harness exits non-zero on a blank or undersized framebuffer) |
+| Windows export | success | `windows-build` (169,327,368 bytes) |
+
+The screenshot harness verified each of the 14 captures at 1600×900 with non-blank pixels before exiting 0. The images themselves were not downloaded or visually reviewed from this environment; they are in the run's `screenshots` artifact. The Windows artifact is the exported `.exe` plus its zip; it was not launched here (no Windows host).
+
 ## Known limitation
 
 The QA harness still reports two `Tween` objects at exit. They never appear in `SceneTree.get_processed_tweens()` and hold no resources or audio playbacks; the game's own boot/quit smoke test exits clean. This is harness residue from instancing every UI scene in one process, not a gameplay leak, and is recorded rather than suppressed.
