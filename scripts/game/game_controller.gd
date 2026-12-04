@@ -1,0 +1,515 @@
+extends Control
+
+## Game controller. Owns the session: room presentation, narrative flow,
+## overlays (phone, journal, item inspection, pause), checkpoints and endings.
+
+const ROOMS_PATH := "res://data/rooms/rooms.json"
+const ITEMS_PATH := "res://data/items/items.json"
+const PHONE_DATA_PATH := "res://data/narrative/phone.json"
+const PAUSE_SCENE := preload("res://scenes/game/pause_menu.tscn")
+const PHONE_SCENE := preload("res://scenes/game/phone_overlay.tscn")
+const JOURNAL_SCENE := preload("res://scenes/game/journal_overlay.tscn")
+const ITEM_SCENE := preload("res://scenes/game/item_inspector.tscn")
+
+@onready var room_view: RoomView = $RoomView
+@onready var hud: GameHUD = $Interface/HUD
+@onready var dialogue: DialoguePanel = $Interface/Dialogue
+@onready var overlay_layer: CanvasLayer = $OverlayLayer
+@onready var fx_layer: CanvasLayer = $FX
+
+var _rooms: Dictionary = {}
+var _items: Dictionary = {}
+var _current_room: String = ""
+var _crt: ColorRect
+var _fade_rect: ColorRect
+var _pause: Control
+var _phone: Control
+var _journal: Control
+var _inspector: Control
+var _navigating: bool = false
+var _ending_started: bool = false
+var _auto_timer: Timer
+var _whisper_timer: Timer
+var _headless: bool = false
+
+
+func _ready() -> void:
+	theme = UITheme.theme()
+	_headless = DisplayServer.get_name() == "headless"
+	_load_data()
+	_build_fx()
+	_connect_signals()
+	hud.set_inventory(GameState.inventory, _items)
+	Audio.stop_music(0.8)
+	Audio.play_ambience("res://assets/audio/ambience/room_drone.wav", 2.0)
+	call_deferred("_begin")
+
+
+func _begin() -> void:
+	if GameState.node_id.is_empty():
+		GameState.reset_new_game()
+		_display_room(GameState.room_id)
+		if not _headless:
+			await Router.chapter_card(
+				Narrative.get_chapter_title("prologue"),
+				Loc.t("chapter.prologue.subtitle"),
+				1.7
+			)
+		if not is_inside_tree():
+			return
+		if not Narrative.start_chapter("prologue"):
+			push_error("GameController: failed to start prologue")
+	else:
+		_display_room(GameState.room_id)
+		if not Narrative.resume_from_state():
+			push_error("GameController: failed to resume session")
+	_restart_whisper_timer()
+
+
+func _exit_tree() -> void:
+	get_tree().paused = false
+
+
+# ---------------------------------------------------------------------------
+# Setup
+# ---------------------------------------------------------------------------
+
+func _load_data() -> void:
+	var rooms_data: Variant = DataLoader.read_json(ROOMS_PATH)
+	if typeof(rooms_data) == TYPE_DICTIONARY:
+		var rooms: Variant = (rooms_data as Dictionary).get("rooms", {})
+		if typeof(rooms) == TYPE_DICTIONARY:
+			_rooms = rooms
+	if _rooms.is_empty():
+		push_error("GameController: no rooms loaded")
+	var items_data: Variant = DataLoader.read_json(ITEMS_PATH)
+	if typeof(items_data) == TYPE_DICTIONARY:
+		var items: Variant = (items_data as Dictionary).get("items", {})
+		if typeof(items) == TYPE_DICTIONARY:
+			_items = items
+
+
+func _build_fx() -> void:
+	_crt = UIKit.crt()
+	fx_layer.add_child(_crt)
+	_fade_rect = ColorRect.new()
+	_fade_rect.name = "RoomFade"
+	_fade_rect.color = Color(0.008, 0.010, 0.012, 0.0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(_fade_rect)
+	fx_layer.add_child(_fade_rect)
+
+	_auto_timer = Timer.new()
+	_auto_timer.one_shot = true
+	add_child(_auto_timer)
+	_auto_timer.timeout.connect(_advance)
+
+	_whisper_timer = Timer.new()
+	_whisper_timer.one_shot = true
+	add_child(_whisper_timer)
+	_whisper_timer.timeout.connect(_on_whisper_timer)
+
+
+func _connect_signals() -> void:
+	Narrative.node_entered.connect(_on_node_entered)
+	Narrative.ending_reached.connect(_on_ending_reached)
+	Narrative.checkpoint_requested.connect(_on_checkpoint)
+	Narrative.room_change_requested.connect(_on_room_change_requested)
+	GameState.sanity_changed.connect(_on_sanity_changed)
+	GameState.inventory_changed.connect(_on_inventory_changed)
+	GameState.journal_changed.connect(_on_journal_changed)
+	room_view.action_requested.connect(_on_action_requested)
+	room_view.hover_label.connect(_on_hover_label)
+	room_view.background_pressed.connect(_on_background_pressed)
+	hud.journal_pressed.connect(_open_journal)
+	hud.menu_pressed.connect(_open_pause)
+	hud.exit_selected.connect(_on_exit_selected)
+	hud.item_selected.connect(_open_item)
+	dialogue.advance_requested.connect(_advance)
+	dialogue.choice_selected.connect(_on_choice_selected)
+	Settings.applied.connect(_on_settings_applied)
+	Loc.language_changed.connect(_on_language_changed)
+
+
+# ---------------------------------------------------------------------------
+# Rooms
+# ---------------------------------------------------------------------------
+
+func _display_room(room_id: String) -> void:
+	var data: Dictionary = _rooms.get(room_id, {})
+	if data.is_empty():
+		push_error("GameController: unknown room '%s'" % room_id)
+		if room_id != "bedroom" and _rooms.has("bedroom"):
+			_display_room("bedroom")
+		return
+	_current_room = room_id
+	GameState.mark_room(room_id)
+	room_view.show_room(room_id, data)
+	var ambience := str(data.get("ambience", ""))
+	if not ambience.is_empty():
+		Audio.play_ambience(ambience, 2.5)
+	var room_name := Loc.t(str(data.get("name_key", "room." + room_id)))
+	hud.set_header(Loc.t("game.chapter") + " · " + Narrative.get_chapter_title(GameState.chapter_id), room_name)
+	hud.set_exits(data.get("exits", []), _room_titles())
+	hud.set_inventory(GameState.inventory, _items)
+	hud.set_bottom_visible(not dialogue.visible)
+	_apply_sanity()
+
+
+func _room_titles() -> Dictionary:
+	var out: Dictionary = {}
+	for room_id: String in _rooms:
+		var data: Dictionary = _rooms[room_id]
+		out[room_id] = Loc.t(str(data.get("name_key", "room." + room_id)))
+	return out
+
+
+func _enter_room_events(room_id: String) -> void:
+	var data: Dictionary = _rooms.get(room_id, {})
+	var enter: Variant = data.get("enter", {})
+	if typeof(enter) != TYPE_DICTIONARY:
+		return
+	var enter_data: Dictionary = enter
+	var flag_inc := str(enter_data.get("flag_inc", ""))
+	if not flag_inc.is_empty():
+		GameState.inc_flag(flag_inc, 1)
+	var events: Variant = enter_data.get("nodes", [])
+	if typeof(events) != TYPE_ARRAY:
+		return
+	for event: Variant in events:
+		if typeof(event) != TYPE_DICTIONARY:
+			continue
+		var node_id := str((event as Dictionary).get("node", ""))
+		if node_id.is_empty() or not Narrative.has_story_node(node_id):
+			continue
+		var marker := "event_" + node_id
+		var once := bool((event as Dictionary).get("once", false))
+		if once and GameState.has_flag(marker):
+			continue
+		if not Narrative.evaluate((event as Dictionary).get("requires", {})):
+			continue
+		if once:
+			GameState.set_flag(marker, true)
+		Narrative.enter_node(node_id)
+		break
+
+
+func _navigate(room_id: String, set_flag: String = "") -> void:
+	if _navigating or room_id == _current_room or not _rooms.has(room_id):
+		return
+	_navigating = true
+	hud.hide_hover()
+	Audio.play_sfx("res://assets/audio/sfx/footsteps.wav", -17.0, 0.04, false)
+	var tween := create_tween()
+	tween.tween_property(_fade_rect, "color:a", 1.0, 0.28)
+	await tween.finished
+	if _current_room == "bedroom":
+		GameState.set_flag("bedroom_left_once", true)
+	if not set_flag.is_empty():
+		GameState.set_flag(set_flag, true)
+	_display_room(room_id)
+	_enter_room_events(room_id)
+	await get_tree().create_timer(0.12).timeout
+	var tween_in := create_tween()
+	tween_in.tween_property(_fade_rect, "color:a", 0.0, 0.42)
+	await tween_in.finished
+	_navigating = false
+
+
+# ---------------------------------------------------------------------------
+# Narrative
+# ---------------------------------------------------------------------------
+
+func _on_node_entered(view: Dictionary) -> void:
+	if not is_inside_tree():
+		return
+	var view_room := str(view.get("room", _current_room))
+	if view_room != _current_room and _rooms.has(view_room):
+		_display_room(view_room)
+	dialogue.set_sanity(GameState.sanity_ratio())
+	dialogue.show_view(view)
+	hud.set_bottom_visible(false)
+	hud.hide_hover()
+	_apply_sanity()
+
+	if bool(view.get("auto", false)):
+		_auto_timer.start(maxf(0.8, float(view.get("auto_delay", 2.4))))
+	if GameState.sanity <= 0.0 and not bool(view.get("is_ending", false)):
+		call_deferred("_force_dissolution")
+
+
+func _advance() -> void:
+	_auto_timer.stop()
+	if dialogue.has_choices():
+		return
+	if dialogue.is_typing():
+		dialogue.skip()
+		return
+	var moved := Narrative.advance()
+	if not moved:
+		dialogue.hide_panel()
+		hud.set_bottom_visible(true)
+		hud.set_inventory(GameState.inventory, _items)
+
+
+func _on_choice_selected(index: int) -> void:
+	_auto_timer.stop()
+	if not Narrative.choose(index):
+		Audio.play_ui_preset("error")
+
+
+func _on_background_pressed() -> void:
+	if dialogue.visible:
+		_advance()
+
+
+func _on_action_requested(action: Dictionary) -> void:
+	if action.is_empty():
+		return
+	var kind := str(action.get("type", ""))
+	match kind:
+		"inspect":
+			var node_id := str(action.get("node", ""))
+			if Narrative.has_story_node(node_id):
+				Narrative.enter_node(node_id)
+			else:
+				push_error("GameController: hotspot points at missing node '%s'" % node_id)
+				Audio.play_ui_preset("error")
+		"go":
+			_navigate(str(action.get("room", "")), str(action.get("set_flag", "")))
+		"phone":
+			_open_phone()
+		_:
+			push_warning("GameController: unknown action '%s'" % kind)
+
+
+func _on_room_change_requested(room_id: String) -> void:
+	if room_id != _current_room and _rooms.has(room_id):
+		_display_room(room_id)
+
+
+func _on_exit_selected(room_id: String) -> void:
+	_navigate(room_id)
+
+
+func _force_dissolution() -> void:
+	var view := Narrative.get_view()
+	if bool(view.get("is_ending", false)):
+		return
+	if Narrative.has_story_node("ending_dissolution"):
+		Narrative.enter_node("ending_dissolution")
+	else:
+		push_warning("GameController: no dissolution ending node found")
+
+
+func _on_ending_reached(_ending: Dictionary) -> void:
+	if _ending_started:
+		return
+	_ending_started = true
+	Audio.stop_ambience(1.2)
+	await get_tree().create_timer(0.9).timeout
+	Router.goto_ending(1.1)
+
+
+# ---------------------------------------------------------------------------
+# State reactions
+# ---------------------------------------------------------------------------
+
+func _on_sanity_changed(_value: float) -> void:
+	_apply_sanity()
+
+
+func _on_inventory_changed(_changed_items: Array) -> void:
+	hud.set_inventory(GameState.inventory, _items)
+
+
+func _on_journal_changed(_entries: Array) -> void:
+	if _journal and is_instance_valid(_journal):
+		_journal.queue_free()
+		_journal = null
+
+
+func _apply_sanity() -> void:
+	var ratio := GameState.sanity_ratio()
+	room_view.set_sanity(ratio)
+	dialogue.set_sanity(ratio)
+	if _crt:
+		var material := _crt.material as ShaderMaterial
+		if material:
+			material.set_shader_parameter("sanity", ratio)
+			material.set_shader_parameter("scanline_strength", 0.045 + (1.0 - ratio) * 0.05)
+			material.set_shader_parameter("grain_strength", 0.03 + (1.0 - ratio) * 0.03)
+			material.set_shader_parameter("flicker_strength",
+				0.0 if bool(Settings.get_value("reduce_motion")) else 0.012 + (1.0 - ratio) * 0.02)
+
+
+func _on_settings_applied() -> void:
+	_apply_sanity()
+	room_view.set_hotspot_visibility(bool(Settings.get_value("show_hotspots")))
+
+
+func _on_language_changed(_lang: String) -> void:
+	hud.refresh_language()
+	room_view.refresh_labels()
+	dialogue.refresh_language()
+	if _rooms.has(_current_room):
+		var room_name := Loc.t(str(_rooms[_current_room].get("name_key", "room." + _current_room)))
+		hud.set_header(Loc.t("game.chapter") + " · " + Narrative.get_chapter_title(GameState.chapter_id), room_name)
+		hud.set_exits(_rooms[_current_room].get("exits", []), _room_titles())
+	if _pause and is_instance_valid(_pause):
+		_pause.queue_free()
+		_pause = null
+		get_tree().paused = false
+
+
+func _on_checkpoint() -> void:
+	SaveManager.checkpoint()
+	hud.show_toast(Loc.t("sys.autosave"))
+
+
+func _on_hover_label(text: String, active: bool) -> void:
+	if active:
+		hud.show_hover(text)
+	else:
+		hud.hide_hover()
+
+
+func _restart_whisper_timer() -> void:
+	if _whisper_timer == null:
+		return
+	var ratio := GameState.sanity_ratio()
+	_whisper_timer.wait_time = randf_range(16.0, 34.0) * (0.45 + ratio * 0.55)
+	_whisper_timer.start()
+
+
+func _on_whisper_timer() -> void:
+	var ratio := GameState.sanity_ratio()
+	if ratio < 0.75 and not _headless:
+		var sounds := ["whisper_1", "whisper_2", "whisper_3"]
+		var pick: String = str(sounds[randi() % sounds.size()])
+		Audio.play_sfx("res://assets/audio/sfx/%s.wav" % pick, -20.0 + (1.0 - ratio) * 4.0, 0.08, false)
+	_restart_whisper_timer()
+
+
+# ---------------------------------------------------------------------------
+# Overlays
+# ---------------------------------------------------------------------------
+
+func _open_phone() -> void:
+	if _phone and is_instance_valid(_phone):
+		return
+	var data: Variant = DataLoader.read_json(PHONE_DATA_PATH)
+	if typeof(data) != TYPE_DICTIONARY:
+		Audio.play_ui_preset("error")
+		return
+	var stages: Variant = (data as Dictionary).get("stages", {})
+	if typeof(stages) != TYPE_DICTIONARY:
+		return
+	var stage_id := "repeat" if GameState.has_flag("read_message") else "first"
+	var stage: Variant = (stages as Dictionary).get(stage_id, {})
+	if typeof(stage) != TYPE_DICTIONARY:
+		return
+	var stage_map: Dictionary = stages
+	_phone = PHONE_SCENE.instantiate()
+	_phone.configure(stage)
+	_phone.attach_stages(stage_map)
+	overlay_layer.add_child(_phone)
+	_phone.closed.connect(_on_phone_closed)
+	_phone.node_requested.connect(_on_phone_node_requested)
+	Audio.play_sfx("res://assets/audio/sfx/phone_vibrate.wav", -12.0, 0.0, false)
+
+
+func _on_phone_closed(exit_node: String) -> void:
+	_phone = null
+	if not exit_node.is_empty() and Narrative.has_story_node(exit_node):
+		Narrative.enter_node(exit_node)
+
+
+func _on_phone_node_requested(node_id: String) -> void:
+	_phone = null
+	if not node_id.is_empty() and Narrative.has_story_node(node_id):
+		Narrative.enter_node(node_id)
+
+
+func _open_journal() -> void:
+	if _journal and is_instance_valid(_journal):
+		return
+	_journal = JOURNAL_SCENE.instantiate()
+	_journal.configure(GameState.journal)
+	overlay_layer.add_child(_journal)
+	_journal.closed.connect(func() -> void:
+		_journal = null
+	)
+
+
+func _open_item(item_id: String) -> void:
+	var data: Dictionary = _items.get(item_id, {})
+	if data.is_empty():
+		return
+	if bool(data.get("open_phone", false)):
+		_open_phone()
+		return
+	if _inspector and is_instance_valid(_inspector):
+		return
+	_inspector = ITEM_SCENE.instantiate()
+	_inspector.configure(item_id, data)
+	overlay_layer.add_child(_inspector)
+	_inspector.closed.connect(func() -> void:
+		_inspector = null
+	)
+
+
+func _open_pause() -> void:
+	if _pause and is_instance_valid(_pause):
+		return
+	if _phone and is_instance_valid(_phone):
+		return
+	_pause = PAUSE_SCENE.instantiate()
+	overlay_layer.add_child(_pause)
+	_pause.resumed.connect(_close_pause)
+	_pause.save_requested.connect(_on_pause_save)
+	_pause.menu_requested.connect(_on_pause_menu)
+	_pause.quit_requested.connect(func() -> void: get_tree().quit())
+	get_tree().paused = true
+	hud.hide_hover()
+
+
+func _close_pause() -> void:
+	if _pause and is_instance_valid(_pause):
+		_pause.queue_free()
+	_pause = null
+	get_tree().paused = false
+
+
+func _on_pause_save() -> void:
+	if SaveManager.save_game():
+		hud.show_toast(Loc.t("sys.saved"))
+	else:
+		hud.show_toast(Loc.t("sys.save_failed"))
+
+
+func _on_pause_menu() -> void:
+	get_tree().paused = false
+	if _pause and is_instance_valid(_pause):
+		_pause.queue_free()
+	_pause = null
+	Audio.stop_all(0.7)
+	Router.goto_menu(0.8)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		_open_pause()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		if (event as InputEventKey).keycode == KEY_J:
+			_open_journal()
+			get_viewport().set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	GameState.playtime += delta

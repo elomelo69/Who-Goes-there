@@ -1,0 +1,47 @@
+{
+	"items": {
+		"phone": {
+			"name_key": "item.phone.name",
+			"desc_key": "item.phone.desc",
+			"icon": "res://assets/textures/items/phone.png",
+			"open_phone": true,
+			"key_item": true
+		},
+		"crowbar": {
+			"name_key": "item.crowbar.name",
+			"desc_key": "item.crowbar.desc",
+			"icon": "res://assets/textures/items/crowbar.png"
+		},
+		"brass_key": {
+			"name_key": "item.brass_key.name",
+			"desc_key": "item.brass_key.desc",
+			"icon": "res://assets/textures/items/key.png",
+			"key_item": true
+		},
+		"pills": {
+			"name_key": "item.pills.name",
+			"desc_key": "item.pills.desc",
+			"icon": "res://assets/textures/items/pills.png",
+			"usable": true,
+			"use_sanity": 9.0,
+			"use_flag": "took_pills",
+			"use_text_key": "item.pills.use",
+			"use_once": false
+		},
+		"photo_sleep": {
+			"name_key": "item.photo_sleep.name",
+			"desc_key": "item.photo_sleep.desc",
+			"icon": "res://assets/textures/items/polaroid.png"
+		},
+		"photo_door": {
+			"name_key": "item.photo_door.name",
+			"desc_key": "item.photo_door.desc",
+			"icon": "res://assets/textures/items/photograph.png"
+		},
+		"torn_note": {
+			"name_key": "item.torn_note.name",
+			"desc_key": "item.torn_note.desc",
+			"icon": "res://assets/textures/items/note.png"
+		}
+	}
+}

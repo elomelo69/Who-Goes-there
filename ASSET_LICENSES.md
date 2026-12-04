@@ -1,0 +1,85 @@
+# ASSET LICENSES
+
+**WHO GOES THERE?** ships no third-party images, audio samples, music or 3D assets. Every visual and every sound was generated for this project by scripts committed in `tools/`. The only external assets are four open-licensed font families.
+
+---
+
+## 1. Generated visual assets
+
+**Files:** `assets/textures/**` (22 PNG files)
+
+- `rooms/` — bedroom, living_room, kitchen, bathroom, corridor, front_door, title
+- `photos/` — three polaroids
+- `items/` — phone, crowbar, key, pills, polaroid, photograph, note, candle
+- `ui/` — two cursors, grain/noise tile, boot texture
+
+**Source:** `tools/generate_art.py` (Pillow + NumPy).
+**Origin:** Original procedural work created for this project. No photographs, textures, scans or stock imagery were used as input.
+**License:** CC0 1.0 / project-owned, as stated in the generator header. You may use, modify and redistribute them with the project without attribution.
+
+---
+
+## 2. Generated audio assets
+
+**Files:** `assets/audio/**` (34 WAV files)
+
+| Folder | Files |
+| --- | --- |
+| `ambience/` | breathing, fridge_hum, menu_drone, rain_loop, room_drone, wind_loop |
+| `music/` | prologue_theme |
+| `sfx/` | chain_rattle, door_creak, drip, ending_swell, footsteps, heartbeat, knock_five, knock_single, knock_triple, lock_click, phone_dial, phone_ping, phone_vibrate, stinger, switch, thunder_close, thunder_far, tv_static, whisper_1, whisper_2, whisper_3 |
+| `ui/` | back, click, error, hover, page, type |
+
+**Source:** `tools/generate_audio.py` (synthesis from noise and oscillators).
+**Origin:** Original synthesized work. No sample libraries, field recordings, foley packs or commercial loops were used.
+**License:** CC0 1.0 for the soundtrack, as stated in the generator header.
+
+The bus layout (`assets/audio/default_bus_layout.tres`) is project configuration, not a licensed asset.
+
+---
+
+## 3. Fonts
+
+All fonts are bundled in `assets/fonts/` with their license texts in `assets/fonts/licenses/`.
+
+| Font | Files | License | Source |
+| --- | --- | --- | --- |
+| Cormorant Garamond | `CormorantGaramond-Variable.ttf` | SIL Open Font License 1.1 — `licenses/cormorantgaramond-OFL.txt` | Google Fonts (Catharsis Fonts) |
+| IBM Plex Mono | `IBMPlexMono-Regular.ttf`, `IBMPlexMono-Medium.ttf` | SIL Open Font License 1.1 — `licenses/ibmplexmono-OFL.txt` | Google Fonts (IBM) |
+| Share Tech Mono | `ShareTechMono-Regular.ttf` | SIL Open Font License 1.1 — `licenses/sharetechmono-OFL.txt` | Google Fonts (Carrois Apostrophe) |
+| Noto Sans Bengali | `NotoSansBengali-Variable.ttf` | SIL Open Font License 1.1 — `licenses/notosansbengali-OFL.txt` | Google Fonts (Google) |
+
+The SIL Open Font License permits bundling and redistribution with software. The fonts are **not** sold separately, and the license texts are retained as required. No modification was made to the font files.
+
+---
+
+## 4. Engine and tooling
+
+| Component | License | Notes |
+| --- | --- | --- |
+| Godot Engine 4.4.1 | MIT | Not redistributed in this repository; the user installs the engine separately. |
+| Python 3 | PSF License | Development only; not shipped. |
+| Pillow | HPND License | Development only, used by `generate_art.py`. |
+| NumPy | BSD 3-Clause | Development only, used by both generators. |
+
+No Python code or Python runtime is required to play the game.
+
+---
+
+## 5. Shaders and code
+
+All GDScript, shaders (`.gdshader`), scenes, JSON data and documentation in this repository are original work created for **WHO GOES THERE?** during Phase 1. No code was copied from asset packs, tutorials or other projects.
+
+The CRT, fog, rain and room shaders are hand-written GLSL for Godot 4 and use no external texture inputs beyond the project's own noise tile.
+
+---
+
+## 6. What is deliberately absent
+
+- No stock photography or AI-generated external imagery.
+- No downloaded music, ambience or SFX packs.
+- No icon packs; item icons are generated.
+- No trademarked logos, brands or real phone interfaces. The phone UI is an original fictional design.
+- No user data, telemetry or third-party SDKs.
+
+If a future phase introduces an external asset, it must be recorded here with its author, source URL, license and the date it was added, and its license file must be committed alongside it.

@@ -1,0 +1,30 @@
+{
+	"chapters": [
+		{
+			"id": "prologue",
+			"order": 1,
+			"title_key": "chapter.prologue.title",
+			"subtitle_key": "chapter.prologue.subtitle",
+			"file": "res://data/narrative/prologue.json",
+			"start": "wake",
+			"start_room": "bedroom",
+			"unlocked": true
+		},
+		{
+			"id": "chapter_2",
+			"order": 2,
+			"title_key": "chapter.ch2.title",
+			"subtitle_key": "chapter.ch2.subtitle",
+			"coming_soon": true,
+			"unlocked": false
+		},
+		{
+			"id": "chapter_3",
+			"order": 3,
+			"title_key": "chapter.ch3.title",
+			"subtitle_key": "chapter.ch3.subtitle",
+			"coming_soon": true,
+			"unlocked": false
+		}
+	]
+}

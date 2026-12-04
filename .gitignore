@@ -1,0 +1,30 @@
+# Godot 4
+.godot/
+*.translation
+export_credentials.cfg
+export_presets.cfg.bak
+builds/
+android/
+.import/
+
+# Export signing material — never commit
+*.keystore
+*.jks
+*.p12
+*.key
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Python tooling (asset generators)
+__pycache__/
+*.pyc
+.venv/
+
+# Local QA output
+tests/qa_output/
+tests/qa_report.json
+/tmp/

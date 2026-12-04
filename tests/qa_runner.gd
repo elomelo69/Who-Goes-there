@@ -1,0 +1,1237 @@
+extends Node
+
+## Automated QA for WHO GOES THERE? Phase 1.
+##
+## Run with:
+##   godot --headless --path . tests/qa.tscn
+##
+## Exit code 0 = all checks passed, 1 = failures. A JSON report is written to
+## user://qa_output/report.json. Tests never destroy the player's saves or
+## settings: both are backed up and restored.
+
+const ROOMS_PATH := "res://data/rooms/rooms.json"
+const ITEMS_PATH := "res://data/items/items.json"
+const CHAPTERS_PATH := "res://data/narrative/chapters.json"
+const PROLOGUE_PATH := "res://data/narrative/prologue.json"
+const PHONE_PATH := "res://data/narrative/phone.json"
+const LOCALES := ["res://data/localization/en.json", "res://data/localization/bn.json"]
+
+const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
+const SETTINGS_SCENE := "res://scenes/ui/settings_screen.tscn"
+const CREDITS_SCENE := "res://scenes/ui/credits_screen.tscn"
+const CHAPTERS_SCENE := "res://scenes/ui/chapter_select.tscn"
+const ENDING_SCENE := "res://scenes/ui/ending_screen.tscn"
+const GAME_SCENE := "res://scenes/game/game.tscn"
+const PAUSE_SCENE := "res://scenes/game/pause_menu.tscn"
+const PHONE_SCENE := "res://scenes/game/phone_overlay.tscn"
+const JOURNAL_SCENE := "res://scenes/game/journal_overlay.tscn"
+const INSPECTOR_SCENE := "res://scenes/game/item_inspector.tscn"
+
+var _results: Array[Dictionary] = []
+var _failures: int = 0
+var _checks: int = 0
+var _suite: String = ""
+var _save_backup: Dictionary = {}
+var _settings_backup: Dictionary = {}
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	_backup_saves()
+	_backup_settings()
+	await _run_all()
+	_restore_settings()
+	_restore_saves()
+	_write_report()
+	_print_summary()
+	await get_tree().process_frame
+	if _failures == 0:
+		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
+
+
+# ---------------------------------------------------------------------------
+# Harness
+# ---------------------------------------------------------------------------
+
+func _begin_suite(name: String) -> void:
+	_suite = name
+	print("\n── SUITE: %s ──" % name)
+
+
+func _check(name: String, condition: bool, detail: String = "") -> bool:
+	_checks += 1
+	if not condition:
+		_failures += 1
+	_results.append({"suite": _suite, "test": name, "ok": condition, "detail": detail})
+	print(("  PASS  " if condition else "  FAIL  ") + name + ("" if condition else "  ::  " + detail))
+	return condition
+
+
+func _check_eq(name: String, actual: Variant, expected: Variant) -> bool:
+	return _check(name, actual == expected, "expected %s, got %s" % [str(expected), str(actual)])
+
+
+func _check_gt(name: String, actual: float, minimum: float) -> bool:
+	return _check(name, actual > minimum, "expected > %s, got %s" % [str(minimum), str(actual)])
+
+
+func _run_all() -> void:
+	_test_project_config()
+	_test_localization()
+	_test_scripts_and_scenes()
+	_test_resource_references()
+	_test_data_integrity()
+	await _test_ui_scenes()
+	_test_inventory_and_state()
+	_test_save_load()
+	_test_settings()
+	await _test_audio()
+	_test_playthroughs()
+	await _test_game_scene()
+	_test_navigation()
+
+
+# ---------------------------------------------------------------------------
+# Project configuration
+# ---------------------------------------------------------------------------
+
+func _test_project_config() -> void:
+	_begin_suite("project_config")
+	var cfg := ConfigFile.new()
+	var err := cfg.load("res://project.godot")
+	_check("project.godot parses", err == OK)
+	var main_scene := str(cfg.get_value("application", "run/main_scene", ""))
+	_check("main scene declared", not main_scene.is_empty())
+	_check("main scene exists", FileAccess.file_exists(main_scene), main_scene)
+	_check("project name set", str(cfg.get_value("application", "config/name", "")) == "WHO GOES THERE?")
+	_check_eq("viewport width", int(cfg.get_value("display", "window/size/viewport_width", 0)), 1600)
+	_check_eq("viewport height", int(cfg.get_value("display", "window/size/viewport_height", 0)), 900)
+	_check_eq("stretch mode", str(cfg.get_value("display", "window/stretch/mode", "")), "canvas_items")
+	_check_eq("renderer", str(cfg.get_value("rendering", "renderer/rendering_method", "")), "gl_compatibility")
+	_check("icon exists", FileAccess.file_exists("res://icon.svg"))
+	_check("bus layout exists", FileAccess.file_exists("res://assets/audio/default_bus_layout.tres"))
+	for name: String in ["Loc", "Settings", "Audio", "GameState", "Narrative", "SaveManager", "Router"]:
+		var node := get_node_or_null("/root/" + name)
+		_check("autoload %s present" % name, node != null)
+	check_headless_services()
+
+
+func check_headless_services() -> void:
+	_check("headless run detected", DisplayServer.get_name() == "headless", DisplayServer.get_name())
+
+
+# ---------------------------------------------------------------------------
+# Localization
+# ---------------------------------------------------------------------------
+
+func _test_localization() -> void:
+	_begin_suite("localization")
+	var tables: Dictionary = {}
+	for path: String in LOCALES:
+		var data: Variant = DataLoader.read_json(path)
+		_check("locale loads: " + path, typeof(data) == TYPE_DICTIONARY)
+		if typeof(data) == TYPE_DICTIONARY:
+			tables[path] = data
+	if tables.size() != 2:
+		return
+	var en: Dictionary = tables[LOCALES[0]]
+	var bn: Dictionary = tables[LOCALES[1]]
+	_check_gt("english keys", float(en.size()), 100.0)
+	var missing_bn: Array[String] = []
+	var empty_bn: Array[String] = []
+	for key: String in en:
+		if not bn.has(key):
+			missing_bn.append(key)
+		elif str(bn[key]).strip_edges().is_empty():
+			empty_bn.append(key)
+	_check("bengali covers every key", missing_bn.is_empty(), str(missing_bn.slice(0, 8)))
+	_check("bengali values are not empty", empty_bn.is_empty(), str(empty_bn.slice(0, 8)))
+	var extra: Array[String] = []
+	for key: String in bn:
+		if not en.has(key):
+			extra.append(key)
+	_check("no orphan bengali keys", extra.is_empty(), str(extra.slice(0, 8)))
+
+	Loc.set_language("en")
+	_check("english lookup", Loc.t("menu.new_game") == "NEW GAME")
+	_check("missing key returns key", Loc.t("__qa_missing__") == "__qa_missing__")
+	Loc.set_language("bn")
+	_check("bengali lookup", Loc.t("menu.new_game") == "নতুন খেলা")
+	_check("bengali fallback for inline text", Loc.resolve({"en": "fallback text"}) == "fallback text")
+	_check("inline bengali resolution", Loc.resolve({"en": "x", "bn": "বাংলা"}) == "বাংলা")
+	Loc.set_language("en")
+
+	# Every literal localization key used in script should exist in the tables.
+	var key_regex := RegEx.new()
+	key_regex.compile('Loc[.]t[(]"([a-z0-9_.]+)"[)]')
+	var missing_keys: Array[String] = []
+	var keys_seen := 0
+	for path: String in _collect("res://scripts", ".gd"):
+		var source := FileAccess.get_file_as_string(path)
+		for m in key_regex.search_all(source):
+			var key := m.get_string(1)
+			keys_seen += 1
+			if not en.has(key):
+				missing_keys.append(key)
+	_check_gt("literal localization keys scanned", float(keys_seen), 50.0)
+	_check("all literal localization keys exist", missing_keys.is_empty(), str(missing_keys.slice(0, 10)))
+
+
+# ---------------------------------------------------------------------------
+# Scripts / scenes / resources
+# ---------------------------------------------------------------------------
+
+func _test_scripts_and_scenes() -> void:
+	_begin_suite("scripts_and_scenes")
+	var scripts := _collect("res://scripts", ".gd")
+	_check_gt("script count", float(scripts.size()), 15.0)
+	for path: String in scripts:
+		var res: Resource = load(path)
+		_check("script compiles: " + path.get_file(), res != null and res is GDScript)
+	var scenes := _collect("res://scenes", ".tscn")
+	_check_gt("scene count", float(scenes.size()), 5.0)
+	for path: String in scenes:
+		var packed: Resource = load(path)
+		if not _check("scene loads: " + path.get_file(), packed != null and packed is PackedScene):
+			continue
+		var instance: Node = (packed as PackedScene).instantiate()
+		_check("scene instantiates: " + path.get_file(), instance != null)
+		if instance:
+			instance.free()
+
+
+func _test_resource_references() -> void:
+	_begin_suite("resource_references")
+	var regex := RegEx.new()
+	regex.compile("res://[A-Za-z0-9_./\\-]+\\.(png|wav|ttf|tscn|gdshader|gd|tres|json|shader|svg)")
+	var files: Array[String] = []
+	files.append_array(_collect("res://scripts", ".gd"))
+	files.append_array(_collect("res://scenes", ".tscn"))
+	files.append_array(_collect("res://data", ".json"))
+	var missing: Array[String] = []
+	var checked := 0
+	for path: String in files:
+		var text := FileAccess.get_file_as_string(path)
+		for m in regex.search_all(text):
+			var ref := m.get_string()
+			checked += 1
+			if not FileAccess.file_exists(ref):
+				missing.append("%s -> %s" % [path.get_file(), ref])
+	_check_gt("references scanned", float(checked), 50.0)
+	_check("all referenced resources exist", missing.is_empty(), str(missing.slice(0, 10)))
+
+
+# ---------------------------------------------------------------------------
+# Data integrity
+# ---------------------------------------------------------------------------
+
+func _load_json(path: String) -> Variant:
+	return DataLoader.read_json(path)
+
+
+func _test_data_integrity() -> void:
+	_begin_suite("data_integrity")
+	var rooms_data: Variant = _load_json(ROOMS_PATH)
+	var items_data: Variant = _load_json(ITEMS_PATH)
+	var chapters_data: Variant = _load_json(CHAPTERS_PATH)
+	var phone_data: Variant = _load_json(PHONE_PATH)
+	_check("rooms load", typeof(rooms_data) == TYPE_DICTIONARY)
+	_check("items load", typeof(items_data) == TYPE_DICTIONARY)
+	_check("chapters load", typeof(chapters_data) == TYPE_DICTIONARY)
+	_check("phone data loads", typeof(phone_data) == TYPE_DICTIONARY)
+	if typeof(rooms_data) != TYPE_DICTIONARY or typeof(items_data) != TYPE_DICTIONARY:
+		return
+	var rooms: Dictionary = (rooms_data as Dictionary).get("rooms", {})
+	var items: Dictionary = (items_data as Dictionary).get("items", {})
+	var chapters: Array = (chapters_data as Dictionary).get("chapters", [])
+	_check_gt("room count", float(rooms.size()), 5.0)
+	_check_gt("item count", float(items.size()), 4.0)
+	_check("chapter registry has prologue", _chapter_by_id(chapters, "prologue").has("file"))
+
+	var en: Dictionary = DataLoader.read_json(LOCALES[0])
+
+	# Items -----------------------------------------------------------------
+	for item_id: String in items:
+		var item: Dictionary = items[item_id]
+		_check("item %s has name key" % item_id, en.has(str(item.get("name_key", ""))))
+		_check("item %s has description key" % item_id, en.has(str(item.get("desc_key", ""))))
+		_check("item %s icon exists" % item_id, FileAccess.file_exists(str(item.get("icon", ""))))
+
+	# Rooms -----------------------------------------------------------------
+	var room_names := {}
+	var hotspot_nodes: Array[String] = []
+	for room_id: String in rooms:
+		var room: Dictionary = rooms[room_id]
+		room_names[room_id] = true
+		_check("room %s has name key" % room_id, en.has(str(room.get("name_key", ""))))
+		_check("room %s background exists" % room_id, FileAccess.file_exists(str(room.get("background", ""))))
+		_check("room %s ambience exists" % room_id, FileAccess.file_exists(str(room.get("ambience", ""))))
+		var hotspots: Variant = room.get("hotspots", [])
+		_check("room %s has hotspots" % room_id, typeof(hotspots) == TYPE_ARRAY and (hotspots as Array).size() > 0)
+		var seen_ids := {}
+		if typeof(hotspots) == TYPE_ARRAY:
+			for entry: Variant in hotspots:
+				if typeof(entry) != TYPE_DICTIONARY:
+					continue
+				var hotspot: Dictionary = entry
+				var hotspot_id := str(hotspot.get("id", ""))
+				_check("room %s hotspot id unique (%s)" % [room_id, hotspot_id], not seen_ids.has(hotspot_id))
+				seen_ids[hotspot_id] = true
+				_check("room %s hotspot label key" % room_id, en.has(str(hotspot.get("label_key", ""))))
+				var rect: Variant = hotspot.get("rect", [])
+				var rect_ok := typeof(rect) == TYPE_ARRAY and (rect as Array).size() == 4
+				if rect_ok:
+					var r: Array = rect
+					rect_ok = float(r[0]) >= 0.0 and float(r[1]) >= 0.0 \
+						and float(r[0]) + float(r[2]) <= 1.001 \
+						and float(r[1]) + float(r[3]) <= 1.001 \
+						and float(r[2]) > 0.01 and float(r[3]) > 0.01
+				_check("room %s hotspot rect valid (%s)" % [room_id, hotspot_id], rect_ok, str(rect))
+				var action: Variant = hotspot.get("action", {})
+				var action_ok := typeof(action) == TYPE_DICTIONARY
+				if action_ok:
+					var action_dict: Dictionary = action
+					var kind := str(action_dict.get("type", ""))
+					action_ok = kind in ["inspect", "go", "phone"]
+					if kind == "inspect":
+						var target_node := str(action_dict.get("node", ""))
+						action_ok = not target_node.is_empty()
+						hotspot_nodes.append(target_node)
+					elif kind == "go":
+						action_ok = rooms.has(str(action_dict.get("room", "")))
+					elif kind == "phone" and typeof(phone_data) == TYPE_DICTIONARY:
+						# A phone action may omit the stage: the controller derives it from story flags.
+						var stages: Dictionary = (phone_data as Dictionary).get("stages", {})
+						var stage_id := str(action_dict.get("stage", ""))
+						action_ok = stage_id.is_empty() or stages.has(stage_id)
+				_check("room %s hotspot action valid (%s)" % [room_id, hotspot_id], action_ok)
+		var exits: Variant = room.get("exits", [])
+		if typeof(exits) == TYPE_ARRAY:
+			for exit_entry: Variant in exits:
+				if typeof(exit_entry) == TYPE_DICTIONARY:
+					_check("room %s exit target" % room_id, rooms.has(str((exit_entry as Dictionary).get("room", ""))))
+
+	# Narrative graph -------------------------------------------------------
+	var prologue: Variant = _load_json(PROLOGUE_PATH)
+	_check("prologue loads", typeof(prologue) == TYPE_DICTIONARY)
+	if typeof(prologue) != TYPE_DICTIONARY:
+		return
+	var nodes: Dictionary = (prologue as Dictionary).get("nodes", {})
+	_check_gt("prologue node count", float(nodes.size()), 24.0)
+	var start := str((prologue as Dictionary).get("start", ""))
+	_check("start node exists", nodes.has(start), start)
+
+	var missing_hotspots: Array[String] = []
+	for target: String in hotspot_nodes:
+		if not nodes.has(target):
+			missing_hotspots.append(target)
+	_check("hotspot inspect destinations resolve", missing_hotspots.is_empty(), str(missing_hotspots.slice(0, 8)))
+
+	var ending_ids: Array[String] = []
+	var ending_count := 0
+	var broken: Array[String] = []
+	var bad_effects: Array[String] = []
+	var bad_rooms: Array[String] = []
+	var unreachable: Array[String] = []
+
+	for node_id: String in nodes:
+		var node: Dictionary = nodes[node_id]
+		var node_type := str(node.get("type", "narration"))
+		_check("node %s type valid" % node_id, node_type in ["narration", "dialogue", "choice", "ending", "auto"])
+		var has_text := node.has("text") and not str(node.get("text", "")).is_empty()
+		_check("node %s has text" % node_id, has_text or node_type == "ending", node_id)
+		if node.has("room") and not rooms.has(str(node["room"])):
+			bad_rooms.append(node_id)
+		if node.has("next") and not str(node["next"]).is_empty():
+			if not nodes.has(str(node["next"])):
+				broken.append("%s.next=%s" % [node_id, str(node["next"])])
+		if node.has("choices"):
+			var choices: Variant = node["choices"]
+			if not _check("node %s choices is array" % node_id, typeof(choices) == TYPE_ARRAY):
+				continue
+			if not _check("node %s has choices" % node_id, (choices as Array).size() > 0):
+				continue
+			for i in (choices as Array).size():
+				var choice: Variant = (choices as Array)[i]
+				if typeof(choice) != TYPE_DICTIONARY:
+					broken.append("%s.choice[%d] not object" % [node_id, i])
+					continue
+				var c: Dictionary = choice
+				var choice_target := str(c.get("next", ""))
+				# An empty destination is a deliberate "leave / close" choice.
+				if not choice_target.is_empty() and not nodes.has(choice_target):
+					broken.append("%s.choice[%d].next=%s" % [node_id, i, choice_target])
+				if str(c.get("text", "")).is_empty():
+					broken.append("%s.choice[%d] missing text" % [node_id, i])
+				if c.has("requires"):
+					_validate_condition(c["requires"], node_id, items, bad_effects)
+		if node.has("effects"):
+			_validate_effects(node["effects"], node_id, items, rooms, bad_effects, ending_ids)
+		if node.has("set") and typeof(node["set"]) != TYPE_DICTIONARY:
+			bad_effects.append("%s.set not dictionary" % node_id)
+		if node.has("ending"):
+			var ending: Variant = node["ending"]
+			if typeof(ending) == TYPE_DICTIONARY:
+				var e: Dictionary = ending
+				var eid := str(e.get("id", ""))
+				ending_count += 1
+				if eid.is_empty() or str(e.get("epilogue", "")).is_empty() or not e.has("title"):
+					broken.append("%s ending incomplete" % node_id)
+				if not ending_ids.has(eid):
+					ending_ids.append(eid)
+				var unlocks: Variant = e.get("unlocks", [])
+				if typeof(unlocks) == TYPE_ARRAY:
+					for ch: Variant in unlocks:
+						if _chapter_by_id(chapters, str(ch)).is_empty():
+							broken.append("%s ending unlocks unknown chapter %s" % [node_id, str(ch)])
+			else:
+				broken.append("%s ending not dictionary" % node_id)
+		if node.has("sfx"):
+			var sfx: Variant = node["sfx"]
+			if typeof(sfx) == TYPE_ARRAY:
+				for alias: Variant in sfx:
+					if not Narrative.SFX_ALIASES.has(str(alias)):
+						broken.append("%s unknown sfx %s" % [node_id, str(alias)])
+
+	_check("no broken narrative destinations", broken.is_empty(), str(broken.slice(0, 10)))
+	_check("no invalid room bindings", bad_rooms.is_empty(), str(bad_rooms.slice(0, 10)))
+	_check("no invalid effects or conditions", bad_effects.is_empty(), str(bad_effects.slice(0, 10)))
+	_check_gt("ending count", float(ending_count), 2.0)
+	_check_gt("distinct ending ids", float(ending_ids.size()), 2.0)
+
+	# Reachability ----------------------------------------------------------
+	var roots := {start: true}
+	# The dissolution ending is triggered by the sanity system, not by a graph edge.
+	roots["ending_dissolution"] = true
+	for room_id: String in rooms:
+		var room: Dictionary = rooms[room_id]
+		var enter: Variant = room.get("enter", {})
+		if typeof(enter) == TYPE_DICTIONARY:
+			var events: Variant = (enter as Dictionary).get("nodes", [])
+			if typeof(events) == TYPE_ARRAY:
+				for ev: Variant in events:
+					if typeof(ev) == TYPE_DICTIONARY:
+						roots[str((ev as Dictionary).get("node", ""))] = true
+		var hotspots: Variant = room.get("hotspots", [])
+		if typeof(hotspots) == TYPE_ARRAY:
+			for h: Variant in hotspots:
+				if typeof(h) == TYPE_DICTIONARY:
+					var action: Variant = (h as Dictionary).get("action", {})
+					if typeof(action) == TYPE_DICTIONARY and str((action as Dictionary).get("type", "")) == "inspect":
+						roots[str((action as Dictionary).get("node", ""))] = true
+	if typeof(phone_data) == TYPE_DICTIONARY:
+		var stages: Variant = (phone_data as Dictionary).get("stages", {})
+		if typeof(stages) == TYPE_DICTIONARY:
+			for stage_id: String in stages:
+				var stage: Variant = (stages as Dictionary)[stage_id]
+				if typeof(stage) != TYPE_DICTIONARY:
+					continue
+				if stage.has("exit_node") and not str(stage["exit_node"]).is_empty():
+					roots[str(stage["exit_node"])] = true
+				var pchoices: Variant = (stage as Dictionary).get("choices", [])
+				if typeof(pchoices) == TYPE_ARRAY:
+					for pc: Variant in pchoices:
+						if typeof(pc) == TYPE_DICTIONARY and (pc as Dictionary).has("node"):
+							var phone_target := str((pc as Dictionary)["node"])
+							if not phone_target.is_empty():
+								roots[phone_target] = true
+
+	var visited := {}
+	var queue: Array[String] = []
+	for root: String in roots:
+		if nodes.has(root):
+			queue.append(root)
+		else:
+			broken.append("root node missing: " + root)
+	while not queue.is_empty():
+		var current: String = queue.pop_front()
+		if visited.has(current):
+			continue
+		visited[current] = true
+		var node: Dictionary = nodes[current]
+		var next_id := str(node.get("next", ""))
+		if not next_id.is_empty() and nodes.has(next_id):
+			queue.append(next_id)
+		var choices: Variant = node.get("choices", [])
+		if typeof(choices) == TYPE_ARRAY:
+			for c: Variant in choices:
+				if typeof(c) == TYPE_DICTIONARY:
+					var target := str((c as Dictionary).get("next", ""))
+					if not target.is_empty() and nodes.has(target):
+						queue.append(target)
+	for node_id: String in nodes:
+		if not visited.has(node_id):
+			unreachable.append(node_id)
+	_check("every narrative node is reachable", unreachable.is_empty(), str(unreachable.slice(0, 10)))
+	_check("all hotspot and event nodes resolve", broken.is_empty(), str(broken.slice(0, 10)))
+
+	# Phone stages ----------------------------------------------------------
+	if typeof(phone_data) == TYPE_DICTIONARY:
+		var stages: Variant = (phone_data as Dictionary).get("stages", {})
+		if typeof(stages) == TYPE_DICTIONARY:
+			for stage_id: String in stages:
+				var stage: Dictionary = stages[stage_id]
+				var messages: Variant = stage.get("messages", [])
+				_check("phone stage %s has messages" % stage_id, typeof(messages) == TYPE_ARRAY and (messages as Array).size() > 0)
+				var pchoices: Variant = stage.get("choices", [])
+				if typeof(pchoices) == TYPE_ARRAY:
+					for i in (pchoices as Array).size():
+						var pc: Variant = (pchoices as Array)[i]
+						if typeof(pc) != TYPE_DICTIONARY:
+							continue
+						var c: Dictionary = pc
+						var target_ok := true
+						if c.has("stage"):
+							target_ok = (stages as Dictionary).has(str(c["stage"]))
+						elif c.has("node"):
+							var target := str(c["node"])
+							target_ok = target.is_empty() or nodes.has(target)
+						_check("phone %s choice %d target valid" % [stage_id, i], target_ok)
+				if stage.has("exit_node"):
+					var exit_node := str(stage["exit_node"])
+					_check("phone %s exit node valid" % stage_id, exit_node.is_empty() or nodes.has(exit_node))
+
+	# Chapter registry ------------------------------------------------------
+	for chapter: Variant in chapters:
+		if typeof(chapter) != TYPE_DICTIONARY:
+			continue
+		var c: Dictionary = chapter
+		_check("chapter %s title key" % str(c.get("id")), en.has(str(c.get("title_key", ""))))
+		if c.has("file"):
+			_check("chapter %s file exists" % str(c.get("id")), FileAccess.file_exists(str(c["file"])))
+
+
+func _chapter_by_id(chapters: Array, chapter_id: String) -> Dictionary:
+	for chunk: Variant in chapters:
+		if typeof(chunk) == TYPE_DICTIONARY and str((chunk as Dictionary).get("id", "")) == chapter_id:
+			return chunk
+	return {}
+
+
+func _validate_condition(cond: Variant, node_id: String, items: Dictionary, problems: Array[String]) -> void:
+	if typeof(cond) != TYPE_DICTIONARY:
+		problems.append("%s condition not a dictionary" % node_id)
+		return
+	var allowed := ["flag", "not_flag", "item", "not_item", "sanity_below", "sanity_above", "all", "any", "not", "chapter_unlocked"]
+	for key: String in (cond as Dictionary):
+		if not key in allowed:
+			problems.append("%s unknown condition '%s'" % [node_id, key])
+			continue
+		var value: Variant = (cond as Dictionary)[key]
+		if key in ["item", "not_item"] and not items.has(str(value)):
+			problems.append("%s condition references unknown item '%s'" % [node_id, str(value)])
+		if key == "flag":
+			if typeof(value) == TYPE_STRING:
+				pass
+			elif typeof(value) == TYPE_DICTIONARY:
+				if not (value as Dictionary).has("key"):
+					problems.append("%s flag condition missing key" % node_id)
+			else:
+				problems.append("%s flag condition malformed" % node_id)
+		if key in ["all", "any"]:
+			if typeof(value) != TYPE_ARRAY:
+				problems.append("%s '%s' must be an array" % [node_id, key])
+			else:
+				for sub: Variant in value:
+					_validate_condition(sub, node_id, items, problems)
+		if key == "not":
+			_validate_condition(value, node_id, items, problems)
+
+
+func _validate_effects(effects: Variant, node_id: String, items: Dictionary, rooms: Dictionary,
+		problems: Array[String], ending_ids: Array[String]) -> void:
+	if typeof(effects) != TYPE_ARRAY:
+		problems.append("%s effects not array" % node_id)
+		return
+	for effect: Variant in effects:
+		if typeof(effect) != TYPE_DICTIONARY:
+			problems.append("%s effect not object" % node_id)
+			continue
+		var e: Dictionary = effect
+		var kind := str(e.get("type", ""))
+		if not kind in ["flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending", "audio", "journal", "checkpoint"]:
+			problems.append("%s unknown effect '%s'" % [node_id, kind])
+			continue
+		match kind:
+			"flag":
+				if not e.has("key") or str(e["key"]).is_empty():
+					problems.append("%s flag effect missing key" % node_id)
+			"item":
+				if not items.has(str(e.get("id", ""))):
+					problems.append("%s effect references unknown item '%s'" % [node_id, str(e.get("id", ""))])
+			"room":
+				if not rooms.has(str(e.get("id", ""))):
+					problems.append("%s effect references unknown room" % node_id)
+			"sanity":
+				if typeof(e.get("amount", null)) == TYPE_NIL:
+					problems.append("%s sanity effect missing amount" % node_id)
+			"journal":
+				if not e.has("title") or not e.has("body"):
+					problems.append("%s journal effect incomplete" % node_id)
+			"audio":
+				if not Narrative.SFX_ALIASES.has(str(e.get("id", ""))):
+					problems.append("%s audio effect unknown alias" % node_id)
+			"ending":
+				if str(e.get("id", "")).is_empty():
+					problems.append("%s ending effect missing id" % node_id)
+
+
+# ---------------------------------------------------------------------------
+# State / save / settings / audio
+# ---------------------------------------------------------------------------
+
+func _test_inventory_and_state() -> void:
+	_begin_suite("inventory_and_state")
+	GameState.reset_new_game()
+	_check("new game has phone", GameState.has_item("phone"))
+	_check("inventory starts with one item", GameState.inventory.size() == 1)
+	_check("add item", GameState.add_item("brass_key"))
+	_check("duplicate add rejected", not GameState.add_item("brass_key"))
+	_check("remove item", GameState.remove_item("brass_key"))
+	_check("item removed", not GameState.has_item("brass_key"))
+	_check("remove missing item false", not GameState.remove_item("brass_key"))
+
+	GameState.set_flag("qa_flag", true)
+	_check("flag set", GameState.has_flag("qa_flag"))
+	GameState.set_flag("qa_flag", false)
+	_check("flag cleared", not GameState.has_flag("qa_flag"))
+	GameState.inc_flag("qa_counter", 2)
+	_check_eq("flag increment", int(GameState.get_flag("qa_counter", 0)), 2)
+
+	GameState.sanity = 100.0
+	GameState.change_sanity(-150.0)
+	_check_eq("sanity clamps at zero", GameState.sanity, 0.0)
+	GameState.change_sanity(100.0)
+	_check_eq("sanity restores", GameState.sanity, 100.0)
+	GameState.sanity = 25.0
+	_check_eq("fractured tier", GameState.sanity_tier(), "fractured")
+	GameState.sanity = 50.0
+	_check_eq("uneasy tier", GameState.sanity_tier(), "uneasy")
+	GameState.sanity = 90.0
+	_check_eq("steady tier", GameState.sanity_tier(), "steady")
+
+	GameState.add_journal("qa", "QA entry", "Body text")
+	GameState.add_journal("qa", "QA entry", "Body text")
+	_check_eq("journal deduplicates", GameState.journal.size(), 1)
+	GameState.record_choice("node", "choice")
+	_check_eq("choices recorded", GameState.choices.size(), 1)
+
+	var snapshot := GameState.serialize()
+	GameState.reset_new_game()
+	GameState.deserialize(snapshot)
+	_check("serialize roundtrip sanity", is_equal_approx(GameState.sanity, 90.0))
+	_check("serialize roundtrip inventory", GameState.has_item("phone"))
+	_check_eq("serialize roundtrip journal", GameState.journal.size(), 1)
+
+
+func _test_save_load() -> void:
+	_begin_suite("save_load")
+	var path := "user://saves/qa_slot.json"
+	GameState.reset_new_game()
+	GameState.add_item("crowbar")
+	GameState.set_flag("qa_save_flag", true)
+	GameState.sanity = 61.0
+	GameState.add_journal("qa_save", "Saved clue", "A clue that must survive.")
+	GameState.chapter_id = "prologue"
+	GameState.node_id = "corridor_entry"
+	GameState.room_id = "corridor"
+	_check("save writes file", SaveManager.save_game(path, false))
+	_check("save file exists", FileAccess.file_exists(path))
+
+	GameState.reset_new_game()
+	_check("state cleared before load", not GameState.has_item("crowbar"))
+	_check("load succeeds", SaveManager.load_game(path))
+	_check("loaded flag", GameState.has_flag("qa_save_flag"))
+	_check("loaded item", GameState.has_item("crowbar"))
+	_check("loaded sanity", is_equal_approx(GameState.sanity, 61.0))
+	_check_eq("loaded node", GameState.node_id, "corridor_entry")
+	_check_eq("loaded journal", GameState.journal.size(), 1)
+	var summary := SaveManager.get_save_summary(path)
+	_check("summary reports save", bool(summary.get("exists", false)))
+
+	# Tamper detection.
+	var text := FileAccess.get_file_as_string(path)
+	var tampered := text.replace("\"checksum\":", "\"checksum_old\":")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(tampered)
+	file.close()
+	_check("tampered save rejected", not SaveManager.load_game(path))
+
+	DirAccess.remove_absolute(path)
+	_check("deleted save gone", not FileAccess.file_exists(path))
+	_check("missing save rejected", not SaveManager.load_game(path))
+
+
+func _test_settings() -> void:
+	_begin_suite("settings")
+	Settings.set_value("master_volume", 0.42)
+	Settings.set_value("sfx_volume", 0.31)
+	Settings.set_value("text_speed", 55.0)
+	Settings.set_value("language", "bn")
+	Settings.save_settings()
+	_check("language switched", Loc.language == "bn")
+	Loc.set_language("en")
+
+	var cfg := ConfigFile.new()
+	_check("settings file loads", cfg.load(Settings.SETTINGS_PATH) == OK)
+	_check("master persisted", is_equal_approx(float(cfg.get_value("settings", "master_volume", 0.0)), 0.42))
+	_check("text speed persisted", is_equal_approx(float(cfg.get_value("settings", "text_speed", 0.0)), 55.0))
+
+	# Reload from disk.
+	Settings._values.clear()
+	Settings.load_settings()
+	_check("reload master", is_equal_approx(float(Settings.get_value("master_volume")), 0.42))
+	_check("reload sfx", is_equal_approx(float(Settings.get_value("sfx_volume")), 0.31))
+
+	var bus_linear := Audio.get_bus_linear("Master")
+	_check("master bus volume applied", absf(bus_linear - 0.42) < 0.03, str(bus_linear))
+
+	Settings.set_value("master_volume", 2.0)
+	_check("volume clamped", is_equal_approx(float(Settings.get_value("master_volume")), 1.0))
+	Settings.set_value("text_speed", 0.0)
+	_check("text speed floor", float(Settings.get_value("text_speed")) >= 1.0)
+	Settings.set_value("language", "xx")
+	_check("invalid language falls back", str(Settings.get_value("language")) == "en")
+
+
+func _test_audio() -> void:
+	_begin_suite("audio")
+	for bus: String in Audio.BUSES:
+		_check("bus %s exists" % bus, AudioServer.get_bus_index(bus) != -1)
+	var master_index := AudioServer.get_bus_index("Master")
+	var has_limiter := false
+	for i in AudioServer.get_bus_effect_count(master_index):
+		var fx := AudioServer.get_bus_effect(master_index, i)
+		if fx is AudioEffectHardLimiter or fx is AudioEffectLimiter:
+			has_limiter = true
+	_check("master limiter present", has_limiter)
+
+	var audio_files := _collect("res://assets/audio", ".wav")
+	_check_gt("audio asset count", float(audio_files.size()), 25.0)
+	var missing: Array[String] = []
+	for path: String in audio_files:
+		if not ResourceLoader.exists(path):
+			missing.append(path)
+	_check("all audio assets import", missing.is_empty(), str(missing.slice(0, 5)))
+
+	for alias: String in Narrative.SFX_ALIASES:
+		if not FileAccess.file_exists(str(Narrative.SFX_ALIASES[alias])):
+			missing.append(alias)
+	_check("all sfx aliases resolve", missing.is_empty(), str(missing.slice(0, 5)))
+
+	var pulse := "res://assets/audio/ui/click.wav"
+	var pulse_stream: AudioStream = load(pulse)
+	Audio._last_played.clear()
+	for i in 8:
+		Audio.play_sfx(pulse, -8.0, 0.0, true)
+	await get_tree().process_frame
+	var assigned := 0
+	for player: AudioStreamPlayer in Audio._sfx:
+		if player.stream == pulse_stream:
+			assigned += 1
+	_check("sfx de-duplication prevents stacking", assigned <= 1, "players holding pulse=%d" % assigned)
+	Audio._last_played.clear()
+	Audio.play_sfx("res://assets/audio/ui/click.wav", -8.0, 0.0, true)
+	await get_tree().create_timer(0.06).timeout
+	Audio.play_sfx("res://assets/audio/ui/click.wav", -8.0, 0.0, true)
+	var assigned_after_gap := 0
+	for player: AudioStreamPlayer in Audio._sfx:
+		if player.stream == pulse_stream:
+			assigned_after_gap += 1
+	_check("sfx can retrigger after the dedupe window", assigned_after_gap >= 1, str(assigned_after_gap))
+	Audio.stop_all(0.1)
+	_check("stop_all clears ambience", Audio.current_ambience() == "")
+
+
+# ---------------------------------------------------------------------------
+# Playthrough simulation
+# ---------------------------------------------------------------------------
+
+func _start_fresh() -> void:
+	GameState.reset_new_game()
+	GameState.pending_ending = {}
+	Loc.set_language("en")
+	Narrative.start_chapter("prologue")
+
+
+func _find_choice(needle: String) -> int:
+	var view := Narrative.get_view()
+	var choices: Array = view.get("choices", [])
+	for choice: Variant in choices:
+		if typeof(choice) == TYPE_DICTIONARY and needle.to_lower() in str((choice as Dictionary).get("text", "")).to_lower():
+			return int((choice as Dictionary).get("index", -1))
+	return -1
+
+
+func _drive_to_ending(max_steps: int = 30) -> String:
+	var steps := 0
+	while steps < max_steps:
+		var view := Narrative.get_view()
+		if bool(view.get("is_ending", false)):
+			Narrative.advance()
+			return str(GameState.pending_ending.get("id", ""))
+		if not Narrative.advance():
+			return ""
+		steps += 1
+	return ""
+
+
+func _test_playthroughs() -> void:
+	_begin_suite("playthroughs")
+	_check("prologue has enough nodes", Narrative.load_chapter_data("prologue") and Narrative.node_count() >= 25, str(Narrative.node_count()))
+
+	# 1. Open the door -----------------------------------------------------
+	_start_fresh()
+	Narrative.enter_node("door_handle")
+	var open_index := _find_choice("Open the door.")
+	_check("door choice available", open_index >= 0)
+	Narrative.choose(open_index)
+	var ending_id := _drive_to_ending()
+	_check_eq("visitor ending reached", ending_id, "visitor")
+	_check("visitor flag set", GameState.has_flag("outcome_visitor"))
+	_check("chapter 2 unlocked by visitor", GameState.unlocked_chapters.has("chapter_2"))
+
+	# 2. Armed response ----------------------------------------------------
+	_start_fresh()
+	GameState.add_item("crowbar")
+	Narrative.enter_node("door_handle")
+	var armed_index := _find_choice("crowbar and open")
+	_check("armed choice available with crowbar", armed_index >= 0)
+	Narrative.choose(armed_index)
+	var raise_index := _find_choice("Raise it.")
+	_check("armed follow-up choice available", raise_index >= 0)
+	Narrative.choose(raise_index)
+	ending_id = _drive_to_ending()
+	_check_eq("armed ending reached", ending_id, "visitor_armed")
+
+	# 3. Barricade / wait --------------------------------------------------
+	_start_fresh()
+	Narrative.enter_node("door_handle")
+	var hide_index := _find_choice("Hide in the bathroom")
+	_check("hide choice available", hide_index >= 0)
+	Narrative.choose(hide_index)
+	Narrative.advance()
+	var wait_index := _find_choice("Wait. Do not open it.")
+	_check("wait choice available", wait_index >= 0)
+	Narrative.choose(wait_index)
+	var eyes_index := _find_choice("Close your eyes")
+	_check("stay-until-morning choice available", eyes_index >= 0)
+	Narrative.choose(eyes_index)
+	ending_id = _drive_to_ending()
+	_check_eq("three-thirty-three ending reached", ending_id, "three_thirty_three")
+	_check("hallway loop flag set", GameState.has_flag("hallway_loop"))
+
+	# 4. Answer the phone --------------------------------------------------
+	_start_fresh()
+	Narrative.enter_node("call_number")
+	_check("call sequence entered", Narrative.current_node_id == "call_number")
+	Narrative.advance()
+	var name_index := _find_choice("Say its name.")
+	_check("name choice available", name_index >= 0)
+	Narrative.choose(name_index)
+	ending_id = _drive_to_ending()
+	_check_eq("voice ending reached", ending_id, "voice_on_the_line")
+	_check("became voice flag set", GameState.has_flag("became_voice"))
+
+	# 5. Service door ------------------------------------------------------
+	_start_fresh()
+	GameState.add_item("brass_key")
+	Narrative.enter_node("corridor_service_door")
+	var key_index := _find_choice("brass key")
+	_check("service door key choice available", key_index >= 0)
+	Narrative.choose(key_index)
+	ending_id = _drive_to_ending()
+	_check_eq("other apartment ending reached", ending_id, "other_apartment")
+
+	# 6. Dissolution -------------------------------------------------------
+	_start_fresh()
+	Narrative.enter_node("ending_dissolution")
+	ending_id = _drive_to_ending()
+	_check_eq("dissolution ending reached", ending_id, "dissolution")
+	_check_gt("distinct endings exercised", float(Narrative.ending_ids("prologue").size()), 4.0)
+
+
+# ---------------------------------------------------------------------------
+# UI scenes
+# ---------------------------------------------------------------------------
+
+func _add_scene(path: String) -> Node:
+	var packed: PackedScene = load(path)
+	if packed == null:
+		return null
+	var instance: Node = packed.instantiate()
+	if instance == null:
+		return null
+	add_child(instance)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return instance
+
+
+func _test_ui_scenes() -> void:
+	_begin_suite("ui_scenes")
+	SaveManager.delete_all()
+
+	var menu: Node = await _add_scene(MENU_SCENE)
+	if _check("main menu instantiates", menu != null):
+		var buttons: Dictionary = menu.get("_buttons")
+		_check_eq("main menu button count", buttons.size(), 6)
+		_check("continue disabled without save", (buttons["continue"] as Button).disabled)
+		_check("new game enabled", not (buttons["new_game"] as Button).disabled)
+		_check("chapters enabled", not (buttons["chapters"] as Button).disabled)
+		_check("settings enabled", not (buttons["settings"] as Button).disabled)
+		_check("credits enabled", not (buttons["credits"] as Button).disabled)
+		_check("exit enabled", not (buttons["exit"] as Button).disabled)
+		var unwired: Array[String] = []
+		for key: String in buttons:
+			var button: Button = buttons[key]
+			if button.pressed.get_connections().is_empty():
+				unwired.append(key)
+		_check("every menu button is wired", unwired.is_empty(), str(unwired))
+		var menu_title: Label = menu.get("_title")
+		_check("title text localised", menu_title.text.length() > 5)
+		_check("menu has CRT overlay", menu.find_children("*", "ColorRect", true, false).size() > 0)
+		menu.queue_free()
+		await get_tree().process_frame
+
+	var settings: Node = await _add_scene(SETTINGS_SCENE)
+	if _check("settings screen instantiates", settings != null):
+		var sliders: Dictionary = settings.get("_sliders")
+		var toggles: Dictionary = settings.get("_toggles")
+		var slider_labels: Dictionary = settings.get("_slider_labels")
+		var unresolved: Array[String] = []
+		for key: String in slider_labels:
+			var label_key := str((slider_labels[key] as Dictionary).get("key", ""))
+			if Loc.t(label_key) == label_key:
+				unresolved.append(label_key)
+		_check("settings slider labels localised", unresolved.is_empty(), str(unresolved))
+		_check_eq("settings slider count", sliders.size(), 6)
+		_check_gt("settings toggle count", float(toggles.size()), 3.0)
+		settings.call("_on_slider_changed", 0.25, "sfx_volume", "%")
+		_check("slider writes setting", absf(float(Settings.get_value("sfx_volume")) - 0.25) < 0.01)
+		var before := bool(Settings.get_value("vsync"))
+		settings.call("_on_toggle", "vsync")
+		_check("toggle writes setting", bool(Settings.get_value("vsync")) != before)
+		Settings.set_value("vsync", before)
+		settings.call("_on_language_pressed", "bn")
+		_check("language button switches locale", Loc.language == "bn")
+		settings.call("_on_language_pressed", "en")
+		_check("language button switches back", Loc.language == "en")
+		var unwired_settings: Array[String] = []
+		for child in settings.find_children("*", "Button", true, false):
+			var button := child as Button
+			if button and button.pressed.get_connections().is_empty():
+				unwired_settings.append(button.text)
+		_check("settings buttons wired", unwired_settings.is_empty(), str(unwired_settings.slice(0, 5)))
+		settings.queue_free()
+		await get_tree().process_frame
+
+	var chapters: Node = await _add_scene(CHAPTERS_SCENE)
+	if _check("chapter select instantiates", chapters != null):
+		var list: VBoxContainer = chapters.get("_list")
+		_check_gt("chapter cards rendered", float(list.get_child_count()), 2.0)
+		var play_buttons := 0
+		var disabled_status := 0
+		for card in list.get_children():
+			for child in card.find_children("*", "Button", true, false):
+				play_buttons += 1
+			for child in card.find_children("*", "Label", true, false):
+				if "DEVELOPMENT" in (child as Label).text.to_upper() or "LOCKED" in (child as Label).text.to_upper():
+					disabled_status += 1
+		_check("prologue playable", play_buttons >= 1)
+		_check("future chapters marked unavailable", disabled_status >= 2, str(disabled_status))
+		chapters.queue_free()
+		await get_tree().process_frame
+
+	var credits: Node = await _add_scene(CREDITS_SCENE)
+	if _check("credits instantiates", credits != null):
+		_check_gt("credits blocks", float((credits.get("_blocks") as Array).size()), 5.0)
+		credits.queue_free()
+		await get_tree().process_frame
+
+	GameState.pending_ending = {
+		"id": "qa_ending",
+		"chapter": "prologue",
+		"title": "QA ENDING",
+		"epilogue": "This is a QA epilogue.",
+		"sanity": 42.0,
+		"playtime": 125.0,
+		"choices": [{}, {}],
+	}
+	var ending: Node = await _add_scene(ENDING_SCENE)
+	if _check("ending screen instantiates", ending != null):
+		var ending_title: Label = ending.get("_title")
+		_check("ending title populated", "QA ENDING" in ending_title.text.to_upper())
+		_check_gt("ending stats rendered", float((ending.get("_stats_row") as HBoxContainer).get_child_count()), 2.0)
+		_check("ending menu button wired", not (ending.get("_menu_button") as Button).pressed.get_connections().is_empty())
+		_check("ending retry button wired", not (ending.get("_retry_button") as Button).pressed.get_connections().is_empty())
+		ending.queue_free()
+		await get_tree().process_frame
+	GameState.pending_ending = {}
+
+	var pause: Node = await _add_scene(PAUSE_SCENE)
+	if _check("pause menu instantiates", pause != null):
+		var pause_buttons: Dictionary = pause.get("_buttons")
+		_check_eq("pause button count", pause_buttons.size(), 5)
+		var pause_unwired: Array[String] = []
+		for key: String in pause_buttons:
+			if (pause_buttons[key] as Button).pressed.get_connections().is_empty():
+				pause_unwired.append(key)
+		_check("pause buttons wired", pause_unwired.is_empty(), str(pause_unwired))
+		pause.queue_free()
+		await get_tree().process_frame
+
+	var phone_data: Dictionary = DataLoader.read_json(PHONE_PATH)
+	if typeof(phone_data) == TYPE_DICTIONARY:
+		var stages: Dictionary = phone_data.get("stages", {})
+		var phone: Node = (load(PHONE_SCENE) as PackedScene).instantiate()
+		phone.configure(stages.get("first", {}))
+		phone.attach_stages(stages)
+		add_child(phone)
+		await get_tree().process_frame
+		phone.call("_skip_reveal")
+		await get_tree().process_frame
+		var phone_choices: VBoxContainer = phone.get("_choices")
+		_check("phone choices built", phone_choices.get_child_count() >= 3, str(phone_choices.get_child_count()))
+		phone.queue_free()
+		await get_tree().process_frame
+
+	var journal: Node = (load(JOURNAL_SCENE) as PackedScene).instantiate()
+	journal.configure([
+		{"id": "a", "title": "First clue", "body": "Something happened."},
+		{"id": "b", "title": "Second clue", "body": "Something else happened."},
+	])
+	add_child(journal)
+	await get_tree().process_frame
+	var journal_list: VBoxContainer = journal.get("_list")
+	_check_gt("journal entries render", float(journal_list.get_child_count()), 2.0)
+	journal.queue_free()
+	await get_tree().process_frame
+
+	GameState.reset_new_game()
+	GameState.sanity = 50.0
+	var inspector: Node = (load(INSPECTOR_SCENE) as PackedScene).instantiate()
+	inspector.configure("pills", (DataLoader.read_json(ITEMS_PATH) as Dictionary)["items"]["pills"])
+	add_child(inspector)
+	await get_tree().process_frame
+	_check("use button visible for pills", (inspector.get("_use_button") as Button).visible)
+	inspector.call("_on_use")
+	_check("using pills restores composure", GameState.sanity > 50.0, str(GameState.sanity))
+	_check("using pills sets flag", GameState.has_flag("took_pills"))
+	inspector.queue_free()
+	await get_tree().process_frame
+
+	# Every visible button in the menu scenes should be wired or explicitly disabled.
+	var scenes := [MENU_SCENE, SETTINGS_SCENE, CREDITS_SCENE, CHAPTERS_SCENE, ENDING_SCENE]
+	for path: String in scenes:
+		var packed: PackedScene = load(path)
+		var instance: Node = packed.instantiate()
+		add_child(instance)
+		await get_tree().process_frame
+		var broken: Array[String] = []
+		for child in instance.find_children("*", "Button", true, false):
+			var button := child as Button
+			if button and button.visible and not button.disabled and button.pressed.get_connections().is_empty():
+				broken.append(button.text)
+		_check("no broken buttons: " + path.get_file(), broken.is_empty(), str(broken.slice(0, 5)))
+		instance.queue_free()
+		await get_tree().process_frame
+
+
+# ---------------------------------------------------------------------------
+# Game scene / navigation
+# ---------------------------------------------------------------------------
+
+func _test_game_scene() -> void:
+	_begin_suite("game_scene")
+	GameState.reset_new_game()
+	SaveManager.delete_all()
+	var game: Node = await _add_scene(GAME_SCENE)
+	if not _check("game scene instantiates", game != null):
+		return
+	await get_tree().create_timer(0.2).timeout
+	_check("narrative started", not Narrative.current_node_id.is_empty(), Narrative.current_node_id)
+	_check("starting room rendered", str(game.get("_current_room")) == "bedroom", str(game.get("_current_room")))
+	var room_view := game.get_node("RoomView")
+	var hotspots: Array = room_view.get("_hotspots")
+	_check_gt("bedroom hotspots created", float(hotspots.size()), 5.0)
+	var dialogue := game.get_node("Interface/Dialogue")
+	_check("dialogue visible at start", (dialogue as Control).visible)
+	var hud := game.get_node("Interface/HUD")
+	var inventory_row: HBoxContainer = hud.get("_inventory_row")
+	_check("phone in carried inventory", inventory_row.get_child_count() >= 1)
+	_check("chapter title present", not Narrative.get_chapter_title("prologue").is_empty())
+
+	# Advance once through the opening beat.
+	game.call("_advance")
+	await get_tree().process_frame
+	_check("advance keeps narrative valid", Narrative.has_story_node(Narrative.current_node_id))
+
+	# Showing several nodes must not accumulate typing hooks (regression guard).
+	var body: TypewriterLabel = dialogue.get("_body")
+	dialogue.call("show_view", {"text": "first qa line", "choices": []})
+	await get_tree().process_frame
+	dialogue.call("show_view", {"text": "second qa line", "choices": []})
+	await get_tree().process_frame
+	_check("dialogue typing hookup does not accumulate",
+		body.typing_finished.get_connections().size() == 1,
+		str(body.typing_finished.get_connections().size()))
+
+	# Simulate an inspection action from data.
+	var acted := false
+	for h in hotspots:
+		var action: Dictionary = (h as Hotspot).action
+		if str(action.get("type", "")) == "inspect":
+			game.call("_on_action_requested", action)
+			acted = true
+			break
+	_check("inspect action dispatches", acted and not Narrative.current_node_id.is_empty())
+	await get_tree().process_frame
+
+	# Room display for every room must not error and must create hotspots.
+	for room_id: String in (game.get("_rooms") as Dictionary):
+		game.call("_display_room", room_id)
+		await get_tree().process_frame
+		var count: int = (room_view.get("_hotspots") as Array).size()
+		var expected: int = int(((game.get("_rooms") as Dictionary)[room_id] as Dictionary)["hotspots"].size())
+		_check("room %s hotspots match data" % room_id, count == expected, "%d vs %d" % [count, expected])
+
+	# Phone overlay must receive every stage, not just the entry stage.
+	game.call("_open_phone")
+	await get_tree().process_frame
+	var phone_overlay: Node = game.get("_phone")
+	if _check("phone overlay opens", phone_overlay != null):
+		var attached: Dictionary = phone_overlay.get("_stages")
+		_check("phone overlay receives all stages", attached.size() >= 3, str(attached.size()))
+		phone_overlay.queue_free()
+		game.set("_phone", null)
+		await get_tree().process_frame
+
+	game.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+
+func _test_navigation() -> void:
+	_begin_suite("navigation")
+	var rooms_data: Variant = DataLoader.read_json(ROOMS_PATH)
+	if typeof(rooms_data) != TYPE_DICTIONARY:
+		_check("rooms data available", false)
+		return
+	var rooms: Dictionary = (rooms_data as Dictionary).get("rooms", {})
+	var adjacency := {}
+	for room_id: String in rooms:
+		adjacency[room_id] = []
+		var room: Dictionary = rooms[room_id]
+		var exits: Variant = room.get("exits", [])
+		if typeof(exits) == TYPE_ARRAY:
+			for e: Variant in exits:
+				if typeof(e) == TYPE_DICTIONARY and rooms.has(str((e as Dictionary).get("room", ""))):
+					(adjacency[room_id] as Array).append(str((e as Dictionary)["room"]))
+		var hotspots: Variant = room.get("hotspots", [])
+		if typeof(hotspots) == TYPE_ARRAY:
+			for h: Variant in hotspots:
+				if typeof(h) == TYPE_DICTIONARY:
+					var action: Variant = (h as Dictionary).get("action", {})
+					if typeof(action) == TYPE_DICTIONARY and str((action as Dictionary).get("type", "")) == "go":
+						(adjacency[room_id] as Array).append(str((action as Dictionary).get("room", "")))
+
+	var visited := {"bedroom": true}
+	var queue: Array[String] = ["bedroom"]
+	while not queue.is_empty():
+		var current: String = queue.pop_front()
+		for neighbour: Variant in (adjacency[current] as Array):
+			var next := str(neighbour)
+			if not visited.has(next) and rooms.has(next):
+				visited[next] = true
+				queue.append(next)
+	var unreachable: Array[String] = []
+	for room_id: String in rooms:
+		if not visited.has(room_id):
+			unreachable.append(room_id)
+	_check("every room is reachable", unreachable.is_empty(), str(unreachable))
+	_check("all six rooms navigable", visited.size() == 6, str(visited.keys()))
+
+
+# ---------------------------------------------------------------------------
+# Reporting / backup
+# ---------------------------------------------------------------------------
+
+func _collect(dir_path: String, extension: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while not entry.is_empty():
+		if dir.current_is_dir():
+			if not entry.begins_with("."):
+				out.append_array(_collect(dir_path + "/" + entry, extension))
+		elif entry.ends_with(extension):
+			out.append(dir_path + "/" + entry)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	return out
+
+
+func _backup_saves() -> void:
+	_save_backup.clear()
+	for name: String in ["slot_1.json", "autosave.json", "profile.json"]:
+		var path := "user://saves/" + name
+		if FileAccess.file_exists(path):
+			_save_backup[name] = FileAccess.get_file_as_string(path)
+	DirAccess.make_dir_recursive_absolute("user://saves")
+
+
+func _restore_saves() -> void:
+	DirAccess.make_dir_recursive_absolute("user://saves")
+	for name: String in ["slot_1.json", "autosave.json", "profile.json", "qa_slot.json", "qa_slot.json.tmp"]:
+		var path := "user://saves/" + name
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	for name: String in _save_backup:
+		var file := FileAccess.open("user://saves/" + name, FileAccess.WRITE)
+		if file:
+			file.store_string(str(_save_backup[name]))
+			file.close()
+
+
+func _backup_settings() -> void:
+	_settings_backup.clear()
+	for key: String in Settings.DEFAULTS:
+		_settings_backup[key] = Settings.get_value(key)
+
+
+func _restore_settings() -> void:
+	for key: String in _settings_backup:
+		Settings.set_value(key, _settings_backup[key])
+	Settings.save_settings()
+	Loc.set_language("en")
+
+
+func _write_report() -> void:
+	DirAccess.make_dir_recursive_absolute("user://qa_output")
+	var report := {
+		"generated": Time.get_datetime_string_from_system(),
+		"godot": Engine.get_version_info().get("string", ""),
+		"checks": _checks,
+		"failures": _failures,
+		"results": _results,
+	}
+	var file := FileAccess.open("user://qa_output/report.json", FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(report, "\t", true))
+		file.close()
+
+
+func _print_summary() -> void:
+	print("\n=================================================")
+	print(" QA SUMMARY: %d checks, %d failures" % [_checks, _failures])
+	print("=================================================")
+	if _failures > 0:
+		for result: Dictionary in _results:
+			if not bool(result["ok"]):
+				print("FAILED: [%s] %s — %s" % [result["suite"], result["test"], result["detail"]])

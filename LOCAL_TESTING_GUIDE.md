@@ -1,0 +1,232 @@
+# LOCAL TESTING GUIDE
+
+Everything below is done on your own machine. The project has no install script, no package manager and no network dependency.
+
+---
+
+## 1. Get the project
+
+```bash
+git clone https://github.com/elomelo69/Who-Goes-there.git
+cd Who-Goes-there
+git checkout phase-1/game-foundation
+```
+
+`main` is intentionally untouched by Phase 1. The development branch is `phase-1/game-foundation`.
+
+---
+
+## 2. Install Godot
+
+Download **Godot 4.4.x Standard** (not .NET) from <https://godotengine.org/download>.
+
+- Windows: unzip and run `Godot_v4.4.x-stable_win64.exe`.
+- Linux: unzip and run the binary.
+- macOS is not a target but the project runs there for testing.
+
+No addons are required.
+
+---
+
+## 3. First import
+
+1. Launch Godot.
+2. In the Project Manager, choose **Import**.
+3. Select the cloned folder's `project.godot`.
+4. Click **Import & Edit**.
+
+Godot generates the `.godot/` cache and imports the WAV/PNG/font files. The committed `.import` files mean the import settings are already correct. The first import takes a few seconds.
+
+If you prefer the command line:
+
+```bash
+godot --headless --path . --editor --quit
+```
+
+---
+
+## 4. Play
+
+Press **F5**. The flow is:
+
+```
+Boot card (3 s, click or Enter to skip)
+  → Main Menu
+      → New Game → Prologue
+      → Continue (enabled only when a save exists)
+      → Chapter Selection (prologue playable; 2 and 3 marked in development)
+      → Settings / Credits
+```
+
+A full route is 15–25 minutes. You can reach an ending quickly by going straight to the front door from the bedroom via the corridor, but the intended experience is to explore first.
+
+---
+
+## 5. Controls
+
+| Action | Input |
+| --- | --- |
+| Inspect / interact | Left click or tap |
+| Advance dialogue | Left click, `Enter`, `Space`, or tap |
+| Skip typewriter | One click/tap while text is typing |
+| Choose | Click/tap a choice |
+| Journal | `J` or the top-right Journal button |
+| Pause | `Esc` or the top-right Menu button |
+| Toggle fullscreen | Settings → Display |
+
+Locked choices stay visible and explain what they need. Disabled menu entries explain themselves too.
+
+---
+
+## 6. Automated tests (run this first)
+
+```bash
+godot --headless --path . tests/qa.tscn
+echo $?        # 0 = pass
+```
+
+Expected: `QA SUMMARY: 632 checks, 0 failures`.
+
+The runner exercises the real autoloads and scenes, including scripted playthroughs of all six endings. It temporarily edits saves/settings and restores them before exiting. If you see a failure, the detail string names the exact node, room, asset or key.
+
+To inspect the machine-readable report:
+
+- Windows: `%APPDATA%\Godot\app_userdata\WHO GOES THERE\qa_output\report.json`
+- Linux: `~/.local/share/godot/app_userdata/WHO GOES THERE/qa_output/report.json`
+- macOS: `~/Library/Application Support/Godot/app_userdata/WHO GOES THERE/qa_output/report.json`
+
+---
+
+## 7. Manual playtest checklist
+
+The automated suite cannot judge presentation or feel. Please check these by hand.
+
+### Visual
+
+- [ ] Boot card is readable and skippable by click and by `Enter`.
+- [ ] Main menu: title, clock at 03:13, fog drift, flicker, numbered entries, save hint; Continue is disabled on a clean profile.
+- [ ] Every button has a clear hover and pressed state; the custom cursor is visible and changes over interactive elements.
+- [ ] The title does not clip at 1920×1080, 1600×900, 1280×720 and a narrow window (<1000 px).
+- [ ] All six room plates read clearly; nothing important sits outside the frame.
+- [ ] Hotspots line up with visible objects (window, phone, mirror, door, etc.).
+- [ ] Dialogue panel is legible over every plate; speaker label and choice buttons do not overlap.
+- [ ] Typewriter reveal is smooth; click skips it without losing text.
+- [ ] CRT/grain is atmospheric, not distracting, at steady sanity; it intensifies noticeably at low sanity.
+- [ ] Room transitions fade without a hard flash; chapter card appears at the start.
+- [ ] Phone, journal, item inspector and pause overlays cover the screen cleanly and close without leaving input blocked.
+- [ ] Ending screen shows the correct title and epilogue for the route taken.
+
+### Audio
+
+- [ ] Menu ambience loops without a click or gap.
+- [ ] Thunder arrives occasionally, not constantly.
+- [ ] Room ambience crossfades on navigation — no abrupt cut, no overlapping drones.
+- [ ] Knocks are directional and unsettling, not louder than the mix.
+- [ ] Footsteps play on room changes and do not stack.
+- [ ] Whispers appear only at low sanity.
+- [ ] UI clicks/hovers are quiet and never distort when clicked rapidly.
+- [ ] Master, Music, Ambience, SFX and UI sliders each affect the right bus.
+- [ ] Nothing clips at 100% master with several cues at once.
+
+### Story and systems
+
+- [ ] Every hotspot opens a node; no hotspot does nothing.
+- [ ] Locked choices appear with a reason (e.g. crowbar) and become available when the item is held.
+- [ ] Phone: open from the bedroom and from inventory; read the thread; reply; re-open later.
+- [ ] Mirror, photographs and clock change across visits if the design intends them to.
+- [ ] The corridor feels longer on later visits (visit-count events).
+- [ ] Inventory: phone, crowbar, brass key, pills, polaroids, note; icons and descriptions render.
+- [ ] Using the pills restores composure and cannot be repeated infinitely.
+- [ ] Journal records clues and updates.
+- [ ] `Esc` pauses; save from the pause menu; Continue from the main menu restores the exact room, node and inventory.
+- [ ] Autosave toast appears at checkpoints; Continue uses the manual slot.
+- [ ] Reach all six endings (see below) and confirm each unlocks Chapter 2.
+
+### Endings to reach
+
+1. Walk to the front door and **open it** unarmed.
+2. Find the **crowbar** in the kitchen drawer, then open the door armed and raise it.
+3. At the door, **hide in the bathroom**, wait, and close your eyes.
+4. Open the phone and **call your own number**, then say its name.
+5. Find the **brass key**, open the **service door** in the corridor.
+6. Let sanity fall to zero by confronting disturbing objects and replies.
+
+After each, return to the menu and confirm the ending was recorded and Chapter 2 is listed as unlocked (though not yet playable).
+
+### Save integrity
+
+- [ ] Save, quit the game, relaunch, Continue — state is exact.
+- [ ] Corrupt the save on purpose (edit `slot_1.json`), relaunch, Continue — the game refuses it without crashing and shows a load failure.
+- [ ] Delete `profile.json` — endings/unlocks reset, saves still load.
+
+Save location: `user://saves/` inside the Godot user data folder for the project.
+
+### Mobile layout
+
+- [ ] Run at 20:9 and 4:3 aspect ratios (or use the editor's window stretch settings).
+- [ ] Touch targets are comfortably large; no hover-only information.
+- [ ] Dialogue panel and choices fit without scrolling off-screen.
+- [ ] Fullscreen and orientation behave when exported to Android.
+
+---
+
+## 8. Exporting
+
+### Windows
+
+1. Editor → **Manage Export Templates** → download the 4.4.x templates.
+2. Project → **Export** → **Windows Desktop** → **Export Project**.
+3. Output defaults to `builds/windows/WhoGoesThere.exe`.
+
+### Android
+
+1. Install the Android export templates and the Android SDK in Editor Settings.
+2. Create a debug keystore (Godot can generate one) or supply your release keystore.
+3. Project → Export → **Android** → Export APK/AAB.
+4. Package id is `com.studiomire.whogoesthere`.
+
+**Never commit** `*.keystore`, `*.jks`, `*.p12`, `*.key` or `export_credentials.cfg`. They are already git-ignored.
+
+---
+
+## 9. Regenerating assets (optional)
+
+Only needed if you want to retune the art or audio.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install pillow numpy
+python tools/generate_art.py
+python tools/generate_audio.py
+```
+
+Then reopen the editor so Godot reimports changed files. The scripts are deterministic enough to be safe to re-run, but commit changes only if you intend to ship the new look/sound.
+
+---
+
+## 10. Troubleshooting
+
+| Symptom | Cause / fix |
+| --- | --- |
+| Text missing or boxes | Fonts not imported. Run the editor import once; the `.ttf` files and their `.import` metadata must both be present. |
+| `Unable to load fontconfig` in headless logs | Expected in containers; all fonts are bundled, so it does not affect rendering. |
+| Scenes open but are empty | Open the project through `project.godot`, not a single `.tscn`; autoloads must be active. |
+| Continue is greyed out | No save exists yet, or `slot_1.json` failed its checksum. Start a New Game. |
+| Audio silent | Check the Master/Music/Ambience/SFX/UI sliders and the OS output device. The game starts with music off by design and ambience on. |
+| Save refuses to load after editing | Working as intended: the SHA-256 checksum detects modified saves. Delete the slot to start fresh. |
+| Headless run hangs | Use the exact command `godot --headless --path . tests/qa.tscn`. The suite exits automatically; a parse error can leave the process open, so check the first lines of output. |
+| Android build fails | Missing export templates or keystore. Configure both in the editor; nothing is stored in the repo. |
+
+---
+
+## 11. Reporting a problem
+
+Include:
+
+- the route and ending, or the exact hotspot/node,
+- the Godot version and OS,
+- the relevant lines from the console (Godot prints script errors with file and line),
+- whether the QA suite still reports 632/0.
+
+Narrative or room data fixes usually live in `data/`, presentation fixes in `scripts/ui/` or `scripts/game/`, and engine behaviour in `scripts/autoload/`.
