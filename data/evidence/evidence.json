@@ -3,59 +3,305 @@
 	"entries": [
 		{
 			"id": "ledger_page",
-			"title": {"en": "Ledger page", "bn": "খাতার পাতা"},
-			"body": {"en": "The night log's previous page is dated tomorrow and signed with your name. The ink is still wet.", "bn": "রাতের খাতার আগের পাতার তারিখ কাল এবং তোমার নামে সই করা। কালি এখনও ভেজা।"},
+			"title": {
+				"en": "Ledger page",
+				"bn": "খাতার পাতা"
+			},
+			"body": {
+				"en": "The night log's previous page is dated tomorrow and signed with your name. The ink is still wet.",
+				"bn": "রাতের খাতার আগের পাতার তারিখ কাল এবং তোমার নামে সই করা। কালি এখনও ভেজা।"
+			},
 			"source": "lobby desk",
-			"links": ["staff_photo"]
+			"links": [
+				"staff_photo"
+			]
 		},
 		{
 			"id": "staff_photo",
-			"title": {"en": "Staff photograph", "bn": "স্টাফের ছবি"},
-			"body": {"en": "Four caretakers in front of the building. The fourth face has been scratched away, but the coat matches yours.", "bn": "বাড়ির সামনে চার কেয়ারটেকার। চতুর্থ মুখটা আঁচড়ে মুছে ফেলা, কিন্তু কোটটা তোমার মতো।"},
+			"title": {
+				"en": "Staff photograph",
+				"bn": "স্টাফের ছবি"
+			},
+			"body": {
+				"en": "Four caretakers in front of the building. The fourth face has been scratched away, but the coat matches yours.",
+				"bn": "বাড়ির সামনে চার কেয়ারটেকার। চতুর্থ মুখটা আঁচড়ে মুছে ফেলা, কিন্তু কোটটা তোমার মতো।"
+			},
 			"source": "security office wall",
-			"links": ["ledger_page", "previous_shift"]
+			"links": [
+				"ledger_page",
+				"previous_shift"
+			]
 		},
 		{
 			"id": "boiler_reading",
-			"title": {"en": "Boiler gauge", "bn": "বয়লারের গজ"},
-			"body": {"en": "Pressure at 3.3 bar with the boiler cold. The needle trembles whenever someone speaks in 4A.", "bn": "বয়লার ঠান্ডা থাকলেও চাপ ৩.৩ বার। ৪এ-তে কেউ কথা বললেই কাঁটা কেঁপে ওঠে।"},
+			"title": {
+				"en": "Boiler gauge",
+				"bn": "বয়লারের গজ"
+			},
+			"body": {
+				"en": "Pressure at 3.3 bar with the boiler cold. The needle trembles whenever someone speaks in 4A.",
+				"bn": "বয়লার ঠান্ডা থাকলেও চাপ ৩.৩ বার। ৪এ-তে কেউ কথা বললেই কাঁটা কেঁপে ওঠে।"
+			},
 			"source": "plant room",
-			"links": ["fuse_4a"]
+			"links": [
+				"fuse_4a"
+			]
 		},
 		{
 			"id": "fuse_4a",
-			"title": {"en": "Unlisted fuse", "bn": "তালিকাহীন ফিউজ"},
-			"body": {"en": "A fuse labelled 4A sits warm in a board that has no circuit 4A. It feeds a line that leaves the building's plan.", "bn": "৪এ লেখা একটা ফিউজ উষ্ণ, অথচ বোর্ডে ৪এ সার্কিট নেই। এটা এমন লাইনে চলে যা বাড়ির নকশার বাইরে।"},
+			"title": {
+				"en": "Unlisted fuse",
+				"bn": "তালিকাহীন ফিউজ"
+			},
+			"body": {
+				"en": "A fuse labelled 4A sits warm in a board that has no circuit 4A. It feeds a line that leaves the building's plan.",
+				"bn": "৪এ লেখা একটা ফিউজ উষ্ণ, অথচ বোর্ডে ৪এ সার্কিট নেই। এটা এমন লাইনে চলে যা বাড়ির নকশার বাইরে।"
+			},
 			"source": "plant room",
-			"links": ["boiler_reading", "sealed_notice"]
+			"links": [
+				"boiler_reading",
+				"sealed_notice"
+			]
 		},
 		{
 			"id": "sealed_notice",
-			"title": {"en": "Sealing notice", "bn": "সিল করার নোটিশ"},
-			"body": {"en": "4A was sealed by the housing office eight years ago. The notice names the tenant as the building's caretaker.", "bn": "আট বছর আগে হাউজিং অফিস ৪এ সিল করেছে। নোটিশে ভাড়াটের নামে লেখা বাড়ির কেয়ারটেকার।"},
+			"title": {
+				"en": "Sealing notice",
+				"bn": "সিল করার নোটিশ"
+			},
+			"body": {
+				"en": "4A was sealed by the housing office eight years ago. The notice names the tenant as the building's caretaker.",
+				"bn": "আট বছর আগে হাউজিং অফিস ৪এ সিল করেছে। নোটিশে ভাড়াটের নামে লেখা বাড়ির কেয়ারটেকার।"
+			},
 			"source": "fourth-floor landing",
-			"links": ["fuse_4a", "cassette_4a"]
+			"links": [
+				"fuse_4a",
+				"cassette_4a"
+			]
 		},
 		{
 			"id": "cctv_camera_3",
-			"title": {"en": "Camera 3 anomaly", "bn": "ক্যামেরা ৩-এর অস্বাভাবিকতা"},
-			"body": {"en": "Camera 3 holds a figure at the edge of the frame for eleven seconds. The timestamp jumps back to 03:13.", "bn": "ক্যামেরা ৩ ফ্রেমের কোণে এগারো সেকেন্ড একটা অবয়ব ধরে রাখে। টাইমস্ট্যাম্প ০৩:১৩-তে ফিরে যায়।"},
+			"title": {
+				"en": "Camera 3 anomaly",
+				"bn": "ক্যামেরা ৩-এর অস্বাভাবিকতা"
+			},
+			"body": {
+				"en": "Camera 3 holds a figure at the edge of the frame for eleven seconds. The timestamp jumps back to 03:13.",
+				"bn": "ক্যামেরা ৩ ফ্রেমের কোণে এগারো সেকেন্ড একটা অবয়ব ধরে রাখে। টাইমস্ট্যাম্প ০৩:১৩-তে ফিরে যায়।"
+			},
 			"source": "CCTV log",
-			"links": ["previous_shift"]
+			"links": [
+				"previous_shift"
+			]
 		},
 		{
 			"id": "cassette_4a",
-			"title": {"en": "Cassette from 4A", "bn": "৪এ থেকে ক্যাসেট"},
-			"body": {"en": "A caretaker dictation, in your voice, describing this exact shift. It ends with the sound of the sealed door opening.", "bn": "এক কেয়ারটেকারের ডিক্টেশন, তোমার গলায়, ঠিক এই শিফটের বর্ণনা। শেষ হয় সিল করা দরজা খোলার শব্দে।"},
+			"title": {
+				"en": "Cassette from 4A",
+				"bn": "৪এ থেকে ক্যাসেট"
+			},
+			"body": {
+				"en": "A caretaker dictation, in your voice, describing this exact shift. It ends with the sound of the sealed door opening.",
+				"bn": "এক কেয়ারটেকারের ডিক্টেশন, তোমার গলায়, ঠিক এই শিফটের বর্ণনা। শেষ হয় সিল করা দরজা খোলার শব্দে।"
+			},
 			"source": "4B cassette deck",
-			"links": ["sealed_notice", "previous_shift"]
+			"links": [
+				"sealed_notice",
+				"previous_shift"
+			]
 		},
 		{
 			"id": "previous_shift",
-			"title": {"en": "Previous shift report", "bn": "আগের শিফটের রিপোর্ট"},
-			"body": {"en": "The last caretaker resigned at 04:10. His handwriting deteriorates into a single repeated sentence: it was already logged.", "bn": "শেষ কেয়ারটেকার ০৪:১০-এ পদত্যাগ করেন। তার হাতের লেখা একই বাক্য বারবার হয়ে যায়: এটা আগেই লিপিবদ্ধ ছিল।"},
+			"title": {
+				"en": "Previous shift report",
+				"bn": "আগের শিফটের রিপোর্ট"
+			},
+			"body": {
+				"en": "The last caretaker resigned at 04:10. His handwriting deteriorates into a single repeated sentence: it was already logged.",
+				"bn": "শেষ কেয়ারটেকার ০৪:১০-এ পদত্যাগ করেন। তার হাতের লেখা একই বাক্য বারবার হয়ে যায়: এটা আগেই লিপিবদ্ধ ছিল।"
+			},
 			"source": "security office drawer",
-			"links": ["staff_photo", "cctv_camera_3", "cassette_4a"]
+			"links": [
+				"staff_photo",
+				"cctv_camera_3",
+				"cassette_4a"
+			]
+		},
+		{
+			"id": "archive_ledger",
+			"title": {
+				"en": "The resident ledger",
+				"bn": "বাসিন্দা খাতা"
+			},
+			"body": {
+				"en": "4A is listed as AMIRA RAHMAN, tenancy not terminated, 1974. The ink is stable. The page is still warm.",
+				"bn": "৪এ-তে লেখা আমিরা রহমান, ভাড়াটানা সমাপ্ত হয়নি, ১৯৭৪। কালি স্থির। পাতাটা এখনও উষ্ণ।"
+			},
+			"source": "archive desk",
+			"links": [
+				"tenant_photo",
+				"caretaker_lineage"
+			]
+		},
+		{
+			"id": "tenant_photo",
+			"title": {
+				"en": "The tenant photograph",
+				"bn": "ভাড়াটের ছবি"
+			},
+			"body": {
+				"en": "A woman in a caretaker's coat in front of 4A. Her face matches the scratched-out caretaker in the staff photograph, and her posture matches yours.",
+				"bn": "৪এ-এর সামনে কেয়ারটেকারের কোটে এক নারী। তার মুখ স্টাফের ছবির আঁচড়ে মোছা কেয়ারটেকারের সঙ্গে মেলে, ভঙ্গি তোমার সঙ্গে।"
+			},
+			"source": "flat 4B wall",
+			"links": [
+				"caretaker_lineage",
+				"tenant_letter"
+			]
+		},
+		{
+			"id": "caretaker_lineage",
+			"title": {
+				"en": "Caretaker signatures",
+				"bn": "কেয়ারটেকারের স্বাক্ষর"
+			},
+			"body": {
+				"en": "Every night caretaker since 1974 signed the same name: A. RAHMAN. The handwriting changes. The name does not.",
+				"bn": "১৯৭৪ সাল থেকে প্রত্যেক রাতের কেয়ারটেকার একই নামে সই করেছে: এ. রহমান। হাতের লেখা বদলায়। নাম বদলায় না।"
+			},
+			"source": "archive ledger",
+			"links": [
+				"archive_ledger",
+				"tenant_photo"
+			]
+		},
+		{
+			"id": "tenant_letter",
+			"title": {
+				"en": "Letter to the next caretaker",
+				"bn": "পরের কেয়ারটেকারের চিঠি"
+			},
+			"body": {
+				"en": "The seal is a name, not a door. The letter warns the next caretaker not to add their own name to it. It has been opened many times.",
+				"bn": "সিলটা দরজা নয়, একটা নাম। চিঠিটা পরের কেয়ারটেকারকে নিজের নাম যোগ না করতে সতর্ক করে। অনেকবার খোলা হয়েছে।"
+			},
+			"source": "archive coat pocket",
+			"links": [
+				"seal_photo",
+				"caretaker_contract"
+			]
+		},
+		{
+			"id": "chowdhury_testimony",
+			"title": {
+				"en": "Mrs. Chowdhury's account",
+				"bn": "মিসেস চৌধুরীর বিবরণ"
+			},
+			"body": {
+				"en": "Amira Rahman signed a tenancy and a duty sheet in the same minute in 1974. Caretakers do not leave; the building gives them another name to wear.",
+				"bn": "আমিরা রহমান ১৯৭৪ সালে একই মিনিটে ভাড়াটানা আর ডিউটি শিটে সই করেছিলেন। কেয়ারটেকাররা যায় না; বাড়ি তাদের পরার জন্য আরেকটা নাম দেয়।"
+			},
+			"source": "flat 4B doorway",
+			"links": [
+				"archive_ledger",
+				"tenant_letter"
+			]
+		},
+		{
+			"id": "voicemail_4a",
+			"title": {
+				"en": "Recording in your voice",
+				"bn": "তোমার গলার রেকর্ডিং"
+			},
+			"body": {
+				"en": "A caretaker dictates the night in your voice, describes the ledger and the seal, and ends by saying they are going to sign it.",
+				"bn": "এক কেয়ারটেকার তোমার গলায় রাতটার বর্ণনা দেন, খাতা আর সিলের কথা বলেন, শেষে বলেন তিনি সই করতে যাচ্ছেন।"
+			},
+			"source": "flat 4B television",
+			"links": [
+				"seal_photo",
+				"tenant_letter"
+			]
+		},
+		{
+			"id": "seal_photo",
+			"title": {
+				"en": "Photograph of the seal",
+				"bn": "সিলের ছবি"
+			},
+			"body": {
+				"en": "4A's door photographed from inside the flat: the seal on the outside, a chain on the inside. The door only opens inward.",
+				"bn": "ফ্ল্যাটের ভেতর থেকে তোলা ৪এ-এর দরজার ছবি: বাইরে সিল, ভেতরে চেইন। দরজাটা শুধু ভেতরের দিকে খোলে।"
+			},
+			"source": "laundry drain",
+			"links": [
+				"tenant_letter",
+				"caretaker_contract"
+			]
+		},
+		{
+			"id": "caretaker_contract",
+			"title": {
+				"en": "Caretaker contract",
+				"bn": "কেয়ারটেকারের চুক্তি"
+			},
+			"body": {
+				"en": "An indefinite caretaker contract. A handwritten clause reads: THE TENANT IS THE CARETAKER. THE CARETAKER IS THE TENANT.",
+				"bn": "একটা অনির্দিষ্টকালের কেয়ারটেকার চুক্তি। হাতে লেখা ধারা: ভাড়াটেই কেয়ারটেকার। কেয়ারটেকারই ভাড়াটে।"
+			},
+			"source": "laundry / archive",
+			"links": [
+				"tenant_letter",
+				"chowdhury_testimony"
+			]
+		},
+		{
+			"id": "cctv_archive",
+			"title": {
+				"en": "Archive camera log",
+				"bn": "আর্কাইভ ক্যামেরার লগ"
+			},
+			"body": {
+				"en": "Camera 5 runs seven minutes behind. In the recording, someone is already sitting at the archive desk before the room was entered.",
+				"bn": "ক্যামেরা ৫ সাত মিনিট পিছিয়ে চলে। রেকর্ডিংয়ে ঘরে ঢোকার আগেই কেউ আর্কাইভের ডেস্কে বসে আছে।"
+			},
+			"source": "CCTV log",
+			"links": [
+				"cctv_camera_3",
+				"archive_ledger"
+			]
+		},
+		{
+			"id": "cctv_4b",
+			"title": {
+				"en": "Flat 4B camera log",
+				"bn": "ফ্ল্যাট ৪বি ক্যামেরার লগ"
+			},
+			"body": {
+				"en": "Camera 6 shows Mrs. Chowdhury with her back to the lens, while the reflection in the television faces it. She is in neither place when checked.",
+				"bn": "ক্যামেরা ৬-এ মিসেস চৌধুরী লেন্সের দিকে পিছন ফিরে, অথচ টেলিভিশনের প্রতিচ্ছবিতে তিনি লেন্সের দিকে মুখ করে। সরাসরি দেখলে তিনি কোথাও নেই।"
+			},
+			"source": "CCTV log",
+			"links": [
+				"chowdhury_testimony",
+				"cctv_camera_3"
+			]
+		},
+		{
+			"id": "cctv_4a",
+			"title": {
+				"en": "Camera 8 recording",
+				"bn": "ক্যামেরা ৮-এর রেকর্ডিং"
+			},
+			"body": {
+				"en": "A camera inside the sealed flat, installed before the seal. It shows the room furnished and occupied at 03:13, eight years ago.",
+				"bn": "সিল করা ফ্ল্যাটের ভেতরের ক্যামেরা, সিলের আগেই বসানো। এটা ০৩:১৩-এ, আট বছর আগে, ঘরটা সাজানো এবং ভর্তি দেখায়।"
+			},
+			"source": "CCTV log",
+			"links": [
+				"seal_photo",
+				"tenant_photo"
+			]
 		}
 	]
 }

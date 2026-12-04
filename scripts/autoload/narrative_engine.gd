@@ -36,6 +36,9 @@ const SFX_ALIASES := {
 	"knock_hard": "res://assets/audio/sfx/knock_five.wav",
 	"footsteps": "res://assets/audio/sfx/footsteps.wav",
 	"whisper": "res://assets/audio/sfx/whisper_1.wav",
+	"whisper_1": "res://assets/audio/sfx/whisper_1.wav",
+	"knock_three": "res://assets/audio/sfx/knock_triple.wav",
+	"wind_loop": "res://assets/audio/ambience/wind_loop.wav",
 	"whisper_2": "res://assets/audio/sfx/whisper_2.wav",
 	"whisper_3": "res://assets/audio/sfx/whisper_3.wav",
 	"thunder": "res://assets/audio/sfx/thunder_close.wav",
@@ -58,6 +61,15 @@ const SFX_ALIASES := {
 	"entity_breath": "res://assets/audio/ambience/entity_breath.wav",
 	"pipe_knock": "res://assets/audio/sfx/pipe_knock.wav",
 	"buzz": "res://assets/audio/ambience/fluorescent_buzz.wav",
+	"breathing": "res://assets/audio/ambience/breathing.wav",
+	"ventilation": "res://assets/audio/sfx/ventilation.wav",
+	"wind": "res://assets/audio/ambience/wind_loop.wav",
+	"wind_gust": "res://assets/audio/sfx/wind_gust.wav",
+	"distant_footsteps": "res://assets/audio/sfx/distant_footsteps.wav",
+	"whisper_crowd": "res://assets/audio/sfx/whisper_crowd.wav",
+	"phone_interference": "res://assets/audio/sfx/phone_interference.wav",
+	"page": "res://assets/audio/ui/page.wav",
+	"type": "res://assets/audio/ui/type.wav",
 }
 
 var chapters: Array = []
@@ -418,6 +430,17 @@ func apply_effects(effects: Variant) -> void:
 				EntityController.set_stage(int(e.get("stage", 1)))
 			"entity_withdraw":
 				EntityController.withdraw()
+			"entity_appear":
+				EntityController.appear(
+					str(e.get("room", GameState.room_id)),
+					str(e.get("node", ""))
+				)
+			"behavior":
+				EntityController.set_behavior(str(e.get("id", "observing")))
+			"psych":
+				PsychologicalSystem.add(float(e.get("amount", 0.0)))
+			"psych_anchor":
+				PsychologicalSystem.anchor(float(e.get("amount", 12.0)))
 			"intensity":
 				HorrorDirector.add_intensity(float(e.get("amount", 0.0)))
 			_:

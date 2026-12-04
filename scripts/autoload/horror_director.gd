@@ -12,6 +12,7 @@ signal encounter_triggered(encounter: Dictionary)
 signal context_changed(context: String)
 signal shift_started(seed_value: int)
 signal shift_ended
+signal world_event(event_id: String, consequence: Dictionary)
 
 const ENCOUNTER_PATH := "res://data/horror/encounters.json"
 const SAFETY_FLOOR := 15.0
@@ -211,6 +212,7 @@ func simulate(delta: float) -> void:
 	var elapsed := float(state.get("elapsed", 0.0)) + delta
 	state["elapsed"] = elapsed
 	_update_intensity(delta, elapsed)
+	PsychologicalSystem.tick(delta, _active)
 	if _context != "exploration":
 		return
 	_accumulator += delta * _frequency_scale()
@@ -236,8 +238,12 @@ func _update_intensity(delta: float, elapsed: float) -> void:
 	if _context == "cctv" or _context == "dialogue" or _context == "task":
 		target -= 12.0
 	target = clampf(target, 8.0, 92.0)
+	var previous := GameState.horror_intensity
 	GameState.horror_intensity = move_toward(GameState.horror_intensity, target, delta * 1.2)
-	intensity_changed.emit(GameState.horror_intensity)
+	# Emitting every frame would wake every listener sixty times a second for no
+	# visible change; only announce a meaningful step.
+	if absf(GameState.horror_intensity - previous) >= 0.05:
+		intensity_changed.emit(GameState.horror_intensity)
 
 
 func _frequency_scale() -> float:
@@ -250,6 +256,9 @@ func _current_interval() -> float:
 	var setting := clampf(float(Settings.get_value("horror_intensity")), 0.1, 1.0)
 	var base := lerpf(MAX_INTERVAL, MIN_INTERVAL, setting)
 	base -= GameState.horror_intensity * 0.12
+	# A manipulative entity makes the building feel busier, but only within the
+	# same floor as the authored minimum interval.
+	base -= PsychologicalSystem.ratio() * 3.5
 	return maxf(MIN_INTERVAL * 0.7, base)
 
 
@@ -310,8 +319,54 @@ func trigger_encounter(id: String, forced: bool = false) -> bool:
 	var effects: Variant = encounter.get("effects", [])
 	if typeof(effects) == TYPE_ARRAY and not (effects as Array).is_empty():
 		Narrative.apply_effects(effects)
+	_apply_consequences(encounter)
 	encounter_triggered.emit(encounter)
 	return true
+
+
+## Paranormal events must leave a mark on the world, not only a line of text.
+## Every consequence here mutates room/entity/CCTV state that the presentation
+## layer already renders, and every one of them is reversible or self-clearing.
+func _apply_consequences(encounter: Dictionary) -> void:
+	var room := GameState.room_id
+	var applied: Dictionary = {}
+	if encounter.has("behavior"):
+		EntityController.set_behavior(str(encounter["behavior"]))
+		applied["behavior"] = str(encounter["behavior"])
+	if encounter.has("psych"):
+		PsychologicalSystem.add(float(encounter["psych"]))
+		applied["psych"] = float(encounter["psych"])
+	if encounter.has("displace"):
+		EnvironmentController.set_value(room, "displaced", str(encounter["displace"]))
+		EnvironmentController.set_value(room, "displaced_at", Time.get_ticks_msec())
+		applied["displace"] = str(encounter["displace"])
+	if encounter.has("door"):
+		EnvironmentController.set_value(room, "door_open", 1.0 if bool(encounter["door"]) else 0.0)
+		applied["door"] = bool(encounter["door"])
+	if encounter.has("curtain"):
+		EnvironmentController.set_value(room, "curtain", 1.0 if bool(encounter["curtain"]) else 0.0)
+		applied["curtain"] = bool(encounter["curtain"])
+	if encounter.has("emergency"):
+		EnvironmentController.set_value(room, "emergency", 1.0 if bool(encounter["emergency"]) else 0.0)
+		EnvironmentController.set_value(room, "light", 0.12 if bool(encounter["emergency"]) else 1.0)
+		applied["emergency"] = bool(encounter["emergency"])
+	if encounter.has("room_number"):
+		EnvironmentController.set_value(room, "room_number", str(encounter["room_number"]))
+		applied["room_number"] = str(encounter["room_number"])
+	if encounter.has("cctv"):
+		var cctv_raw: Variant = encounter["cctv"]
+		if typeof(cctv_raw) == TYPE_DICTIONARY:
+			var camera := str((cctv_raw as Dictionary).get("camera", ""))
+			var kind := str((cctv_raw as Dictionary).get("kind", "anomaly"))
+			if CCTVSystem.inject_event(camera, kind):
+				applied["cctv"] = camera
+	if encounter.has("hallucination"):
+		var hallucination := PsychologicalSystem.hallucinate(str(encounter["hallucination"]))
+		applied["hallucination"] = str(hallucination.get("text", ""))
+	if encounter.has("sfx_position"):
+		applied["sfx_position"] = str(encounter["sfx_position"])
+	if not applied.is_empty():
+		world_event.emit(str(encounter.get("id", "")), applied)
 
 
 func status() -> Dictionary:
@@ -324,4 +379,6 @@ func status() -> Dictionary:
 		"eligible": eligible_encounters().size(),
 		"triggered": int((GameState.director_state as Dictionary).get("triggered", 0)),
 		"seen": GameState.seen_encounters.duplicate(),
+		"psych": PsychologicalSystem.ratio(),
+		"behavior": EntityController.behavior(),
 	}

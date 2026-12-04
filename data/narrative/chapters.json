@@ -96,6 +96,112 @@
 					"requires": {},
 					"node": "ch3_lobby_intro"
 				}
+			],
+			"caretaker": true,
+			"rooms": [
+				"lobby",
+				"security_office",
+				"night_landing",
+				"plant_room",
+				"sealed_4a"
+			]
+		},
+		{
+			"id": "chapter_4",
+			"order": 4,
+			"title_key": "chapter.ch4.title",
+			"subtitle_key": "chapter.ch4.subtitle",
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_4.json",
+			"start": "ch4_archive_intro",
+			"start_room": "archive",
+			"clock": "02:10",
+			"caretaker": true,
+			"rooms": [
+				"archive",
+				"laundry",
+				"flat_4b",
+				"night_landing",
+				"lobby"
+			],
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "ch3_outcome_daybreak"
+					},
+					"node": "ch4_arrive_daybreak"
+				},
+				{
+					"requires": {
+						"flag": "ch3_outcome_truth"
+					},
+					"node": "ch4_arrive_truth"
+				},
+				{
+					"requires": {
+						"flag": "ch3_outcome_mimic"
+					},
+					"node": "ch4_arrive_mimic"
+				},
+				{
+					"requires": {
+						"flag": "ch3_outcome_sealed"
+					},
+					"node": "ch4_arrive_sealed"
+				},
+				{
+					"requires": {
+						"flag": "ch3_outcome_resign"
+					},
+					"node": "ch4_arrive_resign"
+				},
+				{
+					"requires": {},
+					"node": "ch4_arrive_default"
+				}
+			]
+		},
+		{
+			"id": "chapter_5",
+			"order": 5,
+			"title_key": "chapter.ch5.title",
+			"subtitle_key": "chapter.ch5.subtitle",
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_5.json",
+			"start": "ch5_stair_intro",
+			"start_room": "stair_5",
+			"clock": "04:10",
+			"caretaker": true,
+			"rooms": [
+				"stair_5",
+				"room_4a_past",
+				"night_landing",
+				"archive",
+				"lobby"
+			],
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "ch4_outcome_exposed"
+					},
+					"node": "ch5_arrive_exposed"
+				},
+				{
+					"requires": {
+						"flag": "ch4_outcome_erased"
+					},
+					"node": "ch5_arrive_erased"
+				},
+				{
+					"requires": {
+						"flag": "ch4_outcome_taken"
+					},
+					"node": "ch5_arrive_taken"
+				},
+				{
+					"requires": {},
+					"node": "ch5_arrive_default"
+				}
 			]
 		}
 	]

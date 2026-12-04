@@ -12,6 +12,7 @@ var node_id: String = ""
 var display_name: String = ""
 var anchor: Vector2 = Vector2(0.56, 0.34)
 var figure_scale: float = 1.0
+var behavior: String = "observing"
 var _hovered: bool = false
 var _time: float = 0.0
 var _breath: AudioStreamPlayer2D
@@ -57,13 +58,37 @@ func _sync_breath_position() -> void:
 	_breath.position = Vector2(size.x * anchor.x, size.y * anchor.y)
 
 
-func configure(name_text: String, target_node: String, at: Vector2, scale_value: float) -> void:
+func configure(name_text: String, target_node: String, at: Vector2, scale_value: float, behavior_id: String = "observing") -> void:
 	display_name = name_text
 	node_id = target_node
 	anchor = at
 	figure_scale = clampf(scale_value, 0.55, 1.6)
+	behavior = behavior_id
+	_apply_behavior()
 	_sync_breath_position()
 	queue_redraw()
+
+
+## Behaviour changes posture, distance and the sound of the breath. It never
+## changes the click target's fairness: every variant remains a single optional
+## sighting that withdraws on its own.
+func _apply_behavior() -> void:
+	if _breath == null:
+		return
+	match behavior:
+		"stalking", "hunting":
+			_breath.volume_db = -17.0
+			_breath.pitch_scale = 0.92 if behavior == "stalking" else 1.06
+			_breath.max_distance = 1100.0
+		"mimicking":
+			_breath.volume_db = -24.0
+			_breath.pitch_scale = 1.12
+		"manifesting":
+			_breath.volume_db = -19.0
+			_breath.pitch_scale = 0.84
+		_:
+			_breath.volume_db = -22.0
+			_breath.pitch_scale = 1.0
 
 
 func _process(delta: float) -> void:
@@ -80,24 +105,44 @@ func _draw() -> void:
 	if not bool(Settings.get_value("reduce_motion")):
 		sway = sin(_time * 0.55) * 1.6
 	var s := figure_scale
+	var spread := 1.0
+	var lean := 0.0
 	var body := Color(0.012, 0.014, 0.016, 0.94)
 	var edge := Color(0.42, 0.45, 0.44, 0.22 if not _hovered else 0.6)
+	match behavior:
+		"stalking":
+			s *= 1.08
+			lean = 0.06
+		"hunting":
+			s *= 1.16
+			spread = 1.35
+			edge = Color(0.62, 0.30, 0.30, 0.30 if not _hovered else 0.7)
+		"mimicking":
+			lean = -0.05
+			edge = Color(0.52, 0.52, 0.48, 0.26 if not _hovered else 0.65)
+		"manifesting":
+			body = Color(0.006, 0.008, 0.010, 0.86)
+			edge = Color(0.72, 0.74, 0.70, 0.34 if not _hovered else 0.8)
 	# long coat / torso
 	var torso := PackedVector2Array([
-		base + Vector2(-20 * s + sway, -70 * s),
-		base + Vector2(20 * s + sway, -70 * s),
-		base + Vector2(27 * s + sway, 50 * s),
-		base + Vector2(12 * s + sway, 132 * s),
-		base + Vector2(-12 * s + sway, 132 * s),
-		base + Vector2(-27 * s + sway, 50 * s),
+		base + Vector2(-20 * s * spread + sway, -70 * s),
+		base + Vector2(20 * s * spread + sway, -70 * s),
+		base + Vector2(27 * s * spread + sway + 20 * s * lean, 50 * s),
+		base + Vector2(12 * s * spread + sway + 20 * s * lean, 132 * s),
+		base + Vector2(-12 * s * spread + sway + 20 * s * lean, 132 * s),
+		base + Vector2(-27 * s * spread + sway + 20 * s * lean, 50 * s),
 	])
 	draw_colored_polygon(torso, body)
+	# arms: only the hunting posture shows them away from the body
+	if behavior == "hunting":
+		draw_line(base + Vector2(-24 * s, -64 * s), base + Vector2(-40 * s, 24 * s), body, 9.0 * s)
+		draw_line(base + Vector2(24 * s, -64 * s), base + Vector2(40 * s, 24 * s), body, 9.0 * s)
 	# legs, slightly apart
 	var leg_gap := 5.0 * s
 	draw_line(base + Vector2(-10 * s + sway, 126 * s), base + Vector2(-13 * s + sway, 202 * s), body, 9.0 * s)
 	draw_line(base + Vector2(10 * s + sway, 126 * s), base + Vector2(14 * s + sway, 202 * s), body, 9.0 * s)
 	# head
-	var head_centre := base + Vector2(0 + sway * 1.2, -94 * s)
+	var head_centre := base + Vector2(0 + sway * 1.2 + 20 * s * lean, -94 * s)
 	draw_circle(head_centre, 17.0 * s, body)
 	draw_circle(head_centre + Vector2(0, 2 * s), 17.0 * s, Color(0.02, 0.022, 0.024, 0.55))
 	# rim light, cold and thin

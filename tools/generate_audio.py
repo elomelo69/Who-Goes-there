@@ -566,6 +566,96 @@ def camera_switch(seed=380):
     return out
 
 
+
+def archive_hum(dur=20.0, seed=400):
+    t = time_axis(dur)
+    base = lowpass(white(dur, seed), 180) * 0.18
+    base += bandpass(white(dur, seed + 1), 300, 1400) * 0.035
+    paper = bandpass(white(dur, seed + 2), 1800, 5200) * (0.012 + 0.008 * np.sin(2 * np.pi * 0.07 * t))
+    return loopify(reverb(base + paper, decay=0.9, mix=0.28, seed=seed + 3), 1.4)
+
+
+def laundry_hum(dur=18.0, seed=410):
+    t = time_axis(dur)
+    machine = tone(49.0, dur, 0.10, partials=((1, 1.0), (2, 0.4), (3, 0.18))) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.13 * t))
+    water = bandpass(white(dur, seed), 200, 2600) * 0.05
+    drip = np.zeros_like(t)
+    for at in (2.4, 6.8, 11.2, 15.6):
+        i = int(at * SR)
+        n = min(int(0.35 * SR), len(drip) - i)
+        drip[i:i + n] += decay_env(n, 0.002, 0.06) * 0.12
+    return loopify(machine + water + drip, 1.2)
+
+
+def flat_hum(dur=20.0, seed=420):
+    t = time_axis(dur)
+    room = lowpass(white(dur, seed), 220) * 0.14
+    tv = bandpass(white(dur, seed + 1), 400, 2200) * 0.035 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t))
+    fridge = tone(58.0, dur, 0.05, partials=((1, 1.0), (2, 0.2)))
+    return loopify(reverb(room + tv + fridge, decay=0.7, mix=0.2, seed=seed + 2), 1.3)
+
+
+def room_4a_memory(dur=24.0, seed=430):
+    t = time_axis(dur)
+    base = lowpass(white(dur, seed), 240) * 0.13
+    fridge = tone(65.4, dur, 0.045, partials=((1, 1.0), (2, 0.18)))
+    music = np.zeros_like(t)
+    notes = (392.0, 466.16, 523.25, 466.16, 392.0, 349.23)
+    for k, freq in enumerate(notes):
+        at = 2.0 + k * 3.4
+        i = int(at * SR)
+        n = min(int(4.2 * SR), len(music) - i)
+        if n <= 0:
+            continue
+        music[i:i + n] += tone(freq, n / SR, 0.035, partials=((1, 1.0), (2, 0.25), (3, 0.1)), tau=1.6)[:n]
+    return loopify(reverb(base + fridge + music, decay=1.6, mix=0.4, seed=seed + 1), 1.8)
+
+
+def wind_gust(seed=440):
+    dur = 3.4
+    t = time_axis(dur)
+    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.4
+    gust = bandpass(white(dur, seed), 180, 2400) * env * 0.4
+    return fade(gust, 0.2, 0.6)
+
+
+def ventilation(seed=450):
+    dur = 5.0
+    t = time_axis(dur)
+    air = bandpass(white(dur, seed), 120, 900) * 0.12
+    pulse = 0.7 + 0.3 * np.sin(2 * np.pi * 0.6 * t)
+    return fade(air * pulse, 0.2, 0.5)
+
+
+def distant_footsteps(seed=460):
+    out = reverb(footsteps(seed, 6), decay=1.3, mix=0.5, seed=seed + 1)
+    return fade(lowpass(out, 2400) * 0.55, 0.05, 0.4)
+
+
+def whisper_crowd(seed=470):
+    a = whisper(seed, 3.2)
+    b = whisper(seed + 1, 3.8)
+    c = whisper(seed + 2, 4.4)
+    n = max(len(a), len(b), len(c))
+    out = np.zeros(n)
+    for sig in (a, b, c):
+        out[: len(sig)] += sig
+    return normalize(fade(out / 3.0, 0.3, 0.8), 0.5)
+
+
+def phone_interference(seed=480):
+    dur = 2.6
+    t = time_axis(dur)
+    ring = tone(440.0, dur, 0.06, partials=((1, 1.0), (2, 0.3))) * (np.sin(2 * np.pi * 7.0 * t) > 0.2)
+    hiss = bandpass(white(dur, seed), 900, 4800) * 0.05
+    clicks = np.zeros_like(t)
+    for at in (0.15, 0.9, 1.7, 2.3):
+        i = int(at * SR)
+        n = min(int(0.05 * SR), len(clicks) - i)
+        clicks[i:i + n] += decay_env(n, 0.001, 0.015) * 0.25
+    return fade(ring + hiss + clicks, 0.01, 0.2)
+
+
 def main():
     write("ambience/room_drone.wav", room_drone(), peak=0.55, stereo_spread=0.011)
     write("ambience/menu_drone.wav", menu_drone(), peak=0.6, stereo_spread=0.013)
@@ -579,6 +669,11 @@ def main():
     write("ambience/night_lobby.wav", night_lobby(), peak=0.42, stereo_spread=0.014)
     write("ambience/cctv_hum.wav", cctv_hum(), peak=0.22)
     write("ambience/entity_breath.wav", entity_breath(), peak=0.3, stereo_spread=0.02)
+    write("ambience/archive_hum.wav", archive_hum(), peak=0.34, stereo_spread=0.013)
+    write("ambience/laundry_hum.wav", laundry_hum(), peak=0.36, stereo_spread=0.01)
+    write("ambience/flat_hum.wav", flat_hum(), peak=0.32, stereo_spread=0.012)
+    write("ambience/room_4a_memory.wav", room_4a_memory(), peak=0.34, stereo_spread=0.016)
+    write("ambience/ventilation.wav", ventilation(), peak=0.24, stereo_spread=0.008)
 
     write("music/prologue_theme.wav", room_drone(30.0, 33), peak=0.42, stereo_spread=0.02)
 
@@ -607,6 +702,11 @@ def main():
     write("sfx/pipe_knock.wav", pipe_knock(), peak=0.6)
     write("sfx/task_chime.wav", task_chime(), peak=0.4)
     write("sfx/camera_switch.wav", camera_switch(), peak=0.35)
+    write("sfx/wind_gust.wav", wind_gust(), peak=0.5)
+    write("sfx/distant_footsteps.wav", distant_footsteps(), peak=0.4, stereo_spread=0.02)
+    write("sfx/whisper_crowd.wav", whisper_crowd(), peak=0.42, stereo_spread=0.03)
+    write("sfx/phone_interference.wav", phone_interference(), peak=0.35)
+    write("sfx/ventilation.wav", ventilation(), peak=0.3)
 
     write("ui/hover.wav", ui_hover(), peak=0.35)
     write("ui/click.wav", ui_click(), peak=0.5)

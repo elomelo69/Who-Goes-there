@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="WHO GOES THERE?"
-config/version="0.3.0"
+config/version="0.4.0"
 config/description="A first-person, fixed-camera psychological horror game. Night Shift at the building."
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
@@ -27,6 +27,7 @@ GameState="*res://scripts/autoload/game_state.gd"
 Narrative="*res://scripts/autoload/narrative_engine.gd"
 HorrorDirector="*res://scripts/autoload/horror_director.gd"
 EntityController="*res://scripts/autoload/entity_controller.gd"
+PsychologicalSystem="*res://scripts/autoload/psychological_system.gd"
 EnvironmentController="*res://scripts/autoload/environment_controller.gd"
 ShiftTasks="*res://scripts/autoload/shift_tasks.gd"
 EvidenceManager="*res://scripts/autoload/evidence_manager.gd"

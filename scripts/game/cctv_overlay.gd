@@ -13,6 +13,12 @@ var _log_button: Button
 var _camera_row: HBoxContainer
 var _closed: bool = false
 var _static: ColorRect
+var _signal_label: Label
+var _motion_label: Label
+var _feed_id_label: Label
+var _status_label: Label
+var _refresh_accum: float = 0.0
+var _noise_time: float = 0.0
 
 
 func _ready() -> void:
@@ -21,6 +27,7 @@ func _ready() -> void:
 	_build()
 	_refresh()
 	CCTVSystem.camera_changed.connect(_on_camera_changed)
+	CCTVSystem.cctv_refreshed.connect(_refresh)
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
 
 
@@ -84,6 +91,37 @@ func _build() -> void:
 	_camera_label.position = Vector2(24, 18)
 	feed_stack.add_child(_camera_label)
 
+	_feed_id_label = UITheme.label("", 11, Color(0.58, 0.68, 0.60), UITheme.terminal())
+	_feed_id_label.position = Vector2(24, 38)
+	feed_stack.add_child(_feed_id_label)
+
+	_signal_label = UITheme.label("", 11, Color(0.62, 0.76, 0.62), UITheme.terminal())
+	_signal_label.anchor_left = 1.0
+	_signal_label.anchor_right = 1.0
+	_signal_label.offset_left = -190
+	_signal_label.offset_right = -24
+	_signal_label.offset_top = 18
+	_signal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	feed_stack.add_child(_signal_label)
+
+	_motion_label = UITheme.label("", 11, UITheme.CRIMSON, UITheme.terminal())
+	_motion_label.anchor_left = 1.0
+	_motion_label.anchor_right = 1.0
+	_motion_label.offset_left = -190
+	_motion_label.offset_right = -24
+	_motion_label.offset_top = 38
+	_motion_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	feed_stack.add_child(_motion_label)
+
+	_status_label = UITheme.label("", 10, Color(0.72, 0.70, 0.60), UITheme.terminal())
+	_status_label.anchor_top = 1.0
+	_status_label.anchor_bottom = 1.0
+	_status_label.offset_left = 24
+	_status_label.offset_right = 420
+	_status_label.offset_top = -44
+	_status_label.offset_bottom = -20
+	feed_stack.add_child(_status_label)
+
 	_note = UITheme.label("", 15, Color(0.92, 0.88, 0.74))
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.position = Vector2(24, 0)
@@ -124,15 +162,47 @@ func _refresh() -> void:
 	var camera := CCTVSystem.current()
 	if camera.is_empty():
 		return
+	var status := CCTVSystem.feed_status(CCTVSystem.current_id())
 	var path := str(camera.get("feed", ""))
 	_feed.texture = load(path) if ResourceLoader.exists(path) else null
-	_camera_label.text = Loc.resolve(camera.get("name", ""), "").to_upper()
-	_time.text = GameState.clock
-	var note := CCTVSystem.anomaly_note(CCTVSystem.current_id())
+	var name_text := str(status.get("name", ""))
+	_camera_label.text = name_text.to_upper()
+	_feed_id_label.text = str(status.get("id", "")).to_upper() + "  ·  " + str(status.get("timestamp", ""))
+	_time.text = str(status.get("timestamp", GameState.clock))
+	var signal_value := float(status.get("signal", 1.0))
+	var bars := int(round(signal_value * 5.0))
+	_signal_label.text = Loc.t("cctv.signal") + " " + "|".repeat(maxi(1, bars)) + ".".repeat(maxi(0, 5 - bars))
+	_signal_label.modulate = Color(0.8, 0.4, 0.4, 1.0) if signal_value < 0.4 else Color(1, 1, 1, 1)
+	_motion_label.text = Loc.t("cctv.motion") if bool(status.get("motion", false)) else ""
+	if bool(status.get("entity_only", false)):
+		_motion_label.text = Loc.t("cctv.entity_only")
+	var flags: Array[String] = []
+	if bool(status.get("signal_lost", false)):
+		flags.append(Loc.t("cctv.signal_lost"))
+	elif float(status.get("static", 0.0)) > 0.4:
+		flags.append(Loc.t("cctv.interference"))
+	if bool(status.get("delayed", false)):
+		flags.append(Loc.t("cctv.delayed") % int(status.get("delay_minutes", 0)))
+	_status_label.text = "  ·  ".join(PackedStringArray(flags))
+	var note := str(status.get("note", ""))
 	_note.text = note
 	_log_button.visible = not note.is_empty()
-	_log_button.disabled = CCTVSystem.logged_camera(CCTVSystem.current_id())
+	_log_button.disabled = bool(status.get("logged", false))
+	_static.color.a = clampf(float(status.get("static", 0.0)) * 0.4, 0.03, 0.42)
 	_update_camera_buttons()
+
+
+func _process(delta: float) -> void:
+	if _closed:
+		return
+	_noise_time += delta
+	if _static:
+		var flicker := 0.85 + sin(_noise_time * 43.0) * 0.08 + sin(_noise_time * 11.0) * 0.05
+		_static.modulate.a = flicker
+	_refresh_accum += delta
+	if _refresh_accum >= 0.9:
+		_refresh_accum = 0.0
+		_refresh()
 
 
 func _update_camera_buttons() -> void:
@@ -155,7 +225,7 @@ func _on_camera_pressed(camera_id: String) -> void:
 
 
 func _on_log_pressed() -> void:
-	var note := CCTVSystem.anomaly_note(CCTVSystem.current_id())
+	var note := str(CCTVSystem.feed_status(CCTVSystem.current_id()).get("note", ""))
 	if CCTVSystem.log_anomaly(CCTVSystem.current_id(), note):
 		ShiftTasks.complete("log_anomaly")
 		Audio.play_sfx("res://assets/audio/sfx/task_chime.wav", -16.0, 0.0, false)

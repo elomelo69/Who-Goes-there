@@ -1,0 +1,882 @@
+{
+	"chapter": "chapter_5",
+	"title": "Behind the Sealed Door",
+	"start": "ch5_stair_intro",
+	"start_room": "stair_5",
+	"clock": "04:10",
+	"nodes": {
+		"ch5_arrive_exposed": {
+			"type": "narration",
+			"text": {
+				"en": "04:10. The clerks left the ledger on the desk and the building did not let them take it. You are still holding the key to 4A.\n\nThere is a fifth flight of stairs tonight. There was not one yesterday.",
+				"bn": "০৪:১০। কর্মীরা খাতাটা ডেস্কে রেখে গেছে, বাড়িটা তাদের নিতে দেয়নি। ৪এ-এর চাবি এখনও তোমার হাতে।\n\nআজ রাতে একটা পঞ্চম সিঁড়ি আছে। কাল ছিল না।"
+			},
+			"room": "stair_5",
+			"clock": "04:10",
+			"checkpoint": true,
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "caretaker_contract"
+				}
+			],
+			"next": "ch5_stair_intro"
+		},
+		"ch5_arrive_erased": {
+			"type": "narration",
+			"text": {
+				"en": "04:10. The page you tore out is back in the ledger, cleaner than before, and your name is on it in a hand that is almost yours.\n\nThe stairwell continues past the fourth floor. It has always continued. You have simply never been tired enough to notice.",
+				"bn": "০৪:১০। তুমি যে পাতা ছিঁড়েছিলে, সেটা খাতায় ফিরে এসেছে, আগের চেয়ে পরিষ্কার, আর তাতে তোমার নাম প্রায়-তোমার হাতে।\n\nসিঁড়িঘর চতুর্থ তলার পরেও চলেছে। এটা সবসময় চলেছে। তুমি শুধু এত ক্লান্ত হওনি যে খেয়াল করবে।"
+			},
+			"room": "stair_5",
+			"clock": "04:10",
+			"checkpoint": true,
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "archive_ledger"
+				}
+			],
+			"next": "ch5_stair_intro"
+		},
+		"ch5_arrive_taken": {
+			"type": "narration",
+			"text": {
+				"en": "04:10. You have been at work for five hours and the shift has been at work for fifty years.\n\nThe caretaker who left at six took your coat. You are still wearing it. Both things are true, and the stairwell does not care which one you believe.",
+				"bn": "০৪:১০। তুমি পাঁচ ঘণ্টা কাজ করেছ, আর শিফট পঞ্চাশ বছর ধরে কাজ করছে।\n\nছটায় যে কেয়ারটেকার বেরিয়ে গেল, সে তোমার কোট নিয়ে গেছে। কোটটা এখনও তোমার গায়ে। দুটোই সত্য, আর সিঁড়িঘর বিশ্বাস করে না কোনটা।"
+			},
+			"room": "stair_5",
+			"clock": "04:10",
+			"checkpoint": true,
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 3
+				}
+			],
+			"next": "ch5_stair_intro"
+		},
+		"ch5_arrive_default": {
+			"type": "narration",
+			"text": {
+				"en": "04:10. The building has one more flight than the plan allows, and the flight has one more door than the building admits.\n\nYou climb because the night log has an empty line under your name.",
+				"bn": "০৪:১০। নকশার অনুমতির চেয়ে বাড়িটায় একটা সিঁড়ি বেশি, আর সেই সিঁড়িতে বাড়ির স্বীকারের চেয়ে একটা দরজা বেশি।\n\nতুমি উঠছ, কারণ রাতের খাতায় তোমার নামের নিচে একটা ফাঁকা লাইন আছে।"
+			},
+			"room": "stair_5",
+			"clock": "04:10",
+			"checkpoint": true,
+			"next": "ch5_stair_intro"
+		},
+		"ch5_stair_intro": {
+			"type": "narration",
+			"text": {
+				"en": "The fifth landing is narrower than the fourth and colder than the basement. A cage light swings without a draught. 4A's door is here, and it is no longer sealed from this side.\n\nThe housing notice beside it has been amended by hand: TENANT — CURRENT CARETAKER.",
+				"bn": "পঞ্চম ল্যান্ডিং চতুর্থের চেয়ে সরু আর বেসমেন্টের চেয়ে ঠান্ডা। একটা খাঁচার বাতি বাতাস ছাড়াই দোলে। ৪এ-এর দরজা এখানে, আর এই দিক থেকে আর সিল করা নেই।\n\nপাশের হাউজিং নোটিশে হাতে যোগ করা: ভাড়াটে — বর্তমান কেয়ারটেকার।"
+			},
+			"room": "stair_5",
+			"choices": [
+				{
+					"text": {
+						"en": "Read the housing notice.",
+						"bn": "হাউজিং নোটিশ পড়ো।"
+					},
+					"next": "ch5_housing_notice"
+				},
+				{
+					"text": {
+						"en": "Examine the door.",
+						"bn": "দরজাটা দেখো।"
+					},
+					"next": "ch5_sealed_door"
+				},
+				{
+					"text": {
+						"en": "Climb the last flight.",
+						"bn": "শেষ সিঁড়িটা ওঠো।"
+					},
+					"next": "ch5_last_flight"
+				},
+				{
+					"text": {
+						"en": "Listen at the lift.",
+						"bn": "লিফটে কান দাও।"
+					},
+					"next": "ch5_lift"
+				},
+				{
+					"text": {
+						"en": "Go back to the archive.",
+						"bn": "আর্কাইভে ফিরে যাও।"
+					},
+					"next": "ch5_archive_check"
+				},
+				{
+					"text": {
+						"en": "Look down the stairwell.",
+						"bn": "সিঁড়িঘরের নিচে তাকাও।"
+					},
+					"next": "ch5_sighting_stair"
+				}
+			]
+		},
+		"ch5_housing_notice": {
+			"type": "narration",
+			"text": {
+				"en": "The printed notice is eight years old. The amendment is not. Under TENANT, someone has written your job title, and under that, in pencil: SHE HAS BEEN HERE SINCE 1974.\n\nThe pencil is still on the floor.",
+				"bn": "ছাপা নোটিশটা আট বছরের পুরোনো। হাতে লেখা যোগটা নয়। ভাড়াটের নিচে কেউ তোমার পদবি লিখেছে, আর তার নিচে পেনসিলে: সে ১৯৭৪ সাল থেকে এখানে।\n\nপেনসিলটা এখনও মেঝেতে।"
+			},
+			"room": "stair_5",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "caretaker_contract"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_notice",
+					"value": true
+				}
+			]
+		},
+		"ch5_sealed_door": {
+			"type": "narration",
+			"text": {
+				"en": "The door is warm. The seal is a strip of paper, not tape: a tenancy agreement folded until it is the width of a hinge, glued across the frame.\n\nEvery name on it has been crossed out except two. One is Amira Rahman. The other is blank.",
+				"bn": "দরজাটা উষ্ণ। সিলটা টেপ নয়, কাগজের ফালি: একটা ভাড়াটানা, হাতলের চওড়া করে ভাঁজ করা, ফ্রেমের ওপর আঠালো।\n\nতার প্রতিটা নাম কাটা, দুটো ছাড়া। একটা আমিরা রহমান। অন্যটা ফাঁকা।"
+			},
+			"room": "stair_5",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "seal_photo"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_door_seen",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -2
+				}
+			],
+			"choices": [
+				{
+					"text": {
+						"en": "Press your palm to the seal.",
+						"bn": "সিলে তোমার তালু চাবাও।"
+					},
+					"next": "ch5_seal_answer"
+				},
+				{
+					"text": {
+						"en": "Read the blank line closely.",
+						"bn": "ফাঁকা লাইনটা ভালো করে পড়ো।"
+					},
+					"next": "ch5_blank_line"
+				},
+				{
+					"text": {
+						"en": "Step back.",
+						"bn": "পিছিয়ে যাও।"
+					},
+					"next": "ch5_stair_intro"
+				}
+			]
+		},
+		"ch5_seal_answer": {
+			"type": "narration",
+			"text": {
+				"en": "The paper moves under your hand like something breathing. On the other side, a chair scrapes back.\n\n\"You took your time,\" says your voice. \"Sign, and I can stop being the one who waits.\"",
+				"bn": "তোমার হাতের নিচে কাগজটা শ্বাস নেওয়ার মতো নড়ে। ওপারে একটা চেয়ার সরার শব্দ।\n\n\"তুমি সময় নিলে,\" তোমার গলা বলে। \"সই করো, তাহলে আমি অপেক্ষা করা বন্ধ করতে পারব।\""
+			},
+			"room": "stair_5",
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch5_answered",
+					"value": true
+				},
+				{
+					"type": "psych",
+					"amount": 12
+				},
+				{
+					"type": "sanity",
+					"amount": -3
+				}
+			]
+		},
+		"ch5_blank_line": {
+			"type": "narration",
+			"text": {
+				"en": "The blank line is not blank. Under the lamp, at the right angle, there is an impression in the paper: your name, written hard enough to emboss, then erased.\n\nIt has been written and erased many times. The paper is almost worn through.",
+				"bn": "ফাঁকা লাইনটা ফাঁকা নয়। বাতির নিচে, ঠিক কোণে, কাগজে একটা চাপ আছে: তোমার নাম, এত জোরে লেখা যে দাগ বসেছে, তারপর মুছে ফেলা।\n\nঅনেকবার লেখা আর মোছা হয়েছে। কাগজটা প্রায় ছিঁড়ে গেছে।"
+			},
+			"room": "stair_5",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "tenant_letter"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_name_impression",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -2
+				}
+			]
+		},
+		"ch5_last_flight": {
+			"type": "narration",
+			"text": {
+				"en": "The last flight goes up past the cage light, past the place where a ceiling should be, and ends at a landing with the same door on it.\n\nYou would need to know what you are walking into. The archive has told you most of it.",
+				"bn": "শেষ সিঁড়িটা খাঁচার বাতি ছাড়িয়ে, যেখানে ছাদ থাকার কথা সেখানে না থেমে, এমন ল্যান্ডিংয়ে শেষ হয় যেখানে একই দরজা।\n\nভেতরে কী আছে জেনে ঢোকা দরকার। আর্কাইভ বেশিরভাগ বলে দিয়েছে।"
+			},
+			"room": "stair_5",
+			"choices": [
+				{
+					"text": {
+						"en": "Open the door and climb through.",
+						"bn": "দরজা খুলে ভেতরে ওঠো।"
+					},
+					"next": "ch5_fifth_landing",
+					"requires": {
+						"evidence_count": 4
+					},
+					"show_locked": true
+				},
+				{
+					"text": {
+						"en": "Go back for more evidence.",
+						"bn": "আরও প্রমাণের জন্য ফেরো।"
+					},
+					"next": "ch5_locked_flight"
+				}
+			]
+		},
+		"ch5_locked_flight": {
+			"type": "narration",
+			"text": {
+				"en": "You put your hand on the rail and stop. Four pieces of paper is not enough to carry into a room that has been rehearsing you since 1974.\n\nThe archive, the laundry, 4B, the cameras. The building is not hiding anything. It is waiting to see how much you want to know.",
+				"bn": "তুমি রেল ধরে থামো। ১৯৭৪ সাল থেকে যে ঘর তোমাকে অভিনয় করাচ্ছে, সেখানে ঢোকার জন্য চার টুকরো কাগজ যথেষ্ট নয়।\n\nআর্কাইভ, লন্ড্রি, ৪বি, ক্যামেরা। বাড়িটা কিছু লুকাচ্ছে না। সে দেখতে চায় তুমি কতটা জানতে চাও।"
+			},
+			"room": "stair_5",
+			"next": "ch5_stair_intro"
+		},
+		"ch5_lift": {
+			"type": "narration",
+			"text": {
+				"en": "The lift is not on the fifth floor. The indicator shows FOUR, then B, then a symbol that is neither. The doors open on the fourth-floor landing and close again without letting you in.\n\nSomeone presses the button from inside.",
+				"bn": "লিফট পঞ্চম তলায় নেই। ইন্ডিকেটরে চার, তারপর বি, তারপর এমন একটা চিহ্ন যা কোনোটাই নয়। দরজা চতুর্থ তলার ল্যান্ডিংয়ে খুলে আবার বন্ধ হয়, তোমাকে ঢুকতে না দিয়েই।\n\nভেতর থেকে কেউ বোতাম চাপে।"
+			},
+			"room": "stair_5",
+			"effects": [
+				{
+					"type": "audio",
+					"id": "lift_chime"
+				},
+				{
+					"type": "sanity",
+					"amount": -2
+				}
+			]
+		},
+		"ch5_archive_check": {
+			"type": "narration",
+			"text": {
+				"en": "The archive is exactly as you left it, which is the problem. The ledger is open at 4A. The pen is warm. The chair is pulled out.\n\nYou have not sat down yet.",
+				"bn": "আর্কাইভ ঠিক যেমন রেখে গেছ, সেটাই সমস্যা। খাতা ৪এ-তে খোলা। কলম উষ্ণ। চেয়ার টানা।\n\nতুমি এখনও বসোনি।"
+			},
+			"room": "archive",
+			"choices": [
+				{
+					"text": {
+						"en": "Search the shelves again.",
+						"bn": "তাক আবার খোঁজো।"
+					},
+					"next": "ch5_archive_contract"
+				},
+				{
+					"text": {
+						"en": "Return to the fifth landing.",
+						"bn": "পঞ্চম ল্যান্ডিংয়ে ফেরো।"
+					},
+					"next": "ch5_stair_intro"
+				}
+			]
+		},
+		"ch5_archive_contract": {
+			"type": "narration",
+			"text": {
+				"en": "Behind the 1974 box, flat against the wall, is a caretaker's contract. The term is indefinite. The signature line has been reused so many times that the paper has gone soft.\n\nThe clause at the bottom is handwritten: THE TENANT IS THE CARETAKER. THE CARETAKER IS THE TENANT.",
+				"bn": "১৯৭৪-এর বাক্সের পেছনে, দেয়ালের গা ঘেঁষে একটা কেয়ারটেকারের চুক্তি। মেয়াদ অনির্দিষ্ট। স্বাক্ষরের লাইন এতবার ব্যবহার হয়েছে যে কাগজ নরম হয়ে গেছে।\n\nনিচের ধারাটা হাতে লেখা: ভাড়াটেই কেয়ারটেকার। কেয়ারটেকারই ভাড়াটে।"
+			},
+			"room": "archive",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "caretaker_contract"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_contract",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -2
+				}
+			]
+		},
+		"ch5_fifth_landing": {
+			"type": "narration",
+			"text": {
+				"en": "You open the door onto the same landing, one floor higher. The cage light is here too, and the same notice, and the door you just came through, closed.\n\nThe flat door stands open. The room beyond is furnished for 1974.",
+				"bn": "তুমি দরজা খুলে এক তলা উপরে একই ল্যান্ডিং দেখো। খাঁচার বাতিও এখানে, একই নোটিশ, আর তুমি যে দরজা দিয়ে এলো সেটাও বন্ধ।\n\nফ্ল্যাটের দরজা খোলা। ভেতরের ঘরটা ১৯৭৪ সালের মতো সাজানো।"
+			},
+			"room": "stair_5",
+			"effects": [
+				{
+					"type": "room",
+					"id": "room_4a_past"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_entered_4a",
+					"value": true
+				},
+				{
+					"type": "intensity",
+					"amount": 8
+				}
+			],
+			"next": "ch5_memory_intro"
+		},
+		"ch5_memory_intro": {
+			"type": "narration",
+			"text": {
+				"en": "The flat is 4A before the seal. The wallpaper is new. The table is set for two, and one of the cups is still steaming. The window is whole, and the rain outside is falling upwards.\n\nA woman in a caretaker's coat stands at the table with her back to you. She is the right height.",
+				"bn": "ফ্ল্যাটটা সিলের আগের ৪এ। ওয়ালপেপার নতুন। টেবিলে দুজনের খাবার সাজানো, একটা কাপ এখনও বাষ্প ছাড়ছে। জানালাটা অটুট, আর বাইরের বৃষ্টি উপরের দিকে পড়ছে।\n\nকেয়ারটেকারের কোটে এক নারী টেবিলের পাশে পিছন ফিরে দাঁড়িয়ে। উচ্চতাটা ঠিক।"
+			},
+			"room": "room_4a_past",
+			"clock": "04:20",
+			"checkpoint": true,
+			"effects": [
+				{
+					"type": "entity_appear",
+					"room": "room_4a_past",
+					"node": "ch5_sighting_4a"
+				},
+				{
+					"type": "behavior",
+					"id": "observing"
+				}
+			],
+			"choices": [
+				{
+					"text": {
+						"en": "Look at the table.",
+						"bn": "টেবিলটা দেখো।"
+					},
+					"next": "ch5_memory_table"
+				},
+				{
+					"text": {
+						"en": "Look at the window.",
+						"bn": "জানালাটা দেখো।"
+					},
+					"next": "ch5_memory_window"
+				},
+				{
+					"text": {
+						"en": "Look at the bed.",
+						"bn": "বিছানাটা দেখো।"
+					},
+					"next": "ch5_memory_bed"
+				},
+				{
+					"text": {
+						"en": "Look at the photograph.",
+						"bn": "ছবিটা দেখো।"
+					},
+					"next": "ch5_memory_photo"
+				},
+				{
+					"text": {
+						"en": "Look into the mirror.",
+						"bn": "আয়নায় তাকাও।"
+					},
+					"next": "ch5_memory_mirror"
+				},
+				{
+					"text": {
+						"en": "Speak to her.",
+						"bn": "তার সঙ্গে কথা বলো।"
+					},
+					"next": "ch5_final"
+				}
+			]
+		},
+		"ch5_memory_table": {
+			"type": "narration",
+			"text": {
+				"en": "Two plates. One has been eaten. The other has been arranged to look eaten: the same fork marks, the same folded napkin, the food pushed into the bin while someone listened for the door.\n\nUnder the plate is a duty sheet, signed every night since 1974, always at 04:10.",
+				"bn": "দুইটা থালা। একটায় খাওয়া হয়েছে। অন্যটা খাওয়ার মতো সাজানো: একই কাঁটাচামচের দাগ, একই ভাঁজ করা ন্যাপকিন, খাবারটা ডাস্টবিনে ঠেলে দেওয়া, যখন কেউ দরজার দিকে কান পেতে ছিল।\n\nথালার নিচে একটা ডিউটি শিট, ১৯৭৪ সাল থেকে প্রতিরাতে সই করা, সবসময় ০৪:১০-এ।"
+			},
+			"room": "room_4a_past",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "tenant_letter"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_table",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -2
+				}
+			]
+		},
+		"ch5_memory_window": {
+			"type": "narration",
+			"text": {
+				"en": "The window is sealed on the outside with the same paper as the door. Through it, the street is 1974: the same cars, the same lamps, the same rain going the wrong way.\n\nYour reflection is in the glass. It is standing in the room behind you, and it is not wearing a coat.",
+				"bn": "জানালাটা বাইরে থেকে দরজার মতো একই কাগজে সিল করা। এর ভেতর দিয়ে রাস্তা ১৯৭৪ সালের: একই গাড়ি, একই বাতি, একই বৃষ্টি উল্টো দিকে।\n\nকাচে তোমার প্রতিচ্ছবি। সে তোমার পেছনের ঘরে দাঁড়িয়ে, আর তার গায়ে কোট নেই।"
+			},
+			"room": "room_4a_past",
+			"effects": [
+				{
+					"type": "psych",
+					"amount": 8
+				},
+				{
+					"type": "flag",
+					"key": "ch5_window",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -2
+				}
+			]
+		},
+		"ch5_memory_bed": {
+			"type": "narration",
+			"text": {
+				"en": "The bed has not been slept in. A suitcase lies open on it, packed for one person, with a second coat folded on top that does not belong to the woman at the table.\n\nThe coat has your name in the collar.",
+				"bn": "বিছানায় কেউ ঘুমায়নি। একটা স্যুটকেস খোলা, একজনের জন্য প্যাক করা, তার ওপর ভাঁজ করা দ্বিতীয় একটা কোট যা টেবিলের নারীর নয়।\n\nকোটের কলারে তোমার নাম।"
+			},
+			"room": "room_4a_past",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "caretaker_contract"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_bed",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -3
+				}
+			]
+		},
+		"ch5_memory_photo": {
+			"type": "narration",
+			"text": {
+				"en": "A single photograph on the wall, the only one in the flat: two women in caretaker's coats in front of the building. The taller one is Amira. The shorter one has your face.",
+				"bn": "দেয়ালে একটাই ছবি, ফ্ল্যাটের একমাত্র: বাড়ির সামনে কেয়ারটেকারের কোটে দুই নারী। লম্বাটা আমিরা। খাটোটা তোমার মুখ।"
+			},
+			"room": "room_4a_past",
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "tenant_photo"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_photo",
+					"value": true
+				}
+			],
+			"choices": [
+				{
+					"text": {
+						"en": "Turn the photograph over.",
+						"bn": "ছবিটা উল্টাও।"
+					},
+					"next": "ch5_memory_photo_back"
+				},
+				{
+					"text": {
+						"en": "Step away.",
+						"bn": "সরে যাও।"
+					},
+					"next": "ch5_memory_intro"
+				}
+			]
+		},
+		"ch5_memory_photo_back": {
+			"type": "narration",
+			"text": {
+				"en": "On the back, in pencil: AMIRA RAHMAN — 4A — 1974. And beneath it, in the same hand, freshly sharpened: THE NEXT ONE SIGNS IN THE MORNING.\n\nYou can hear the woman at the table breathing.",
+				"bn": "পেছনে পেনসিলে: আমিরা রহমান — ৪এ — ১৯৭৪। আর তার নিচে, একই হাতে, সদ্য শান দেওয়া: পরেরজন সকালে সই করে।\n\nটেবিলের নারীর শ্বাস তুমি শুনতে পাও।"
+			},
+			"room": "room_4a_past",
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch5_names",
+					"value": true
+				},
+				{
+					"type": "evidence",
+					"id": "caretaker_lineage"
+				},
+				{
+					"type": "sanity",
+					"amount": -2
+				}
+			]
+		},
+		"ch5_memory_mirror": {
+			"type": "narration",
+			"text": {
+				"en": "The hall mirror is old enough to have lost its silver at the edges. In it, the room is empty. The table is not set. The window is sealed from the inside.\n\nThe woman is standing behind you, and her reflection is the only one in the glass.",
+				"bn": "হলের আয়না এত পুরোনো যে কিনারার রুপো উঠে গেছে। তাতে ঘরটা খালি। টেবিল সাজানো নয়। জানালা ভেতর থেকে সিল করা।\n\nনারীর দাঁড়ানো তোমার পেছনে, আর কাচে একমাত্র প্রতিচ্ছবি তার।"
+			},
+			"room": "room_4a_past",
+			"effects": [
+				{
+					"type": "psych",
+					"amount": 12
+				},
+				{
+					"type": "flag",
+					"key": "ch5_mirror",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -3
+				}
+			]
+		},
+		"ch5_sighting_4a": {
+			"type": "narration",
+			"text": {
+				"en": "She turns. Her face is your face after a night without sleep, and her coat is the one from the photograph, and she is holding out a pen.\n\nWhen you blink, the table is set for one.",
+				"bn": "সে ঘোরে। তার মুখটা এক রাত না ঘুমানো তোমার মুখ, তার কোটটা ছবির কোট, আর সে তোমার দিকে একটা কলম বাড়িয়ে দিচ্ছে।\n\nতুমি চোখ পলক ফেললে টেবিল একজনের জন্য সাজানো।"
+			},
+			"room": "room_4a_past",
+			"effects": [
+				{
+					"type": "entity_withdraw"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_saw_entity",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -4
+				}
+			]
+		},
+		"ch5_sighting_stair": {
+			"type": "narration",
+			"text": {
+				"en": "On the stairs below you, a caretaker climbs towards the fifth landing with a ledger under one arm. They are wearing your coat. They are taking the steps at your pace.\n\nWhen you stop, the footsteps below stop. When you continue, they continue.",
+				"bn": "তোমার নিচের সিঁড়িতে একজন কেয়ারটেকার বগলে খাতা নিয়ে পঞ্চম ল্যান্ডিংয়ের দিকে উঠছে। তার গায়ে তোমার কোট। সে তোমার গতিতেই পা ফেলে।\n\nতুমি থামলে নিচের পায়ের শব্দ থামে। তুমি এগোলেই সে এগোয়।"
+			},
+			"room": "stair_5",
+			"effects": [
+				{
+					"type": "entity_withdraw"
+				},
+				{
+					"type": "flag",
+					"key": "ch5_saw_entity",
+					"value": true
+				},
+				{
+					"type": "sanity",
+					"amount": -3
+				}
+			]
+		},
+		"ch5_final": {
+			"type": "narration",
+			"text": {
+				"en": "She does not speak first. She sets the pen on the table and turns the ledger to the blank line.\n\n\"One of us has to be the name,\" she says. \"It does not have to be you. It has never had to be you.\"",
+				"bn": "সে আগে কথা বলে না। কলমটা টেবিলে রেখে খাতাটা ফাঁকা লাইনে খুলে দেয়।\n\n\"আমাদের একজনকে নাম হতে হবে,\" সে বলে। \"তোমাকেই হতে হবে না। কখনও তোমাকেই হতে হয়নি।\""
+			},
+			"room": "room_4a_past",
+			"choices": [
+				{
+					"text": {
+						"en": "Seal the door from this side.",
+						"bn": "এই দিক থেকে দরজাটা সিল করো।"
+					},
+					"next": "ch5_choose_seal"
+				},
+				{
+					"text": {
+						"en": "Write your name in the ledger.",
+						"bn": "খাতায় তোমার নাম লেখো।"
+					},
+					"next": "ch5_choose_name",
+					"requires": {
+						"evidence": "archive_ledger"
+					},
+					"show_locked": true
+				},
+				{
+					"text": {
+						"en": "Tear the seal and let her out.",
+						"bn": "সিল ছিঁড়ে তাকে বের হতে দাও।"
+					},
+					"next": "ch5_choose_open",
+					"requires": {
+						"flag": "ch5_names"
+					},
+					"show_locked": true
+				},
+				{
+					"text": {
+						"en": "Take the record to the street and wait for six.",
+						"bn": "রেকর্ড নিয়ে রাস্তায় গিয়ে ছটা পর্যন্ত অপেক্ষা করো।"
+					},
+					"next": "ch5_choose_morning",
+					"requires": {
+						"evidence_count": 6
+					},
+					"show_locked": true
+				}
+			]
+		},
+		"ch5_choose_seal": {
+			"type": "narration",
+			"text": {
+				"en": "You take the strip of tenancy paper from the frame. It is warm and slightly damp, like something that has been held.\n\nSealing it again will not kill her. It will only mean she waits in the room she has already waited in for fifty years.",
+				"bn": "তুমি ফ্রেম থেকে ভাড়াটানার কাগজের ফালিটা নাও। এটা উষ্ণ আর একটু ভেজা, যেন কেউ ধরে রেখেছিল।\n\nআবার সিল করলে সে মরবে না। শুধু যে ঘরে পঞ্চাশ বছর অপেক্ষা করেছে, সেখানেই অপেক্ষা করবে।"
+			},
+			"room": "room_4a_past",
+			"choices": [
+				{
+					"text": {
+						"en": "Press the seal back into place.",
+						"bn": "সিলটা আবার জায়গায় চাপাও।"
+					},
+					"next": "ch5_ending_seal"
+				},
+				{
+					"text": {
+						"en": "Leave it open.",
+						"bn": "খোলা রেখে দাও।"
+					},
+					"next": "ch5_final"
+				}
+			]
+		},
+		"ch5_choose_name": {
+			"type": "narration",
+			"text": {
+				"en": "The ledger is open at the blank line. The pen is warm. Your name is already impressed in the paper, waiting to be traced.\n\nIf you write it, the building has a caretaker. If you write hers, it has a tenant. Either way, one of you stays.",
+				"bn": "খাতা ফাঁকা লাইনে খোলা। কলম উষ্ণ। তোমার নাম কাগজে আগেই চাপা আছে, শুধু ওপরে লেখা বাকি।\n\nতুমি লিখলে বাড়িটার একজন কেয়ারটেকার আছে। তার নাম লিখলে একজন ভাড়াটে। যেভাবেই হোক, একজন থেকে যায়।"
+			},
+			"room": "room_4a_past",
+			"choices": [
+				{
+					"text": {
+						"en": "Sign your own name.",
+						"bn": "তোমার নিজের নামে সই করো।"
+					},
+					"next": "ch5_ending_name"
+				},
+				{
+					"text": {
+						"en": "Write Amira's name instead.",
+						"bn": "বরং আমিরার নাম লেখো।"
+					},
+					"next": "ch5_ending_four_a"
+				},
+				{
+					"text": {
+						"en": "Put the pen down.",
+						"bn": "কলম নামিয়ে রাখো।"
+					},
+					"next": "ch5_final"
+				}
+			]
+		},
+		"ch5_choose_open": {
+			"type": "narration",
+			"text": {
+				"en": "The seal is only paper. It comes away in one piece, and the door behind it is not locked, and the woman on the other side is not standing where she was.\n\nShe is already in the corridor, looking at the stairs.",
+				"bn": "সিলটা শুধু কাগজ। এক টানে উঠে আসে, পেছনের দরজা তালাবন্ধ নয়, আর ওপারের নারী আগের জায়গায় দাঁড়িয়ে নেই।\n\nসে ইতিমধ্যে করিডোরে, সিঁড়ির দিকে তাকিয়ে।"
+			},
+			"room": "stair_5",
+			"choices": [
+				{
+					"text": {
+						"en": "Let her go down first.",
+						"bn": "আগে তাকে নামতে দাও।"
+					},
+					"next": "ch5_ending_four_a"
+				},
+				{
+					"text": {
+						"en": "Take her place in the room.",
+						"bn": "তার জায়গায় ঘরে ঢুকো।"
+					},
+					"next": "ch5_ending_name"
+				},
+				{
+					"text": {
+						"en": "Close the door.",
+						"bn": "দরজা বন্ধ করো।"
+					},
+					"next": "ch5_choose_seal"
+				}
+			]
+		},
+		"ch5_choose_morning": {
+			"type": "narration",
+			"text": {
+				"en": "You gather the ledger, the letter, the contract, the photographs and the camera log in a caretaker's bag.\n\nThe street door is at the bottom of five flights. The building does not stop you. It only turns off the lights behind you, one landing at a time.",
+				"bn": "তুমি খাতা, চিঠি, চুক্তি, ছবি আর ক্যামেরার লগ কেয়ারটেকারের ব্যাগে জড়ো করো।\n\nপাঁচ তলার নিচে রাস্তার দরজা। বাড়িটা তোমাকে থামায় না। শুধু তোমার পেছনে এক ল্যান্ডিং করে আলো নিভায়।"
+			},
+			"room": "night_landing",
+			"choices": [
+				{
+					"text": {
+						"en": "Step out and wait for six.",
+						"bn": "বেরিয়ে ছটা পর্যন্ত অপেক্ষা করো।"
+					},
+					"next": "ch5_ending_morning"
+				},
+				{
+					"text": {
+						"en": "Go back up.",
+						"bn": "আবার উপরে যাও।"
+					},
+					"next": "ch5_final"
+				}
+			]
+		},
+		"ch5_ending_seal": {
+			"type": "ending",
+			"room": "room_4a_past",
+			"text": {
+				"en": "You press the paper back across the frame and hold it until the warmth leaves your palm.\n\nAt six, the morning caretaker finds you asleep at the archive desk with the ledger open. He does not wake you. He signs the line under your name, and the line is already dry.",
+				"bn": "তুমি কাগজটা আবার ফ্রেমের ওপর চেপে ধরো, তালুর উষ্ণতা চলে যাওয়া পর্যন্ত ছাড়ো না।\n\nছটায় সকালের কেয়ারটেকার তোমাকে আর্কাইভের ডেস্কে ঘুমিয়ে দেখে, খাতা খোলা। সে তোমাকে ডাকে না। তোমার নামের নিচের লাইনে সই করে, আর লাইনটা আগেই শুকনো।"
+			},
+			"ending": {
+				"id": "ch5_seal",
+				"title": {
+					"en": "The Seal, Replaced",
+					"bn": "সিল, আবার"
+				},
+				"epilogue": {
+					"en": "You press the paper back across the frame and hold it until the warmth leaves your palm.\n\nAt six, the morning caretaker finds you asleep at the archive desk with the ledger open. He does not wake you. He signs the line under your name, and the line is already dry.",
+					"bn": "তুমি কাগজটা আবার ফ্রেমের ওপর চেপে ধরো, তালুর উষ্ণতা চলে যাওয়া পর্যন্ত ছাড়ো না।\n\nছটায় সকালের কেয়ারটেকার তোমাকে আর্কাইভের ডেস্কে ঘুমিয়ে দেখে, খাতা খোলা। সে তোমাকে ডাকে না। তোমার নামের নিচের লাইনে সই করে, আর লাইনটা আগেই শুকনো।"
+				}
+			},
+			"set": {
+				"ch5_outcome_seal": true,
+				"ch5_complete": true
+			}
+		},
+		"ch5_ending_name": {
+			"type": "ending",
+			"room": "room_4a_past",
+			"text": {
+				"en": "You sign. The building takes the name the way a lock takes a key: without thanks, without complaint.\n\nAmira walks down the stairs into the rain and does not look back. You stay at the table, because someone has to keep the shift warm, and the cup is still steaming.",
+				"bn": "তুমি সই করো। বাড়িটা নামটা তালার চাবির মতো নেয়: ধন্যবাদ ছাড়া, অভিযোগ ছাড়া।\n\nআমিরা সিঁড়ি দিয়ে বৃষ্টিতে নেমে যায়, পেছনে তাকায় না। তুমি টেবিলে থেকে যাও, কারণ কাউকে শিফট উষ্ণ রাখতে হবে, আর কাপটা এখনও বাষ্প ছাড়ছে।"
+			},
+			"ending": {
+				"id": "ch5_name",
+				"title": {
+					"en": "The New Caretaker",
+					"bn": "নতুন কেয়ারটেকার"
+				},
+				"epilogue": {
+					"en": "You sign. The building takes the name the way a lock takes a key: without thanks, without complaint.\n\nAmira walks down the stairs into the rain and does not look back. You stay at the table, because someone has to keep the shift warm, and the cup is still steaming.",
+					"bn": "তুমি সই করো। বাড়িটা নামটা তালার চাবির মতো নেয়: ধন্যবাদ ছাড়া, অভিযোগ ছাড়া।\n\nআমিরা সিঁড়ি দিয়ে বৃষ্টিতে নেমে যায়, পেছনে তাকায় না। তুমি টেবিলে থেকে যাও, কারণ কাউকে শিফট উষ্ণ রাখতে হবে, আর কাপটা এখনও বাষ্প ছাড়ছে।"
+				}
+			},
+			"set": {
+				"ch5_outcome_name": true,
+				"ch5_complete": true
+			},
+			"effects": [
+				{
+					"type": "entity_stage",
+					"stage": 3
+				}
+			]
+		},
+		"ch5_ending_four_a": {
+			"type": "ending",
+			"room": "stair_5",
+			"text": {
+				"en": "The woman in the caretaker's coat walks out of the building at 05:58 and the street accepts her as if she had only stepped out for milk.\n\nThe flat behind her is empty. The ledger has a tenancy again: AMIRA RAHMAN, terminated by hand. Under it, the building has added a second line. It is waiting for a signature.",
+				"bn": "কেয়ারটেকারের কোটে নারী ০৫:৫৮-এ বাড়ি ছাড়ে, আর রাস্তা তাকে এমনভাবে গ্রহণ করে যেন সে শুধু দুধ আনতে বেরিয়েছিল।\n\nতার পেছনের ফ্ল্যাট খালি। খাতায় আবার ভাড়াটানা: আমিরা রহমান, হাতে সমাপ্ত। তার নিচে বাড়ি দ্বিতীয় লাইন যোগ করেছে। সেটা স্বাক্ষরের অপেক্ষায়।"
+			},
+			"ending": {
+				"id": "ch5_four_a",
+				"title": {
+					"en": "Tenant of 4A",
+					"bn": "৪এ-এর ভাড়াটে"
+				},
+				"epilogue": {
+					"en": "The woman in the caretaker's coat walks out of the building at 05:58 and the street accepts her as if she had only stepped out for milk.\n\nThe flat behind her is empty. The ledger has a tenancy again: AMIRA RAHMAN, terminated by hand. Under it, the building has added a second line. It is waiting for a signature.",
+					"bn": "কেয়ারটেকারের কোটে নারী ০৫:৫৮-এ বাড়ি ছাড়ে, আর রাস্তা তাকে এমনভাবে গ্রহণ করে যেন সে শুধু দুধ আনতে বেরিয়েছিল।\n\nতার পেছনের ফ্ল্যাট খালি। খাতায় আবার ভাড়াটানা: আমিরা রহমান, হাতে সমাপ্ত। তার নিচে বাড়ি দ্বিতীয় লাইন যোগ করেছে। সেটা স্বাক্ষরের অপেক্ষায়।"
+				}
+			},
+			"set": {
+				"ch5_outcome_four_a": true,
+				"ch5_complete": true
+			},
+			"effects": [
+				{
+					"type": "entity_withdraw"
+				}
+			]
+		},
+		"ch5_ending_morning": {
+			"type": "ending",
+			"room": "lobby",
+			"text": {
+				"en": "You sit on the wet steps until the housing office opens, with the ledger against your chest and the camera log in your coat.\n\nThey take everything. They do not open 4A. But at nine, a van arrives with a new seal, and the seal has a case number on it, and the case number is not the building's.",
+				"bn": "তুমি ভেজা সিঁড়িতে বসে থাকো হাউজিং অফিস খোলা পর্যন্ত, বুকে খাতা আর কোটে ক্যামেরার লগ।\n\nতারা সব নিয়ে নেয়। তারা ৪এ খোলে না। কিন্তু ন'টায় একটা ভ্যান নতুন সিল নিয়ে আসে, সিলে একটা মামলা নম্বর, আর মামলা নম্বরটা বাড়িটার নয়।"
+			},
+			"ending": {
+				"id": "ch5_morning",
+				"title": {
+					"en": "Six O'Clock, With Evidence",
+					"bn": "ছটা, প্রমাণসহ"
+				},
+				"epilogue": {
+					"en": "You sit on the wet steps until the housing office opens, with the ledger against your chest and the camera log in your coat.\n\nThey take everything. They do not open 4A. But at nine, a van arrives with a new seal, and the seal has a case number on it, and the case number is not the building's.",
+					"bn": "তুমি ভেজা সিঁড়িতে বসে থাকো হাউজিং অফিস খোলা পর্যন্ত, বুকে খাতা আর কোটে ক্যামেরার লগ।\n\nতারা সব নিয়ে নেয়। তারা ৪এ খোলে না। কিন্তু ন'টায় একটা ভ্যান নতুন সিল নিয়ে আসে, সিলে একটা মামলা নম্বর, আর মামলা নম্বরটা বাড়িটার নয়।"
+				}
+			},
+			"set": {
+				"ch5_outcome_morning": true,
+				"ch5_complete": true
+			}
+		}
+	}
+}

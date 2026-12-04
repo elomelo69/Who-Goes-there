@@ -247,6 +247,10 @@ func _next_chapter() -> String:
 		next_chapter = "chapter_2"
 	elif current == "chapter_2":
 		next_chapter = "chapter_3"
+	elif current == "chapter_3":
+		next_chapter = "chapter_4"
+	elif current == "chapter_4":
+		next_chapter = "chapter_5"
 	if next_chapter.is_empty():
 		return ""
 	if not Narrative.get_chapter(next_chapter).has("file"):

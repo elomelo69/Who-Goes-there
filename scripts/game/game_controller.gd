@@ -38,6 +38,7 @@ var _ending_started: bool = false
 var _auto_timer: Timer
 var _whisper_timer: Timer
 var _headless: bool = false
+var _flashlight: bool = false
 
 
 func _ready() -> void:
@@ -58,7 +59,7 @@ func _begin() -> void:
 			GameState.reset_new_game()
 		var chapter: Dictionary = Narrative.get_chapter(GameState.chapter_id)
 		var start_room := str(chapter.get("start_room", GameState.room_id))
-		if not _rooms.has(start_room):
+		if not _rooms.has(start_room) or not _allowed_room(start_room):
 			start_room = GameState.room_id if _rooms.has(GameState.room_id) else "bedroom"
 		_display_room(start_room)
 		if not _headless:
@@ -76,7 +77,7 @@ func _begin() -> void:
 			push_error("GameController: failed to resume session")
 	hud.set_clock(GameState.clock)
 	_restart_whisper_timer()
-	if GameState.chapter_id == "chapter_3":
+	if _is_caretaker_chapter():
 		_begin_shift()
 
 
@@ -147,8 +148,10 @@ func _connect_signals() -> void:
 	hud.tasks_pressed.connect(_open_tasks)
 	hud.cctv_pressed.connect(_open_cctv)
 	hud.evidence_pressed.connect(_open_evidence)
+	hud.flashlight_pressed.connect(_toggle_flashlight)
 	room_view.entity_clicked.connect(_on_entity_clicked)
 	HorrorDirector.encounter_triggered.connect(_on_encounter)
+	HorrorDirector.world_event.connect(_on_world_event)
 	EntityController.appeared.connect(_on_entity_appeared)
 	EntityController.withdrew.connect(_on_entity_withdrew)
 	ShiftTasks.task_completed.connect(_on_task_completed)
@@ -174,19 +177,49 @@ func _display_room(room_id: String) -> void:
 		Audio.play_ambience(ambience, 2.5)
 	var room_name := Loc.t(str(data.get("name_key", "room." + room_id)))
 	hud.set_header(Loc.t("game.chapter") + " · " + Narrative.get_chapter_title(GameState.chapter_id), room_name)
-	hud.set_exits(data.get("exits", []), _room_titles())
+	hud.set_exits(_allowed_exits(data.get("exits", [])), _room_titles())
 	hud.set_inventory(GameState.inventory, _items)
 	hud.set_clock(GameState.clock)
 	hud.set_bottom_visible(not dialogue.visible)
-	var shift := GameState.chapter_id == "chapter_3"
+	var shift := _is_caretaker_chapter()
 	hud.set_shift_visible(shift)
 	if shift:
+		_flashlight = GameState.flashlight_on
+		room_view.set_flashlight(_flashlight)
+		hud.set_flashlight_state(_flashlight)
 		hud.set_task_progress(ShiftTasks.required_completed_count(), ShiftTasks.required_total())
 		var state := EnvironmentController.room_state(room_id)
 		room_view.apply_environment(state)
 		if EntityController.is_active() and EntityController.active_room() == room_id:
 			room_view.show_entity(EntityController.guise_name(), EntityController.active_node())
 	_apply_sanity()
+
+
+func _is_caretaker_chapter() -> bool:
+	var chapter := Narrative.get_chapter(GameState.chapter_id)
+	return bool(chapter.get("caretaker", false))
+
+
+## Chapters declare which rooms belong to them. The building is bigger than any
+## one shift, and a Chapter 3 caretaker must not wander into Chapter 5's wing.
+func _allowed_room(room_id: String) -> bool:
+	var chapter := Narrative.get_chapter(GameState.chapter_id)
+	var allowed: Variant = chapter.get("rooms", [])
+	if typeof(allowed) != TYPE_ARRAY or (allowed as Array).is_empty():
+		return true
+	return (allowed as Array).has(room_id)
+
+
+func _allowed_exits(exits: Variant) -> Array:
+	var out: Array = []
+	if typeof(exits) != TYPE_ARRAY:
+		return out
+	for entry: Variant in exits:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		if _allowed_room(str((entry as Dictionary).get("room", ""))):
+			out.append(entry)
+	return out
 
 
 func _room_titles() -> Dictionary:
@@ -229,6 +262,9 @@ func _enter_room_events(room_id: String) -> void:
 
 func _navigate(room_id: String, set_flag: String = "") -> void:
 	if _navigating or room_id == _current_room or not _rooms.has(room_id):
+		return
+	if not _allowed_room(room_id):
+		hud.show_ambient(Loc.t("interaction.locked"))
 		return
 	_navigating = true
 	hud.hide_hover()
@@ -322,8 +358,102 @@ func _on_action_requested(action: Dictionary) -> void:
 			_open_tasks()
 		"evidence":
 			_open_evidence()
+		"flashlight":
+			_toggle_flashlight()
+		"light":
+			_toggle_room_light()
+		"curtain":
+			_toggle_curtain()
+		"door":
+			_toggle_door()
+		"mirror":
+			_inspect_mirror()
+		"panel":
+			_toggle_power()
+		"call":
+			_hallucinated_call()
+		"use":
+			_use_on_hotspot(action)
 		_:
 			push_warning("GameController: unknown action '%s'" % kind)
+
+
+# ---------------------------------------------------------------------------
+# Environmental interactions
+# ---------------------------------------------------------------------------
+
+func _toggle_flashlight() -> void:
+	if not _is_caretaker_chapter():
+		return
+	_flashlight = not _flashlight
+	GameState.flashlight_on = _flashlight
+	room_view.set_flashlight(_flashlight)
+	hud.set_flashlight_state(_flashlight)
+	Audio.play_sfx("res://assets/audio/sfx/switch.wav", -14.0, 0.0, false)
+	hud.show_ambient(Loc.t("interaction.flashlight_on" if _flashlight else "interaction.flashlight_off"))
+
+
+func _toggle_room_light() -> void:
+	var light := float(EnvironmentController.get_value(_current_room, "light", 1.0))
+	var next := 0.22 if light > 0.5 else 1.0
+	EnvironmentController.set_value(_current_room, "light", next)
+	EnvironmentController.set_value(_current_room, "emergency", 0.0)
+	Audio.play_sfx("res://assets/audio/sfx/switch.wav", -13.0, 0.0, false)
+	hud.show_ambient(PsychologicalSystem.distort_ambient(Loc.t("interaction.light_on" if next > 0.5 else "interaction.light_off")))
+
+
+func _toggle_curtain() -> void:
+	var closed := float(EnvironmentController.get_value(_current_room, "curtain", 0.0)) > 0.5
+	EnvironmentController.set_value(_current_room, "curtain", 0.0 if closed else 1.0)
+	Audio.play_sfx("res://assets/audio/ambience/wind_loop.wav", -20.0, 0.0, false)
+	hud.show_ambient(Loc.t("interaction.curtain_open" if closed else "interaction.curtain_close"))
+
+
+func _toggle_door() -> void:
+	var open := float(EnvironmentController.get_value(_current_room, "door_open", 0.0)) > 0.5
+	EnvironmentController.set_value(_current_room, "door_open", 0.0 if open else 1.0)
+	Audio.play_sfx("res://assets/audio/sfx/door_creak.wav", -12.0, 0.02, false)
+	hud.show_ambient(Loc.t("interaction.door_close" if open else "interaction.door_open"))
+
+
+func _toggle_power() -> void:
+	var light := float(EnvironmentController.get_value(_current_room, "light", 1.0))
+	var on := light < 0.3
+	EnvironmentController.set_value(_current_room, "light", 0.85 if on else 0.08)
+	EnvironmentController.set_value(_current_room, "emergency", 0.0 if on else 1.0)
+	Audio.play_sfx("res://assets/audio/sfx/switch.wav", -11.0, 0.0, false)
+	hud.show_ambient(Loc.t("interaction.power_on" if on else "interaction.power_off"))
+
+
+func _inspect_mirror() -> void:
+	var observation := PsychologicalSystem.false_observation(Loc.t("interaction.mirror_clean"))
+	hud.show_ambient(str(observation.get("text", "")))
+	Audio.play_sfx("res://assets/audio/sfx/whisper_1.wav", -22.0, 0.05, false)
+	if bool(observation.get("hallucinated", false)):
+		GameState.set_flag("saw_mirror_double", true)
+
+
+func _hallucinated_call() -> void:
+	var line := PsychologicalSystem.hallucinate("phone")
+	Audio.play_sfx("res://assets/audio/sfx/phone_ping.wav", -16.0, 0.0, false)
+	hud.show_ambient(str(line.get("text", "")))
+
+
+func _use_on_hotspot(action: Dictionary) -> void:
+	var item_id := str(action.get("item", ""))
+	if not item_id.is_empty() and not GameState.has_item(item_id):
+		Audio.play_ui_preset("error")
+		hud.show_ambient(Loc.t("interaction.locked"))
+		return
+	var node_id := str(action.get("node", ""))
+	if not node_id.is_empty() and Narrative.has_story_node(node_id):
+		Narrative.enter_node(node_id)
+		return
+	var flag := str(action.get("set_flag", ""))
+	if not flag.is_empty():
+		GameState.set_flag(flag, true)
+	Audio.play_sfx("res://assets/audio/sfx/lock_click.wav", -14.0, 0.0, false)
+	hud.show_ambient(Loc.t("interaction.used"))
 
 
 func _on_room_change_requested(room_id: String) -> void:
@@ -363,7 +493,10 @@ func _on_sanity_changed(_value: float) -> void:
 
 
 func _on_clock_changed(value: String) -> void:
-	hud.set_clock(value)
+	var shown := value
+	if _is_caretaker_chapter():
+		shown = PsychologicalSystem.fake_clock(value)
+	hud.set_clock(shown)
 
 
 func _on_inventory_changed(_changed_items: Array) -> void:
@@ -427,6 +560,7 @@ func _begin_shift() -> void:
 		ShiftTasks.start_shift()
 		EntityController.reset()
 		EnvironmentController.reset()
+		PsychologicalSystem.reset()
 	else:
 		HorrorDirector.resume_shift()
 		if GameState.task_state.is_empty():
@@ -442,7 +576,7 @@ func _on_encounter(encounter: Dictionary) -> void:
 		Narrative.play_alias(sfx, -8.0)
 	var caption := Loc.resolve(encounter.get("caption", ""), "")
 	if not caption.is_empty():
-		hud.show_ambient(caption)
+		hud.show_ambient(PsychologicalSystem.distort_ambient(caption))
 	if _rooms.has(_current_room):
 		room_view.apply_environment(EnvironmentController.room_state(_current_room))
 	if EntityController.is_active() and EntityController.active_room() == _current_room:
@@ -461,8 +595,19 @@ func _on_entity_withdrew() -> void:
 
 
 func _on_entity_clicked(node_id: String) -> void:
+	# Looking directly at the thing is the only reliable way to make it leave.
+	PsychologicalSystem.anchor(10.0)
 	if Narrative.has_story_node(node_id):
 		Narrative.enter_node(node_id)
+
+
+func _on_world_event(_event_id: String, consequence: Dictionary) -> void:
+	if consequence.has("cctv"):
+		hud.show_toast(Loc.t("cctv.signal_changed"))
+	if _rooms.has(_current_room):
+		room_view.apply_environment(EnvironmentController.room_state(_current_room))
+	if EntityController.is_active() and EntityController.active_room() == _current_room:
+		room_view.show_entity(EntityController.guise_name(), EntityController.active_node())
 
 
 func _on_task_completed(task: Dictionary) -> void:
@@ -653,11 +798,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (event as InputEventKey).keycode == KEY_J:
 			_open_journal()
 			get_viewport().set_input_as_handled()
+		elif (event as InputEventKey).keycode == KEY_F:
+			_toggle_flashlight()
+			get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	GameState.playtime += delta
-	if GameState.chapter_id == "chapter_3" and HorrorDirector.is_active():
+	if _is_caretaker_chapter() and HorrorDirector.is_active():
 		HorrorDirector.simulate(delta)
+		EntityController.tick(delta)

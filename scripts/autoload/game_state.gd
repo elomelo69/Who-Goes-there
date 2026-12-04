@@ -42,7 +42,12 @@ var environment_state: Dictionary = {}
 var task_state: Dictionary = {}
 var evidence: Array[String] = []
 var cctv_logs: Array[Dictionary] = []
+var cctv_state: Dictionary = {}
 var seen_encounters: Array[String] = []
+# Hidden psychological pressure and the player's current light source. Neither
+# is ever shown as a number; they only change how the world is described.
+var psych_state: Dictionary = {}
+var flashlight_on: bool = false
 var pending_ending: Dictionary = {}
 var last_room_name: String = ""
 
@@ -73,7 +78,10 @@ func reset_new_game() -> void:
 	task_state = {}
 	evidence.clear()
 	cctv_logs.clear()
+	cctv_state = {}
 	seen_encounters.clear()
+	psych_state = {}
+	flashlight_on = false
 	inventory_changed.emit(inventory.duplicate())
 	sanity_changed.emit(sanity)
 	clock_changed.emit(clock)
@@ -257,7 +265,10 @@ func serialize() -> Dictionary:
 		"task_state": task_state.duplicate(true),
 		"evidence": evidence.duplicate(),
 		"cctv_logs": cctv_logs.duplicate(true),
+		"cctv_state": cctv_state.duplicate(true),
 		"seen_encounters": seen_encounters.duplicate(),
+		"psych_state": psych_state.duplicate(true),
+		"flashlight_on": flashlight_on,
 	}
 
 
@@ -286,7 +297,10 @@ func deserialize(data: Dictionary) -> void:
 	task_state = _safe_dict(data.get("task_state"))
 	evidence = _safe_string_array(data.get("evidence"))
 	cctv_logs = _safe_dict_array(data.get("cctv_logs"))
+	cctv_state = _safe_dict(data.get("cctv_state"))
 	seen_encounters = _safe_string_array(data.get("seen_encounters"))
+	psych_state = _safe_dict(data.get("psych_state"))
+	flashlight_on = bool(data.get("flashlight_on", false))
 	pending_ending = {}
 	inventory_changed.emit(inventory.duplicate())
 	sanity_changed.emit(sanity)

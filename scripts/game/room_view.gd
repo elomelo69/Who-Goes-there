@@ -13,6 +13,8 @@ signal background_pressed
 signal entity_clicked(node_id: String)
 
 const ENTITY_PRESENCE := preload("res://scripts/game/entity_presence.gd")
+const ANOMALY_LAYER := preload("res://scripts/game/room_anomaly.gd")
+const FLASHLIGHT_SHADER := "res://assets/shaders/flashlight.gdshader"
 
 var room_id: String = ""
 
@@ -35,6 +37,10 @@ var _environment: Dictionary = {}
 var _flicker_time: float = 0.0
 var _entity: EntityPresence
 var _dust: CPUParticles2D
+var _anomaly: RoomAnomalyLayer
+var _flashlight: ColorRect
+var _flashlight_material: ShaderMaterial
+var _flashlight_on: bool = false
 var _headless: bool = false
 
 
@@ -47,6 +53,12 @@ func _ready() -> void:
 
 	_mid = _make_layer("Midground")
 	_fore = _make_layer("Foreground")
+
+	_anomaly = ANOMALY_LAYER.new()
+	_anomaly.name = "Anomalies"
+	_anomaly.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(_anomaly)
+	add_child(_anomaly)
 
 	_rain = UIKit.rain_overlay(0.55)
 	_rain.modulate.a = 0.0
@@ -82,6 +94,18 @@ func _ready() -> void:
 	_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.fill(_light)
 	add_child(_light)
+
+	_flashlight = ColorRect.new()
+	_flashlight.name = "Flashlight"
+	_flashlight.color = Color(1, 1, 1, 1)
+	_flashlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flashlight.visible = false
+	UIKit.fill(_flashlight)
+	if ResourceLoader.exists(FLASHLIGHT_SHADER):
+		_flashlight_material = ShaderMaterial.new()
+		_flashlight_material.shader = load(FLASHLIGHT_SHADER)
+		_flashlight.material = _flashlight_material
+	add_child(_flashlight)
 
 	_entity_layer = Control.new()
 	_entity_layer.name = "EntityLayer"
@@ -228,6 +252,11 @@ func _process(delta: float) -> void:
 		_shift(_bg, -_parallax_current * 4.0)
 		_shift(_mid, -_parallax_current * 11.0)
 		_shift(_fore, -_parallax_current * 22.0)
+	if _flashlight_on and _flashlight_material:
+		var vp := get_viewport_rect().size
+		if vp.x > 1.0 and vp.y > 1.0:
+			var pointer := get_viewport().get_mouse_position() / vp
+			_flashlight_material.set_shader_parameter("center", Vector2(clampf(pointer.x, 0.0, 1.0), clampf(pointer.y, 0.0, 1.0)))
 	_flicker_time += delta
 	if _light and float(_environment.get("flicker", 0.0)) > 0.0:
 		var amount := float(_environment.get("flicker", 0.0))
@@ -253,14 +282,44 @@ func apply_environment(state: Dictionary) -> void:
 	var light := clampf(float(state.get("light", 1.0)), 0.0, 1.0)
 	var damp := clampf(float(state.get("damp", 0.0)), 0.0, 1.0)
 	var tint := Color(0.84 - damp * 0.16, 0.9 - damp * 0.06, 0.94, 1.0)
-	_bg.modulate = Color(tint.r * (0.5 + light * 0.5), tint.g * (0.5 + light * 0.5), tint.b * (0.5 + light * 0.5), 1.0)
+	var emergency := clampf(float(state.get("emergency", 0.0)), 0.0, 1.0)
+	var brightness := 0.5 + light * 0.5
+	var base_tint := tint
+	if emergency > 0.5:
+		base_tint = Color(0.92, 0.42, 0.36)
+		brightness = maxf(brightness, 0.34)
+	_bg.modulate = Color(base_tint.r * brightness, base_tint.g * brightness, base_tint.b * brightness, 1.0)
 	_mid.modulate = _bg.modulate
-	_fore.modulate = Color(tint.r * 0.9, tint.g * 0.92, tint.b * 0.94, 1.0)
+	_fore.modulate = Color(base_tint.r * 0.9, base_tint.g * 0.92, base_tint.b * 0.94, 1.0)
+	if _anomaly:
+		_anomaly.configure(state, _room_data)
 	if _rain:
 		_rain.modulate.a = clampf(float(_room_data.get("rain", 0.0)) if _room_data.has("rain") else (1.0 if str(_room_data.get("weather", "")) == "rain" else 0.0), 0.0, 1.0)
 	if _light:
 		_light.color.a = clampf((1.0 - light) * 0.58, 0.0, 0.82)
-		_light.color = Color(0.012, 0.016, 0.02, _light.color.a)
+		if emergency > 0.5:
+			_light.color = Color(0.22, 0.02, 0.02, maxf(_light.color.a, 0.26))
+		else:
+			_light.color = Color(0.012, 0.016, 0.02, _light.color.a)
+
+
+func set_flashlight(on: bool) -> void:
+	_flashlight_on = on
+	if _flashlight == null:
+		return
+	_flashlight.visible = on
+	if _flashlight_material:
+		_flashlight_material.set_shader_parameter("darkness", 0.0 if bool(Settings.get_value("reduce_flashing")) else 0.82)
+		_flashlight_material.set_shader_parameter("radius", 0.24)
+	if not on:
+		return
+	var tween := create_tween()
+	_flashlight.modulate.a = 0.0
+	tween.tween_property(_flashlight, "modulate:a", 1.0, 0.28)
+
+
+func is_flashlight_on() -> bool:
+	return _flashlight_on
 
 
 func _on_environment_changed(changed_room: String, state: Dictionary) -> void:
@@ -284,7 +343,7 @@ func show_entity(display_name: String, node_id: String) -> void:
 		scale_value = float((raw as Array)[2])
 	_entity = ENTITY_PRESENCE.new()
 	_entity.name = "EntityPresence"
-	_entity.configure(display_name, node_id, anchor, scale_value)
+	_entity.configure(display_name, node_id, anchor, scale_value, EntityController.behavior())
 	UIKit.fill(_entity)
 	_entity.activated.connect(_on_entity_activated)
 	_entity.hover_state.connect(_on_hotspot_hover_raw)

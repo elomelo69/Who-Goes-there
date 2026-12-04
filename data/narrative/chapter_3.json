@@ -1365,7 +1365,14 @@
 				"epilogue": {
 					"en": "The building stays on your record as 'all clear'. You are paid for the shift. The next roster has you down for tomorrow night, in the same handwriting you used to sign.",
 					"bn": "বাড়িটা তোমার রেকর্ডে 'সব ঠিক' হয়ে থাকে। শিফটের টাকা পাও। পরের রোস্টারে কাল রাতের জন্য তোমার নাম, ঠিক সেই হাতের লেখায় যাতে তুমি সই করেছ।"
-				}
+				},
+				"unlocks": [
+					"chapter_4"
+				]
+			},
+			"set": {
+				"ch3_outcome_daybreak": true,
+				"ch3_complete": true
 			}
 		},
 		"ch3_ending_truth": {
@@ -1384,7 +1391,14 @@
 				"epilogue": {
 					"en": "At nine, the housing office opens 4A. The flat is empty, dustless, and has no door on the inside. Your report is filed under a case number that was opened eight years before you were hired.",
 					"bn": "নয়টায় হাউজিং অফিস ৪এ খোলে। ফ্ল্যাট ফাঁকা, ধুলোহীন, আর ভেতরের দিকে কোনো দরজা নেই। তোমার রিপোর্ট এমন কেস নম্বরে দাখিল হয় যা তোমাকে নিয়োগের আট বছর আগে খোলা হয়েছিল।"
-				}
+				},
+				"unlocks": [
+					"chapter_4"
+				]
+			},
+			"set": {
+				"ch3_outcome_truth": true,
+				"ch3_complete": true
 			}
 		},
 		"ch3_ending_mimic": {
@@ -1406,7 +1420,14 @@
 				"epilogue": {
 					"en": "The night log gains a new signature that looks exactly like yours. The caretaker who arrives at six finds the lobby clean, the report filed, and a stranger asleep in the security office wearing your coat.",
 					"bn": "রাতের খাতায় নতুন সই যোগ হয় যা হুবহু তোমার মতো। ছটায় আসা কেয়ারটেকার দেখে লবি পরিষ্কার, রিপোর্ট দাখিল, আর সিকিউরিটি অফিসে তোমার কোট পরে এক অপরিচিত ঘুমিয়ে।"
-				}
+				},
+				"unlocks": [
+					"chapter_4"
+				]
+			},
+			"set": {
+				"ch3_outcome_mimic": true,
+				"ch3_complete": true
 			}
 		},
 		"ch3_ending_sealed": {
@@ -1425,7 +1446,14 @@
 				"epilogue": {
 					"en": "The building is quiet for the rest of your shift. At dawn, the tape on 4A is intact from the corridor side. From inside, the shape of a hand is pressed into it.",
 					"bn": "বাকি শিফট বাড়িটা শান্ত। ভোরে ৪এ-এর টেপ করিডোরের দিক থেকে অটুট। ভেতর থেকে একটা হাতের ছাপ তাতে চাপা।"
-				}
+				},
+				"unlocks": [
+					"chapter_4"
+				]
+			},
+			"set": {
+				"ch3_outcome_sealed": true,
+				"ch3_complete": true
 			}
 		},
 		"ch3_ending_resign": {
@@ -1444,7 +1472,14 @@
 				"epilogue": {
 					"en": "You never sign the report. Three days later, the building advertises the night caretaker position again. The listing says experience is not required. It says the last caretaker left in a hurry.",
 					"bn": "তুমি রিপোর্টে কখনও সই করো না। তিন দিন পরে বাড়িটা আবার রাতের কেয়ারটেকারের বিজ্ঞাপন দেয়। তাতে লেখা অভিজ্ঞতা লাগবে না। লেখা আগের কেয়ারটেকার তাড়াহুড়ো করে চলে গেছে।"
-				}
+				},
+				"unlocks": [
+					"chapter_4"
+				]
+			},
+			"set": {
+				"ch3_outcome_resign": true,
+				"ch3_complete": true
 			}
 		}
 	}

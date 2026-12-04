@@ -1,5 +1,5 @@
 {
-	"version": 1,
+	"version": 2,
 	"guises": [
 		{
 			"id": "resident_4b",
@@ -18,6 +18,12 @@
 			"name": {"en": "You, from behind", "bn": "পেছন থেকে তুমি"},
 			"resident": "4A",
 			"detail": {"en": "Your posture. Your coat. It turns around before you do.", "bn": "তোমার ভঙ্গি। তোমার কোট। তুমি ঘোরার আগেই সে ঘুরে যায়।"}
+		},
+		{
+			"id": "the_tenant",
+			"name": {"en": "The tenant of 4A", "bn": "৪এ-এর ভাড়াটে"},
+			"resident": "4A",
+			"detail": {"en": "The face from the 1974 photograph, unchanged by fifty years.", "bn": "১৯৭৪ সালের ছবির মুখটা, পঞ্চাশ বছরেও বদলায়নি।"}
 		}
 	],
 	"stages": [
@@ -26,5 +32,79 @@
 		{"label": {"en": "wearing a face", "bn": "মুখ পরে আছে"}, "appears": true},
 		{"label": {"en": "no longer hiding", "bn": "আর লুকোচ্ছে না"}, "appears": true}
 	],
-	"sighting_nodes": ["ch3_sighting_hall", "ch3_sighting_office", "ch3_sighting_lobby"]
+	"behaviors": [
+		{
+			"id": "dormant",
+			"label": {"en": "dormant", "bn": "নিষ্ক্রিয়"},
+			"appears": false,
+			"duration": 0.0,
+			"follows": false,
+			"pressure": 0.0
+		},
+		{
+			"id": "observing",
+			"label": {"en": "observing", "bn": "পর্যবেক্ষণ"},
+			"appears": true,
+			"duration": 26.0,
+			"follows": false,
+			"pressure": 2.0
+		},
+		{
+			"id": "stalking",
+			"label": {"en": "stalking", "bn": "পিছু নিচ্ছে"},
+			"appears": true,
+			"duration": 34.0,
+			"follows": true,
+			"pressure": 4.0
+		},
+		{
+			"id": "mimicking",
+			"label": {"en": "mimicking", "bn": "নকল করছে"},
+			"appears": true,
+			"duration": 30.0,
+			"follows": false,
+			"pressure": 6.0
+		},
+		{
+			"id": "manipulating",
+			"label": {"en": "manipulating", "bn": "কারচুপি"},
+			"appears": false,
+			"duration": 24.0,
+			"follows": false,
+			"pressure": 7.0
+		},
+		{
+			"id": "manifesting",
+			"label": {"en": "manifesting", "bn": "প্রকট হচ্ছে"},
+			"appears": true,
+			"duration": 18.0,
+			"follows": false,
+			"pressure": 8.0
+		},
+		{
+			"id": "hunting",
+			"label": {"en": "hunting", "bn": "শিকার করছে"},
+			"appears": true,
+			"duration": 14.0,
+			"follows": true,
+			"pressure": 10.0
+		},
+		{
+			"id": "retreating",
+			"label": {"en": "retreating", "bn": "সরে যাচ্ছে"},
+			"appears": false,
+			"duration": 8.0,
+			"follows": false,
+			"pressure": -4.0
+		}
+	],
+	"sighting_nodes": [
+		"ch3_sighting_hall",
+		"ch3_sighting_office",
+		"ch3_sighting_lobby",
+		"ch4_sighting_archive",
+		"ch4_sighting_flat",
+		"ch5_sighting_4a",
+		"ch5_sighting_stair"
+	]
 }

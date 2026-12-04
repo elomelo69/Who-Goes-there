@@ -97,6 +97,8 @@ func _run_all() -> void:
 	_test_chapter_three_playthroughs()
 	await _test_game_scene()
 	_test_navigation()
+	_test_advanced_systems()
+	_test_chapter_four_five()
 
 
 # ---------------------------------------------------------------------------
@@ -300,7 +302,7 @@ func _test_data_integrity() -> void:
 				if action_ok:
 					var action_dict: Dictionary = action
 					var kind := str(action_dict.get("type", ""))
-					action_ok = kind in ["inspect", "go", "phone", "cctv", "tasks", "evidence"]
+					action_ok = kind in ["inspect", "go", "phone", "cctv", "tasks", "evidence", "light", "curtain", "door", "mirror", "panel", "call", "use", "flashlight"]
 					if kind == "inspect":
 						var target_node := str(action_dict.get("node", ""))
 						action_ok = not target_node.is_empty()
@@ -330,7 +332,7 @@ func _test_data_integrity() -> void:
 	_check("start node exists", nodes.has(start), start)
 
 	var all_known_nodes: Dictionary = nodes.duplicate()
-	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json"]:
+	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json", "res://data/narrative/chapter_4.json", "res://data/narrative/chapter_5.json"]:
 		var extra_chapter: Variant = _load_json(extra_path)
 		if typeof(extra_chapter) == TYPE_DICTIONARY:
 			var extra_nodes: Variant = (extra_chapter as Dictionary).get("nodes", {})
@@ -1113,11 +1115,11 @@ func _test_caretaker_systems() -> void:
 	_check("shift tasks load", ShiftTasks.load_tasks())
 	_check("evidence loads", EvidenceManager.load_evidence())
 	_check("cctv cameras load", CCTVSystem.load_cameras())
-	_check_eq("encounter count", HorrorDirector._by_id.size(), 11)
+	_check_eq("encounter count", HorrorDirector._by_id.size(), 43)
 	_check_eq("task count", ShiftTasks.all_tasks().size(), 7)
 	_check_eq("required task count", ShiftTasks.required_total(), 5)
-	_check_eq("evidence count", EvidenceManager.all_entries().size(), 8)
-	_check_eq("camera count", CCTVSystem.cameras().size(), 4)
+	_check_eq("evidence count", EvidenceManager.all_entries().size(), 19)
+	_check_eq("camera count", CCTVSystem.cameras().size(), 8)
 
 	# Seeded director, context gating and cooldowns.
 	var seed_value := HorrorDirector.start_shift(424242)
@@ -1463,6 +1465,9 @@ func _test_ui_scenes() -> void:
 		settings.queue_free()
 		await get_tree().process_frame
 
+	for chapter_id: String in ["prologue", "chapter_2", "chapter_3", "chapter_4", "chapter_5"]:
+		if not GameState.unlocked_chapters.has(chapter_id):
+			GameState.unlocked_chapters.append(chapter_id)
 	var chapters: Node = await _add_scene(CHAPTERS_SCENE)
 	if _check("chapter select instantiates", chapters != null):
 		var list: VBoxContainer = chapters.get("_list")
@@ -1475,7 +1480,7 @@ func _test_ui_scenes() -> void:
 			for child in card.find_children("*", "Label", true, false):
 				if "DEVELOPMENT" in (child as Label).text.to_upper() or "LOCKED" in (child as Label).text.to_upper():
 					disabled_status += 1
-		_check("all three chapters playable", play_buttons >= 3, str(play_buttons))
+		_check("all five chapters playable", play_buttons >= 5, str(play_buttons))
 		_check("no chapter marked unavailable", disabled_status == 0, str(disabled_status))
 		chapters.queue_free()
 		await get_tree().process_frame
@@ -1818,6 +1823,339 @@ func _backup_saves() -> void:
 		if FileAccess.file_exists(path):
 			_save_backup[name] = FileAccess.get_file_as_string(path)
 	DirAccess.make_dir_recursive_absolute("user://saves")
+
+
+
+# ---------------------------------------------------------------------------
+# Phase advanced: psychological layer, entity machine, encounters, CCTV
+# ---------------------------------------------------------------------------
+
+func _test_advanced_systems() -> void:
+	_begin_suite("advanced systems")
+	var snapshot: Dictionary = GameState.serialize()
+
+	PsychologicalSystem.reset()
+	_check_eq("psych starts quiet", PsychologicalSystem.pressure(), 0.0)
+	PsychologicalSystem.set_pressure(250.0)
+	_check_eq("psych clamps high", PsychologicalSystem.pressure(), 100.0)
+	PsychologicalSystem.set_pressure(-20.0)
+	_check_eq("psych clamps low", PsychologicalSystem.pressure(), 0.0)
+	_check("psych inactive at rest", not PsychologicalSystem.is_active())
+	PsychologicalSystem.set_pressure(80.0)
+	_check("psych active under load", PsychologicalSystem.is_active())
+	var fake := PsychologicalSystem.fake_clock("03:13")
+	_check("fake clock keeps HH:MM", fake.length() == 5 and fake[2] == ":", fake)
+	var evidence_before := EvidenceManager.count()
+	var saw_hallucination := false
+	for i in 20:
+		if bool(PsychologicalSystem.false_observation("The door is closed.").get("hallucinated", false)):
+			saw_hallucination = true
+		PsychologicalSystem.hallucinate()
+	_check("high pressure produces hallucinations", saw_hallucination)
+	_check_eq("hallucinations add no evidence", EvidenceManager.count(), evidence_before)
+	PsychologicalSystem.anchor(200.0)
+	_check_eq("anchor relieves pressure", PsychologicalSystem.pressure(), 0.0)
+	var psych_summary := PsychologicalSystem.summary()
+	_check("summary exposes invariants", psych_summary.has("pressure") and psych_summary.has("hallucinations"))
+	var persisted: Dictionary = GameState.serialize()
+	_check("psych persists in save", persisted.has("psych_state"))
+	_check("cctv state persists in save", persisted.has("cctv_state"))
+
+	# Entity behaviour machine
+	var entity_data: Variant = _load_json("res://data/horror/entity.json")
+	var behaviours: Array = []
+	if typeof(entity_data) == TYPE_DICTIONARY:
+		var raw: Variant = (entity_data as Dictionary).get("behaviors", [])
+		if typeof(raw) == TYPE_ARRAY:
+			behaviours = raw
+	_check_eq("eight entity behaviours", behaviours.size(), 8)
+	_check("entity data has guises", typeof((entity_data as Dictionary).get("guises", null)) == TYPE_ARRAY)
+	for expected: String in ["dormant", "observing", "stalking", "mimicking", "manipulating", "manifesting", "hunting", "retreating"]:
+		var found := false
+		for entry: Variant in behaviours:
+			if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == expected:
+				found = true
+		_check("behaviour present: %s" % expected, found)
+	EntityController.set_stage(3)
+	_check("set valid behaviour", EntityController.set_behavior("stalking"))
+	_check_eq("behaviour switches", EntityController.behavior(), "stalking")
+	_check("invalid behaviour rejected", not EntityController.set_behavior("invisible"))
+	_check("entity appears on request", EntityController.appear("archive", ""))
+	_check_eq("entity active room", EntityController.active_room(), "archive")
+	_check("entity status reports active", bool(EntityController.status().get("active", false)))
+	EntityController.withdraw()
+	_check("entity withdraws", not EntityController.is_active())
+	var advanced := EntityController.advance_behavior()
+	_check("behaviour advances", not advanced.is_empty())
+	EntityController.set_behavior("dormant")
+
+	# Encounter catalogue and fairness
+	var encounters: Variant = _load_json("res://data/horror/encounters.json")
+	var list: Array = []
+	if typeof(encounters) == TYPE_DICTIONARY:
+		var raw_enc: Variant = (encounters as Dictionary).get("encounters", [])
+		if typeof(raw_enc) == TYPE_ARRAY:
+			list = raw_enc
+	_check_gt("at least 40 encounters", float(list.size()), 39.0)
+	var ids := {}
+	var bad_encounters: Array[String] = []
+	var consequence_count := 0
+	for entry: Variant in list:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var enc: Dictionary = entry
+		var enc_id := str(enc.get("id", ""))
+		if enc_id.is_empty() or ids.has(enc_id):
+			bad_encounters.append("id:" + enc_id)
+		ids[enc_id] = true
+		var caption: Variant = enc.get("caption", {})
+		if typeof(caption) != TYPE_DICTIONARY or str((caption as Dictionary).get("en", "")).is_empty() \
+				or str((caption as Dictionary).get("bn", "")).is_empty():
+			bad_encounters.append("caption:" + enc_id)
+		if int(enc.get("cooldown", 0)) < 20 or float(enc.get("weight", 0.0)) <= 0.0:
+			bad_encounters.append("pacing:" + enc_id)
+		if enc.has("environment") or enc.has("behavior") or enc.has("displace") or enc.has("hallucination"):
+			consequence_count += 1
+		if enc.has("sfx") and not Narrative.SFX_ALIASES.has(str(enc["sfx"])):
+			bad_encounters.append("sfx:" + enc_id)
+	_check("encounter catalogue valid", bad_encounters.is_empty(), str(bad_encounters.slice(0, 6)))
+	_check_gt("encounters have world consequences", float(consequence_count), 20.0)
+
+	# CCTV simulation
+	CCTVSystem.reset()
+	_check_eq("eight cameras", CCTVSystem.cameras().size(), 8)
+	var rooms_data: Dictionary = (_load_json(ROOMS_PATH) as Dictionary).get("rooms", {})
+	var bad_cams: Array[String] = []
+	for cam: Dictionary in CCTVSystem.cameras():
+		if not rooms_data.has(str(cam.get("room", ""))):
+			bad_cams.append("room:" + str(cam.get("id", "")))
+		if not FileAccess.file_exists(str(cam.get("feed", ""))):
+			bad_cams.append("feed:" + str(cam.get("id", "")))
+		if str(CCTVSystem.feed_status(str(cam.get("id", ""))).get("timestamp", "")).is_empty():
+			bad_cams.append("time:" + str(cam.get("id", "")))
+	_check("camera feeds resolve", bad_cams.is_empty(), str(bad_cams.slice(0, 6)))
+	_check("camera selects", CCTVSystem.select("cam_archive"))
+	CCTVSystem.inject_event("cam_archive", "entity", "stand-in")
+	var feed := CCTVSystem.feed_status("cam_archive")
+	_check_eq("feed reports event", str(feed.get("event", "")), "entity")
+	_check("feed detects entity-only figure", bool(feed.get("entity_only", false)))
+	var delayed_feed := false
+	for cam: Dictionary in CCTVSystem.cameras():
+		if bool(CCTVSystem.feed_status(str(cam.get("id", ""))).get("delayed", false)):
+			delayed_feed = true
+	_check("a feed has delayed footage", delayed_feed)
+	CCTVSystem.inject_event("cam_archive", "loss")
+	_check("signal loss reported", bool(CCTVSystem.feed_status("cam_archive").get("signal_lost", false)))
+	var cctv_snapshot: Dictionary = GameState.serialize()
+	_check("cctv signal persists", (cctv_snapshot.get("cctv_state", {}) as Dictionary).has("signal"))
+
+	# Legacy save compatibility: an old save without the new fields must load.
+	var legacy := snapshot.duplicate(true)
+	legacy.erase("psych_state")
+	legacy.erase("cctv_state")
+	legacy.erase("flashlight_on")
+	GameState.deserialize(legacy)
+	_check("legacy save gets psych defaults", typeof(GameState.psych_state) == TYPE_DICTIONARY)
+	_check("legacy save gets cctv defaults", typeof(GameState.cctv_state) == TYPE_DICTIONARY)
+	GameState.deserialize(snapshot)
+	CCTVSystem.reset()
+	EntityController.set_behavior("dormant")
+	PsychologicalSystem.reset()
+
+
+func _test_chapter_four_five() -> void:
+	_begin_suite("chapters 4-5")
+	var snapshot: Dictionary = GameState.serialize()
+	var chapters_data: Variant = _load_json(CHAPTERS_PATH)
+	var chapter_list: Array = []
+	if typeof(chapters_data) == TYPE_DICTIONARY:
+		var raw_chapters: Variant = (chapters_data as Dictionary).get("chapters", [])
+		if typeof(raw_chapters) == TYPE_ARRAY:
+			chapter_list = raw_chapters
+	var rooms_data: Dictionary = (_load_json(ROOMS_PATH) as Dictionary).get("rooms", {})
+	var known_effects := [
+		"flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending",
+		"audio", "clock", "journal", "checkpoint", "task", "evidence", "cctv_log",
+		"environment", "entity_stage", "entity_withdraw", "entity_appear",
+		"behavior", "psych", "psych_anchor", "intensity",
+	]
+	var expected := {
+		"chapter_4": ["ch4_exposed", "ch4_erased", "ch4_taken"],
+		"chapter_5": ["ch5_seal", "ch5_name", "ch5_four_a", "ch5_morning"],
+	}
+	for chapter_id: String in expected:
+		var chapter: Dictionary = {}
+		for entry: Variant in chapter_list:
+			if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == chapter_id:
+				chapter = entry
+		if not _check("%s registered" % chapter_id, not chapter.is_empty()):
+			continue
+		var chapter_file := str(chapter.get("file", ""))
+		var data: Variant = _load_json(chapter_file)
+		if not _check("%s loads" % chapter_id, typeof(data) == TYPE_DICTIONARY):
+			continue
+		var nodes: Dictionary = (data as Dictionary).get("nodes", {})
+		var allowed: Array = chapter.get("rooms", [])
+		var start := str(chapter.get("start", ""))
+		_check("%s start node exists" % chapter_id, nodes.has(start), start)
+		_check("%s start room exists" % chapter_id, rooms_data.has(str(chapter.get("start_room", ""))))
+		var routes: Array = chapter.get("entry_routes", [])
+		_check_gt("%s has entry routes" % chapter_id, float(routes.size()), 1.0)
+		var roots: Array[String] = []
+		if nodes.has(start):
+			roots.append(start)
+		for route: Variant in routes:
+			if typeof(route) == TYPE_DICTIONARY:
+				var target := str((route as Dictionary).get("node", ""))
+				_check("%s route target exists" % chapter_id, nodes.has(target), target)
+				if nodes.has(target):
+					roots.append(target)
+		var broken: Array[String] = []
+		var bad_rooms: Array[String] = []
+		var bad_text: Array[String] = []
+		var bad_effects: Array[String] = []
+		var endings: Array[String] = []
+		for node_id: String in nodes:
+			var node: Dictionary = nodes[node_id]
+			if node.has("room") and not allowed.has(str(node["room"])):
+				bad_rooms.append("%s:%s" % [node_id, str(node["room"])])
+			var text_pair: Variant = node.get("text", {})
+			if typeof(text_pair) == TYPE_DICTIONARY:
+				if str((text_pair as Dictionary).get("en", "")).is_empty() or str((text_pair as Dictionary).get("bn", "")).is_empty():
+					bad_text.append(node_id)
+			if node.has("next") and not nodes.has(str(node["next"])):
+				broken.append("%s.next" % node_id)
+			for choice: Variant in node.get("choices", []):
+				if typeof(choice) == TYPE_DICTIONARY:
+					var target := str((choice as Dictionary).get("next", ""))
+					if not target.is_empty() and not nodes.has(target):
+						broken.append("%s.choice" % node_id)
+					for effect: Variant in (choice as Dictionary).get("effects", []):
+						if typeof(effect) == TYPE_DICTIONARY and not known_effects.has(str((effect as Dictionary).get("type", ""))):
+							bad_effects.append("%s:%s" % [node_id, str((effect as Dictionary).get("type", ""))])
+			for effect: Variant in node.get("effects", []):
+				if typeof(effect) == TYPE_DICTIONARY and not known_effects.has(str((effect as Dictionary).get("type", ""))):
+					bad_effects.append("%s:%s" % [node_id, str((effect as Dictionary).get("type", ""))])
+			if node.has("sfx"):
+				for alias: Variant in node["sfx"]:
+					if not Narrative.SFX_ALIASES.has(str(alias)):
+						bad_effects.append("%s:sfx=%s" % [node_id, str(alias)])
+			var ending: Variant = node.get("ending", {})
+			if typeof(ending) == TYPE_DICTIONARY:
+				var eid := str((ending as Dictionary).get("id", ""))
+				if not eid.is_empty():
+					endings.append(eid)
+		_check("%s nodes stay in allowed rooms" % chapter_id, bad_rooms.is_empty(), str(bad_rooms.slice(0, 5)))
+		_check("%s nodes are bilingual" % chapter_id, bad_text.is_empty(), str(bad_text.slice(0, 5)))
+		_check("%s destinations resolve" % chapter_id, broken.is_empty(), str(broken.slice(0, 5)))
+		_check("%s effects are supported" % chapter_id, bad_effects.is_empty(), str(bad_effects.slice(0, 5)))
+		_check("%s ending set" % chapter_id, endings.size() == expected[chapter_id].size(), str(endings))
+		for wanted: String in expected[chapter_id]:
+			_check("%s has ending %s" % [chapter_id, wanted], endings.has(wanted))
+		var visited := {}
+		var queue: Array[String] = roots.duplicate()
+		while not queue.is_empty():
+			var current: String = queue.pop_front()
+			if visited.has(current) or not nodes.has(current):
+				continue
+			visited[current] = true
+			var node: Dictionary = nodes[current]
+			var next_id := str(node.get("next", ""))
+			if nodes.has(next_id):
+				queue.append(next_id)
+			for choice: Variant in node.get("choices", []):
+				if typeof(choice) == TYPE_DICTIONARY:
+					var target := str((choice as Dictionary).get("next", ""))
+					if nodes.has(target):
+						queue.append(target)
+					for effect: Variant in (choice as Dictionary).get("effects", []):
+						if typeof(effect) == TYPE_DICTIONARY and str((effect as Dictionary).get("type", "")) == "entity_appear":
+							var appear_target := str((effect as Dictionary).get("node", ""))
+							if nodes.has(appear_target):
+								queue.append(appear_target)
+			for effect: Variant in node.get("effects", []):
+				if typeof(effect) == TYPE_DICTIONARY and str((effect as Dictionary).get("type", "")) == "entity_appear":
+					var appear_target := str((effect as Dictionary).get("node", ""))
+					if nodes.has(appear_target):
+						queue.append(appear_target)
+		_check("%s every node reachable" % chapter_id, visited.size() == nodes.size(), "%d/%d" % [visited.size(), nodes.size()])
+
+	# Every authored effect must be applicable without a runtime error.
+	GameState.deserialize(snapshot)
+	for chapter_id: String in expected:
+		var chapter_data: Dictionary = {}
+		for entry: Variant in chapter_list:
+			if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == chapter_id:
+				chapter_data = entry
+		var data: Variant = _load_json(str(chapter_data.get("file", "")))
+		if typeof(data) != TYPE_DICTIONARY:
+			continue
+		var nodes: Dictionary = (data as Dictionary).get("nodes", {})
+		for node: Variant in nodes.values():
+			if typeof(node) != TYPE_DICTIONARY:
+				continue
+			Narrative.apply_effects((node as Dictionary).get("effects", []))
+			for choice: Variant in (node as Dictionary).get("choices", []):
+				if typeof(choice) == TYPE_DICTIONARY:
+					Narrative.apply_effects((choice as Dictionary).get("effects", []))
+	var evidence: Variant = _load_json("res://data/evidence/evidence.json")
+	var evidence_ids := {}
+	if typeof(evidence) == TYPE_DICTIONARY:
+		for entry: Variant in (evidence as Dictionary).get("entries", []):
+			if typeof(entry) == TYPE_DICTIONARY:
+				evidence_ids[str((entry as Dictionary).get("id", ""))] = true
+	var bad_links: Array[String] = []
+	if typeof(evidence) == TYPE_DICTIONARY:
+		for entry: Variant in (evidence as Dictionary).get("entries", []):
+			if typeof(entry) != TYPE_DICTIONARY:
+				continue
+			for link: Variant in (entry as Dictionary).get("links", []):
+				if not evidence_ids.has(str(link)):
+					bad_links.append("%s->%s" % [str((entry as Dictionary).get("id", "")), str(link)])
+	_check("evidence links resolve", bad_links.is_empty(), str(bad_links.slice(0, 5)))
+
+	# Runtime boot of the new chapters
+	GameState.deserialize(snapshot)
+	for chapter_id: String in ["chapter_4", "chapter_5"]:
+		if not GameState.unlocked_chapters.has(chapter_id):
+			GameState.unlocked_chapters.append(chapter_id)
+	_check("chapter 4 boots", Narrative.start_chapter("chapter_4"))
+	_check_eq("chapter 4 active", GameState.chapter_id, "chapter_4")
+	_check_eq("chapter 4 room", GameState.room_id, "archive")
+	_check("chapter 4 opens a node", not Narrative.current_node_id.is_empty())
+	_check("chapter 5 boots", Narrative.start_chapter("chapter_5"))
+	_check_eq("chapter 5 active", GameState.chapter_id, "chapter_5")
+	_check_eq("chapter 5 room", GameState.room_id, "stair_5")
+	_check("chapter 5 opens a node", not Narrative.current_node_id.is_empty())
+
+	# New environment and audio assets
+	var art_missing: Array[String] = []
+	for room_id: String in ["archive", "laundry", "flat_4b", "stair_5", "room_4a_past"]:
+		for suffix: String in ["_back", "_mid", "_fore"]:
+			var path := "res://assets/textures/rooms/%s%s.png" % [room_id, suffix]
+			if not FileAccess.file_exists(path):
+				art_missing.append(path)
+	var audio_missing: Array[String] = []
+	for path: String in [
+		"res://assets/audio/ambience/archive_hum.wav",
+		"res://assets/audio/ambience/laundry_hum.wav",
+		"res://assets/audio/ambience/flat_hum.wav",
+		"res://assets/audio/ambience/room_4a_memory.wav",
+		"res://assets/audio/ambience/ventilation.wav",
+		"res://assets/audio/sfx/wind_gust.wav",
+		"res://assets/audio/sfx/distant_footsteps.wav",
+		"res://assets/audio/sfx/whisper_crowd.wav",
+		"res://assets/audio/sfx/phone_interference.wav",
+	]:
+		if not FileAccess.file_exists(path):
+			audio_missing.append(path)
+	_check("new room plates exist", art_missing.is_empty(), str(art_missing.slice(0, 5)))
+	_check("new ambience and sfx exist", audio_missing.is_empty(), str(audio_missing.slice(0, 5)))
+
+	GameState.deserialize(snapshot)
+	PsychologicalSystem.reset()
+	CCTVSystem.reset()
+	EntityController.set_behavior("dormant")
 
 
 func _restore_saves() -> void:

@@ -9,6 +9,7 @@ signal menu_pressed
 signal tasks_pressed
 signal cctv_pressed
 signal evidence_pressed
+signal flashlight_pressed
 signal exit_selected(room_id: String)
 signal item_selected(item_id: String)
 
@@ -21,6 +22,7 @@ var _shift_box: HBoxContainer
 var _tasks_button: Button
 var _cctv_button: Button
 var _evidence_button: Button
+var _flashlight_button: Button
 var _bottom: HBoxContainer
 var _inventory_label: Label
 var _inventory_row: HBoxContainer
@@ -92,6 +94,7 @@ func _build() -> void:
 	_tasks_button = _shift_button("tasks.button", func() -> void: tasks_pressed.emit())
 	_cctv_button = _shift_button("cctv.button", func() -> void: cctv_pressed.emit())
 	_evidence_button = _shift_button("evidence.button", func() -> void: evidence_pressed.emit())
+	_flashlight_button = _shift_button("interaction.flashlight", func() -> void: flashlight_pressed.emit())
 
 	_menu = UITheme.button("", 42)
 	_menu.custom_minimum_size = Vector2(104, 42)
@@ -209,10 +212,17 @@ func _shift_button(label_key: String, callback: Callable) -> Button:
 func set_shift_visible(on: bool) -> void:
 	_shift_box.visible = on
 	_journal.visible = not on
+	_flashlight_button.visible = on
 	if on:
 		_tasks_button.text = Loc.t("tasks.button").to_upper()
 		_cctv_button.text = Loc.t("cctv.button").to_upper()
 		_evidence_button.text = Loc.t("evidence.button").to_upper()
+		_flashlight_button.text = Loc.t("interaction.flashlight").to_upper()
+
+
+func set_flashlight_state(on: bool) -> void:
+	_flashlight_button.text = Loc.t("interaction.flashlight_on_short" if on else "interaction.flashlight").to_upper()
+	_flashlight_button.modulate = Color(1.0, 0.92, 0.76, 1.0) if on else Color(1, 1, 1, 1)
 
 
 func set_task_progress(done: int, total: int) -> void:
@@ -324,6 +334,7 @@ func refresh_language() -> void:
 	_tasks_button.text = Loc.t("tasks.button").to_upper()
 	_cctv_button.text = Loc.t("cctv.button").to_upper()
 	_evidence_button.text = Loc.t("evidence.button").to_upper()
+	_flashlight_button.text = Loc.t("interaction.flashlight").to_upper()
 	_inventory_label.text = Loc.t("game.inventory")
 	_exits_label.text = Loc.t("game.exits")
 	set_inventory(GameState.inventory, _item_defs)
