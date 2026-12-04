@@ -47,22 +47,27 @@ func _ready() -> void:
 
 func _begin() -> void:
 	if GameState.node_id.is_empty():
-		GameState.reset_new_game()
-		_display_room(GameState.room_id)
+		if GameState.inventory.is_empty():
+			GameState.reset_new_game()
+		var chapter: Dictionary = Narrative.get_chapter(GameState.chapter_id)
+		var start_room := str(chapter.get("start_room", GameState.room_id))
+		if not _rooms.has(start_room):
+			start_room = GameState.room_id if _rooms.has(GameState.room_id) else "bedroom"
+		_display_room(start_room)
 		if not _headless:
-			await Router.chapter_card(
-				Narrative.get_chapter_title("prologue"),
-				Loc.t("chapter.prologue.subtitle"),
-				1.7
-			)
+			var subtitle := ""
+			if chapter.has("subtitle_key"):
+				subtitle = Loc.t(str(chapter["subtitle_key"]))
+			await Router.chapter_card(Narrative.get_chapter_title(GameState.chapter_id), subtitle, 1.7)
 		if not is_inside_tree():
 			return
-		if not Narrative.start_chapter("prologue"):
-			push_error("GameController: failed to start prologue")
+		if not Narrative.start_chapter(GameState.chapter_id):
+			push_error("GameController: failed to start chapter '%s'" % GameState.chapter_id)
 	else:
 		_display_room(GameState.room_id)
 		if not Narrative.resume_from_state():
 			push_error("GameController: failed to resume session")
+	hud.set_clock(GameState.clock)
 	_restart_whisper_timer()
 
 
@@ -129,6 +134,7 @@ func _connect_signals() -> void:
 	dialogue.choice_selected.connect(_on_choice_selected)
 	Settings.applied.connect(_on_settings_applied)
 	Loc.language_changed.connect(_on_language_changed)
+	GameState.clock_changed.connect(_on_clock_changed)
 
 
 # ---------------------------------------------------------------------------
@@ -152,6 +158,7 @@ func _display_room(room_id: String) -> void:
 	hud.set_header(Loc.t("game.chapter") + " · " + Narrative.get_chapter_title(GameState.chapter_id), room_name)
 	hud.set_exits(data.get("exits", []), _room_titles())
 	hud.set_inventory(GameState.inventory, _items)
+	hud.set_clock(GameState.clock)
 	hud.set_bottom_visible(not dialogue.visible)
 	_apply_sanity()
 
@@ -228,6 +235,7 @@ func _on_node_entered(view: Dictionary) -> void:
 		_display_room(view_room)
 	dialogue.set_sanity(GameState.sanity_ratio())
 	dialogue.show_view(view)
+	hud.set_clock(GameState.clock)
 	hud.set_bottom_visible(false)
 	hud.hide_hover()
 	_apply_sanity()
@@ -317,6 +325,10 @@ func _on_ending_reached(_ending: Dictionary) -> void:
 
 func _on_sanity_changed(_value: float) -> void:
 	_apply_sanity()
+
+
+func _on_clock_changed(value: String) -> void:
+	hud.set_clock(value)
 
 
 func _on_inventory_changed(_changed_items: Array) -> void:

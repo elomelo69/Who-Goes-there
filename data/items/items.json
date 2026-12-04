@@ -42,6 +42,18 @@
 			"name_key": "item.torn_note.name",
 			"desc_key": "item.torn_note.desc",
 			"icon": "res://assets/textures/items/note.png"
+		},
+		"cassette": {
+			"name_key": "item.cassette.name",
+			"desc_key": "item.cassette.desc",
+			"icon": "res://assets/textures/items/cassette.png",
+			"key_item": true
+		},
+		"floor_plan": {
+			"name_key": "item.floor_plan.name",
+			"desc_key": "item.floor_plan.desc",
+			"icon": "res://assets/textures/items/floor_plan.png",
+			"key_item": true
 		}
 	}
 }

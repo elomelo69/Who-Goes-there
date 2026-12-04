@@ -5,12 +5,12 @@ A text-driven psychological horror story for **Windows PC** and **Android**, bui
 > 3:13 AM. Someone is knocking at your front door.
 > Your phone buzzes. The message is from your own number.
 
-**Phase 1 — Game Foundation** delivers a complete, playable prologue, **Someone at the Door**, on top of a data-driven narrative engine, a full analog-horror presentation layer, an audio system, save/load with integrity checks, English/Bengali localization and an automated headless test suite.
+**Phases 1–2** deliver two complete, playable chapters — the prologue **Someone at the Door** and **The Stairwell** — on top of a data-driven narrative engine, a full analog-horror presentation layer, an audio system, save/load with integrity checks, English/Bengali localization and a 1,009-check automated headless test suite.
 
-- **Version:** 0.1.0
+- **Version:** 0.2.0
 - **Engine:** Godot 4.4.x (GL Compatibility renderer)
 - **Studio:** Studio Mire
-- **Branch:** `phase-1/game-foundation`
+- **Branch:** `phase-2/the-stairwell`
 
 ---
 
@@ -32,20 +32,22 @@ A text-driven psychological horror story for **Windows PC** and **Android**, bui
 
 ## What is playable
 
-The prologue is a complete short horror story, not a tech demo:
+Two complete chapters are playable, not a tech demo:
 
-- **Six connected rooms** — bedroom, living room, kitchen, bathroom, entrance corridor, front door.
-- **74 narrative nodes** across exploration, dialogue, internal monologue and choices.
-- **Six distinct endings**, all reachable, each unlocking Chapter 2.
+- **Eleven rooms** — the prologue's bedroom, living room, kitchen, bathroom, corridor and front door, plus Chapter 2's landing, stairwell, neighbour's flat (4B), lift and basement.
+- **160 narrative nodes** (74 in the prologue, 86 in Chapter 2) across exploration, dialogue, internal monologue and choices.
+- **Nine distinct endings** — six prologue endings and three Chapter 2 endings, all reachable and all unlocking the next chapter.
+- **Chapter 2 entry routing** — the prologue's six outcomes each open Chapter 2 on a different arrival scene, with a default route for unusual states.
+- **A story clock** that moves from 03:13 to 03:33 to 04:00, displayed in the HUD and serialized in saves.
 - **Interactive phone** with three conversation stages and a message thread from the protagonist's own number.
 - **Inspectable objects** — mirror, photographs, clock, wardrobe, fridge, bathtub, door chain, peephole, service door and more.
-- **Seven inventory items**, two of which can be used from inspection (the phone opens the message thread; the pills restore composure).
+- **Nine inventory items** across both chapters. The phone and pills can be used from inspection; Chapter 2 adds the cassette and the building plan, and a carried crowbar opens an optional basement approach.
 - **Hidden sanity** that shifts text, colour, grain and whisper frequency — and can end the story on its own.
-- **Persistent flags and choices** written into the save, ready for Chapters 2 and 3.
+- **Persistent flags, choices and story clock** written into the save, ready for Chapter 3.
 - **Autosave checkpoints**, a manual save slot, and a save format that detects tampering.
 - **English and Bengali UI/story text**, switchable at runtime.
 
-The main menu exposes Chapter Selection and Continue with honest disabled states rather than broken buttons; Chapters 2 and 3 are listed as in development.
+The main menu exposes Chapter Selection and Continue with honest disabled states rather than broken buttons. Chapters 1 and 2 are playable; Chapter 3 is listed as in development.
 
 ---
 
@@ -131,19 +133,20 @@ scripts/
                            phone/journal/inspector overlays, pause menu
 
 data/
-  narrative/chapters.json  Chapter registry (prologue playable, 2 more listed)
+  narrative/chapters.json  Chapter registry (prologue and Chapter 2 playable)
   narrative/prologue.json  74-node prologue graph and its six endings
+  narrative/chapter_2.json 86-node Chapter 2 graph, entry routes and three endings
   narrative/phone.json     Three phone conversation stages
-  rooms/rooms.json         Six rooms: plates, ambience, hotspots, exits, entry events
-  items/items.json         Seven items: names, descriptions, icons, use effects
-  localization/en.json     176 keys
-  localization/bn.json     176 keys (complete parity)
+  rooms/rooms.json         Eleven rooms: plates, ambience, hotspots, exits, entry events
+  items/items.json         Nine items: names, descriptions, icons, use effects
+  localization/en.json     211 keys
+  localization/bn.json     211 keys (complete parity)
 
 assets/
-  textures/rooms/          Seven original room plates (incl. title)
-  textures/items/          Eight item/polaroid icons
+  textures/rooms/          Twelve original room plates (incl. title)
+  textures/items/          Ten item/polaroid icons
   textures/ui/             Cursors and grain tile
-  audio/ambience|music|sfx|ui   34 original WAV assets
+  audio/ambience|music|sfx|ui   39 original WAV assets
   audio/default_bus_layout.tres Master / Music / Ambience / SFX / UI buses
   shaders/                 room_fx, crt_overlay, fog, rain_overlay
   fonts/                   Four OFL families + licenses
@@ -180,7 +183,9 @@ Choices may be locked behind conditions, which stay visible but disabled with a 
 
 Supported conditions: `flag`, `not_flag`, `item`, `not_item`, `sanity_below`, `sanity_above`, `chapter_unlocked`, `all`, `any`, `not`.
 
-Supported effects: `flag`, `flag_inc`, `item`, `sanity`, `room`, `unlock_chapter`, `ending`, `audio`, `journal`, `checkpoint`.
+Supported effects: `flag`, `flag_inc`, `item`, `sanity`, `clock`, `room`, `unlock_chapter`, `ending`, `audio`, `journal`, `checkpoint`.
+
+Chapters may declare `entry_routes` in the registry: ordered `requires`/`node` pairs evaluated when a chapter starts, so the previous chapter's outcome selects the opening scene without engine changes. A chapter-level `clock` sets the story time; nodes may advance it with a `clock` field.
 
 Node views are presentation-ready: text is resolved for the active locale, choices are filtered and annotated with `enabled`, and locked reasons are localized.
 
@@ -190,7 +195,7 @@ Rooms declare normalized hotspot rectangles (`[x, y, w, h]` in 0–1 space), so 
 
 ### Game state (`scripts/autoload/game_state.gd`)
 
-Holds flags (bool or integer counters), inventory, hidden sanity (0–100), journal, recorded choices, seen endings and unlocked chapters. Sanity has three presentation tiers (`steady`, `uneasy`, `fractured`) and a hard floor at zero, which triggers the dissolution ending.
+Holds flags (bool or integer counters), inventory, hidden sanity (0–100), the story clock, journal, recorded choices, seen endings and unlocked chapters. Sanity has three presentation tiers (`steady`, `uneasy`, `fractured`) and a hard floor at zero, which triggers the dissolution ending.
 
 ### Saves (`scripts/autoload/save_manager.gd`)
 
@@ -214,7 +219,7 @@ Five buses: Master, Music, Ambience, SFX, UI. A hard limiter sits on Master to p
 
 ### Localization
 
-`Loc` reads `data/localization/*.json`, supports `{en, bn}` inline narrative text and `{placeholder}` interpolation, and emits `language_changed` so every live screen refreshes. Both tables currently hold the same 176 keys.
+`Loc` reads `data/localization/*.json`, supports `{en, bn}` inline narrative text and `{placeholder}` interpolation, and emits `language_changed` so every live screen refreshes. Both tables currently hold the same 211 keys.
 
 ---
 
@@ -252,7 +257,7 @@ No signing material, credentials or local paths are stored in the repository. Ou
 - [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) — what was built, in what order, and why.
 - [TEST_REPORT.md](TEST_REPORT.md) — executed automated checks, fixes and untested areas.
 - [GAME_DESIGN_DOCUMENT.md](GAME_DESIGN_DOCUMENT.md) — story, structure, systems and direction.
-- [ROADMAP.md](ROADMAP.md) — Phase 2 and beyond.
+- [ROADMAP.md](ROADMAP.md) — Phase 3 and beyond.
 - [ASSET_LICENSES.md](ASSET_LICENSES.md) — every external asset and its license.
 - [LOCAL_TESTING_GUIDE.md](LOCAL_TESTING_GUIDE.md) — clone, import, playtest and export.
 
@@ -260,7 +265,7 @@ No signing material, credentials or local paths are stored in the repository. Ou
 
 ## Known limitations
 
-- Chapters 2 and 3 are listed in the chapter registry but are not implemented; the menu states this rather than offering dead entries.
+- Chapter 3 is listed in the chapter registry but is not implemented; the menu states this rather than offering a dead entry.
 - Bengali coverage is complete for UI and narrative strings, but the Bengali text has not been reviewed by a native speaker.
 - Automated QA runs headless; it cannot judge framing, timing, mix balance or how the horror actually feels. Those need a human at the keyboard — see the testing guide.
 - No Windows/Android binaries are committed, and no device export was produced in the build environment.

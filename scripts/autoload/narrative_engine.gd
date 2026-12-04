@@ -52,6 +52,9 @@ const SFX_ALIASES := {
 	"phone_vibrate": "res://assets/audio/sfx/phone_vibrate.wav",
 	"phone_ping": "res://assets/audio/sfx/phone_ping.wav",
 	"phone_dial": "res://assets/audio/sfx/phone_dial.wav",
+	"lift_chime": "res://assets/audio/sfx/lift_chime.wav",
+	"pipe_knock": "res://assets/audio/sfx/pipe_knock.wav",
+	"buzz": "res://assets/audio/ambience/fluorescent_buzz.wav",
 }
 
 var chapters: Array = []
@@ -138,7 +141,31 @@ func start_chapter(chapter_id: String, node_override: String = "", apply_effects
 		return false
 	GameState.chapter_id = chapter_id
 	chapter_started.emit(chapter_id)
+	if apply_effects:
+		var chapter_clock := str(get_chapter(chapter_id).get("clock", ""))
+		if not chapter_clock.is_empty():
+			GameState.set_clock(chapter_clock)
+
 	var start_id := node_override
+	if start_id.is_empty():
+		# Chapters may open on different nodes depending on the previous chapter's
+		# outcome. Routes are evaluated in order; the first match wins.
+		# Routes may live in the chapter file or in the chapter registry; the
+		# registry keeps cross-chapter routing next to the chapter metadata.
+		var routes: Variant = chapter_data.get("entry_routes", [])
+		if typeof(routes) != TYPE_ARRAY or (routes as Array).is_empty():
+			routes = get_chapter(chapter_id).get("entry_routes", [])
+		if typeof(routes) == TYPE_ARRAY:
+			for route: Variant in routes:
+				if typeof(route) != TYPE_DICTIONARY:
+					continue
+				var route_data: Dictionary = route
+				var target := str(route_data.get("node", ""))
+				if target.is_empty() or not has_story_node(target):
+					continue
+				if evaluate(route_data.get("requires", {})):
+					start_id = target
+					break
 	if start_id.is_empty():
 		start_id = str(chapter_data.get("start", ""))
 	if start_id.is_empty() or not has_story_node(start_id):
@@ -313,6 +340,8 @@ func choose(index: int) -> bool:
 # ---------------------------------------------------------------------------
 
 func _apply_node_effects(node: Dictionary) -> void:
+	if node.has("clock"):
+		GameState.set_clock(str(node["clock"]))
 	if node.has("sanity"):
 		GameState.change_sanity(float(node["sanity"]))
 	if node.has("set") and typeof(node["set"]) == TYPE_DICTIONARY:
@@ -358,6 +387,8 @@ func apply_effects(effects: Variant) -> void:
 				})
 			"audio":
 				play_alias(str(e.get("id", "")), float(e.get("volume_db", -5.0)))
+			"clock":
+				GameState.set_clock(str(e.get("value", "")))
 			"journal":
 				GameState.add_journal(
 					str(e.get("id", "")),

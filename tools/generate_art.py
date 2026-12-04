@@ -590,6 +590,307 @@ def title_bg():
     return finish(img, seed=92, vig=0.95, grain=4.0, exposure=1.45)
 
 
+def landing():
+    """Fourth-floor landing: 4A left, 4B right, lift and stairwell beyond."""
+    img = hue_gradient([(0.0, (6, 8, 10)), (0.55, (13, 16, 18)), (0.72, (10, 12, 14)), (1.0, (4, 5, 6))])
+    d = ImageDraw.Draw(img)
+    # ceiling and floor perspective lines
+    d.line([(0, 250), (W, 250)], fill=(4, 5, 6), width=5)
+    d.line([(0, 690), (W, 690)], fill=(4, 5, 6), width=4)
+    for x in range(-300, W + 300, 160):
+        d.line([(W // 2, 690), (x, 900)], fill=(5, 6, 7), width=2)
+    # skirting
+    d.line([(0, 660), (W, 660)], fill=(30, 26, 23), width=3)
+
+    # door 4A (left) and 4B (right), both slightly ajar in the dark
+    def door_4a(dr, _i):
+        dr.rectangle([90, 250, 330, 690], fill=(16, 14, 13, 255))
+        dr.rectangle([90, 250, 330, 690], outline=(40, 33, 28, 255), width=8)
+        dr.rectangle([106, 266, 314, 674], fill=(24, 21, 19, 255))
+        dr.rectangle([106, 266, 314, 674], outline=(11, 9, 8, 255), width=3)
+        dr.ellipse([290, 470, 306, 486], fill=(92, 78, 58, 255))
+        # number plate
+        dr.rectangle([180, 292, 238, 322], fill=(12, 11, 10, 255), outline=(70, 60, 48, 255), width=2)
+
+    img = soft_shape(img, door_4a, blur=0.9)
+
+    def door_4b(dr, _i):
+        dr.rectangle([1160, 240, 1400, 690], fill=(14, 12, 11, 255))
+        dr.rectangle([1160, 240, 1400, 690], outline=(38, 31, 26, 255), width=8)
+        dr.rectangle([1176, 256, 1384, 674], fill=(22, 19, 17, 255))
+        # ajar strip of cold light
+        dr.polygon([(1176, 256), (1236, 256), (1206, 674), (1176, 674)], fill=(22, 32, 36, 255))
+        dr.ellipse([1360, 470, 1376, 486], fill=(92, 78, 58, 255))
+        dr.rectangle([1250, 282, 1308, 312], fill=(12, 11, 10, 255), outline=(70, 60, 48, 255), width=2)
+
+    img = soft_shape(img, door_4b, blur=0.9)
+
+    # lift, brushed steel with a seam of red
+    def lift(dr, _i):
+        dr.rectangle([1420, 270, 1580, 690], fill=(18, 21, 23, 255))
+        dr.rectangle([1420, 270, 1580, 690], outline=(44, 48, 50, 255), width=5)
+        dr.line([(1500, 276), (1500, 684)], fill=(8, 9, 10), width=4)
+        dr.rectangle([1536, 420, 1560, 470], fill=(10, 11, 12, 255), outline=(80, 70, 58, 255), width=1)
+        dr.ellipse([1544, 434, 1552, 442], fill=(150, 44, 44, 255))
+        dr.rectangle([1428, 300, 1492, 360], fill=(10, 13, 15, 255))
+
+    img = soft_shape(img, lift, blur=1.0)
+
+    # stairwell opening, a black rectangle with a handrail
+    def stairs(dr, _i):
+        dr.rectangle([392, 336, 648, 690], fill=(3, 4, 5, 255))
+        dr.rectangle([392, 336, 648, 690], outline=(30, 27, 24, 255), width=6)
+        dr.line([(404, 662), (636, 600)], fill=(58, 52, 44, 255), width=5)
+        dr.line([(404, 610), (636, 548)], fill=(38, 34, 30, 255), width=3)
+        for i in range(6):
+            dr.line([(420 + i * 36, 662 - i * 10), (420 + i * 36, 690)], fill=(8, 9, 10), width=3)
+
+    img = soft_shape(img, stairs, blur=1.2)
+
+    # notice board with floor plan
+    def board(dr, _i):
+        dr.rectangle([690, 300, 880, 470], fill=(36, 31, 26, 255))
+        dr.rectangle([690, 300, 880, 470], outline=(64, 54, 42, 255), width=4)
+        dr.rectangle([708, 318, 862, 452], fill=(92, 84, 70, 255))
+        for i in range(4):
+            dr.line([(714, 340 + i * 26), (856, 340 + i * 26)], fill=(48, 44, 38), width=1)
+        dr.line([(760, 330), (760, 444)], fill=(48, 44, 38), width=2)
+        dr.line([(714, 400), (856, 400)], fill=(48, 44, 38), width=2)
+
+    img = soft_shape(img, board, blur=0.7)
+
+    # damp patch shaped like a door
+    def damp(dr, _i):
+        dr.ellipse([520, 700, 700, 780], fill=(8, 11, 12, 255))
+        dr.rectangle([560, 706, 660, 776], fill=(7, 9, 10, 255))
+
+    img = soft_shape(img, damp, blur=18)
+
+    def ceiling_glow(dr, _i, _c):
+        dr.ellipse([720, 232, 900, 268], fill=(170, 200, 195, 255))
+
+    img = add_glow(img, ceiling_glow, blur=80, intensity=0.28, color=(170, 200, 195, 255))
+    return finish(img, seed=101, vig=0.92, grain=4.0)
+
+
+def stairwell():
+    img = hue_gradient([(0.0, (5, 7, 9)), (0.45, (11, 14, 16)), (0.7, (9, 11, 13)), (1.0, (3, 4, 5))])
+    d = ImageDraw.Draw(img)
+    # shaft walls converge toward a distant landing
+    d.polygon([(0, 0), (470, 220), (470, 700), (0, 900)], fill=(8, 10, 12))
+    d.polygon([(1600, 0), (1130, 220), (1130, 700), (1600, 900)], fill=(7, 9, 11))
+    d.rectangle([470, 220, 1130, 700], fill=(14, 16, 17))
+
+    # far landing and a door with a number
+    def far_door(dr, _i):
+        dr.rectangle([690, 300, 910, 640], fill=(6, 7, 8, 255))
+        dr.rectangle([690, 300, 910, 640], outline=(34, 30, 26, 255), width=5)
+        dr.rectangle([756, 318, 844, 352], fill=(46, 40, 32, 255))
+
+    img = soft_shape(img, far_door, blur=1.6)
+
+    # stairs descending left to right, railings
+    def steps(dr, _i):
+        for i in range(12):
+            y = 640 + i * 20
+            dr.polygon([(140 + i * 42, y), (520 + i * 52, y + 8), (520 + i * 52, y + 34), (140 + i * 42, y + 26)],
+                       fill=(23, 24, 24, 255))
+            dr.line([(140 + i * 42, y), (520 + i * 52, y + 8)], fill=(52, 50, 46, 255), width=2)
+        dr.line([(120, 520), (700, 900)], fill=(68, 60, 48, 255), width=6)
+        dr.line([(180, 480), (760, 860)], fill=(42, 38, 32, 255), width=3)
+        for i in range(10):
+            dr.line([(150 + i * 58, 520 + i * 38), (150 + i * 58, 620 + i * 38)], fill=(54, 48, 40, 255), width=3)
+
+    img = soft_shape(img, steps, blur=1.0)
+
+    # pipes and a caged bulb
+    def pipes(dr, _i):
+        dr.line([(1108, 120), (1108, 760)], fill=(30, 34, 34, 255), width=16)
+        dr.line([(1108, 120), (1320, 120)], fill=(30, 34, 34, 255), width=12)
+        dr.line([(1120, 300), (1120, 300)], fill=(40, 44, 44, 255), width=4)
+        dr.line([(980, 90), (980, 560)], fill=(24, 28, 28, 255), width=9)
+        dr.rectangle([1060, 200, 1090, 230], fill=(10, 11, 12, 255))
+
+    img = soft_shape(img, pipes, blur=1.1)
+
+    def bulb(dr, _i, _c):
+        dr.ellipse([742, 120, 786, 170], fill=(180, 200, 185, 255))
+
+    img = add_glow(img, bulb, blur=90, intensity=0.30, color=(180, 200, 185, 255))
+
+    img = rain_window(img, (760, 96, 1010, 260), seed=111, glass=(14, 26, 32), lit=0.35)
+    return finish(img, seed=112, vig=0.95, grain=4.2)
+
+
+def neighbor():
+    img = hue_gradient([(0.0, (7, 8, 10)), (0.5, (13, 14, 16)), (1.0, (4, 5, 6))])
+    d = ImageDraw.Draw(img)
+    d.line([(0, 660), (W, 660)], fill=(4, 5, 6), width=4)
+    d.line([(0, 560), (W, 560)], fill=(16, 14, 12), width=2)
+
+    # television, static-lit
+    def tv(dr, _i):
+        dr.rounded_rectangle([90, 360, 470, 640], radius=12, fill=(9, 10, 11, 255))
+        dr.rounded_rectangle([112, 382, 448, 606], radius=6, fill=(42, 52, 54, 255))
+        dr.rectangle([90, 640, 470, 660], fill=(6, 6, 7, 255))
+        dr.line([(210, 660), (190, 730)], fill=(7, 7, 8), width=8)
+        dr.line([(340, 660), (360, 730)], fill=(7, 7, 8), width=8)
+
+    img = soft_shape(img, tv, blur=1.0)
+
+    def tv_glow(dr, _i, _c):
+        dr.rectangle([124, 394, 436, 596], fill=(160, 185, 185, 255))
+
+    img = add_glow(img, tv_glow, blur=80, intensity=0.30, color=(170, 195, 195, 255))
+
+    # sofa under a wall of photographs
+    def sofa(dr, _i):
+        dr.rounded_rectangle([640, 500, 1120, 740], radius=22, fill=(26, 23, 21, 255))
+        dr.rounded_rectangle([660, 460, 1100, 560], radius=20, fill=(32, 28, 25, 255))
+        dr.rounded_rectangle([680, 520, 820, 600], radius=16, fill=(38, 33, 28, 255))
+        dr.rounded_rectangle([940, 520, 1080, 600], radius=16, fill=(34, 30, 26, 255))
+        dr.line([(640, 720), (640, 760)], fill=(12, 11, 10), width=8)
+        dr.line([(1120, 720), (1120, 760)], fill=(12, 11, 10), width=8)
+
+    img = soft_shape(img, sofa, blur=1.2)
+
+    img = frame_on_wall(img, (690, 210, 810, 330), (30, 30, 30), tilt=True)
+    img = frame_on_wall(img, (850, 220, 950, 320), (36, 34, 32))
+    img = frame_on_wall(img, (990, 200, 1130, 330), (26, 27, 29), tilt=True)
+
+    # side table with a cassette deck
+    def table(dr, _i):
+        dr.rectangle([1200, 540, 1450, 700], fill=(36, 28, 22, 255))
+        dr.rectangle([1200, 540, 1450, 556], fill=(58, 46, 34, 255))
+        dr.line([(1230, 700), (1220, 780)], fill=(16, 12, 10), width=8)
+        dr.line([(1420, 700), (1430, 780)], fill=(16, 12, 10), width=8)
+        dr.rounded_rectangle([1270, 486, 1400, 540], radius=4, fill=(18, 18, 19, 255))
+        dr.rectangle([1290, 498, 1340, 520], fill=(60, 58, 52, 255))
+
+    img = soft_shape(img, table, blur=1.0)
+
+    # window with fire escape
+    img = rain_window(img, (1210, 120, 1490, 420), seed=121, glass=(18, 30, 34), lit=0.32)
+
+    def bars(dr, _i):
+        for i in range(6):
+            dr.line([(1220 + i * 50, 130), (1220 + i * 50, 410)], fill=(8, 9, 10), width=3)
+        dr.line([(1210, 260), (1490, 260)], fill=(8, 9, 10), width=3)
+
+    img = soft_shape(img, bars, blur=0.6)
+    return finish(img, seed=122, vig=0.90, grain=4.0)
+
+
+def lift():
+    img = hue_gradient([(0.0, (9, 11, 12)), (0.55, (17, 19, 20)), (1.0, (6, 7, 8))])
+    d = ImageDraw.Draw(img)
+    # brushed metal panels
+    for x in range(0, W, 200):
+        d.line([(x, 0), (x, 900)], fill=(8, 9, 10), width=3)
+    d.line([(0, 760), (W, 760)], fill=(5, 6, 7), width=6)
+    d.line([(0, 120), (W, 120)], fill=(8, 9, 10), width=6)
+
+    # mirror wall, dull and slightly wrong
+    def mirror(dr, _i):
+        dr.rectangle([980, 180, 1440, 720], fill=(15, 20, 22, 255))
+        dr.rectangle([980, 180, 1440, 720], outline=(52, 58, 58, 255), width=6)
+        dr.rectangle([1000, 200, 1420, 700], fill=(18, 24, 26, 255))
+        # reflection smeared
+        dr.ellipse([1150, 360, 1230, 440], fill=(30, 38, 40, 255))
+        dr.polygon([(1120, 440), (1270, 440), (1300, 700), (1090, 700)], fill=(22, 28, 30, 255))
+
+    img = soft_shape(img, mirror, blur=3)
+
+    # button panel
+    def panel(dr, _i):
+        dr.rectangle([210, 330, 330, 620], fill=(12, 14, 15, 255))
+        dr.rectangle([210, 330, 330, 620], outline=(60, 64, 62, 255), width=3)
+        for row in range(4):
+            for col in range(2):
+                cx = 246 + col * 50
+                cy = 370 + row * 58
+                dr.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=(30, 32, 31, 255), outline=(80, 80, 74), width=1)
+                dr.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(120, 40, 40, 255))
+        dr.rectangle([232, 590, 308, 606], fill=(58, 50, 40, 255))
+
+    img = soft_shape(img, panel, blur=0.8)
+
+    def ceiling(dr, _i, _c):
+        dr.rectangle([600, 80, 1000, 116], fill=(190, 205, 195, 255))
+
+    img = add_glow(img, ceiling, blur=90, intensity=0.24, color=(190, 205, 195, 255))
+    return finish(img, seed=131, vig=0.86, grain=3.8)
+
+
+def basement():
+    img = hue_gradient([(0.0, (4, 5, 6)), (0.5, (9, 10, 11)), (1.0, (2, 3, 3))])
+    d = ImageDraw.Draw(img)
+    d.line([(0, 700), (W, 700)], fill=(3, 4, 4), width=5)
+    # rough blockwork
+    for y in range(100, 700, 90):
+        d.line([(0, y), (W, y)], fill=(7, 8, 8), width=2)
+    for x in range(0, W, 180):
+        d.line([(x, 100), (x, 700)], fill=(7, 8, 8), width=2)
+
+    # boiler, a fat cylinder with a pilot light
+    def boiler(dr, _i):
+        dr.rounded_rectangle([120, 250, 520, 720], radius=40, fill=(20, 22, 21, 255))
+        dr.rounded_rectangle([120, 250, 520, 720], radius=40, outline=(44, 46, 42, 255), width=5)
+        dr.rectangle([150, 380, 490, 400], fill=(10, 11, 10, 255))
+        dr.ellipse([280, 470, 340, 530], fill=(12, 12, 11, 255), outline=(70, 66, 58, 255), width=3)
+        dr.ellipse([302, 492, 318, 508], fill=(176, 86, 48, 255))
+        dr.line([(320, 250), (320, 110)], fill=(30, 30, 28, 255), width=18)
+        dr.line([(320, 110), (720, 110)], fill=(30, 30, 28, 255), width=14)
+
+    img = soft_shape(img, boiler, blur=1.2)
+
+    # fuse box with switches
+    def fuse(dr, _i):
+        dr.rectangle([820, 250, 1010, 470], fill=(18, 19, 17, 255))
+        dr.rectangle([820, 250, 1010, 470], outline=(56, 54, 46, 255), width=4)
+        for row in range(3):
+            for col in range(3):
+                dr.rectangle([840 + col * 54, 272 + row * 58, 878 + col * 54, 316 + row * 58], fill=(8, 9, 8, 255))
+                dr.rectangle([850 + col * 54, 280 + row * 58, 868 + col * 54, 300 + row * 58], fill=(62, 58, 50, 255))
+
+    img = soft_shape(img, fuse, blur=0.9)
+
+    # table and ledger
+    def ledger(dr, _i):
+        dr.rectangle([1060, 520, 1420, 570], fill=(42, 32, 22, 255))
+        dr.line([(1080, 570), (1070, 720)], fill=(20, 15, 11), width=9)
+        dr.line([(1400, 570), (1410, 720)], fill=(20, 15, 11), width=9)
+        dr.polygon([(1130, 486), (1330, 486), (1342, 522), (1118, 522)], fill=(92, 84, 68, 255))
+        dr.line([(1230, 488), (1230, 520)], fill=(56, 50, 42), width=2)
+
+    img = soft_shape(img, ledger, blur=0.8)
+
+    # heavy basement door
+    def door(dr, _i):
+        dr.rectangle([1440, 240, 1590, 700], fill=(10, 11, 11, 255))
+        dr.rectangle([1440, 240, 1590, 700], outline=(36, 40, 38, 255), width=5)
+        dr.rectangle([1452, 252, 1578, 688], fill=(14, 15, 15, 255))
+        dr.ellipse([1556, 450, 1572, 470], fill=(90, 80, 62, 255))
+        dr.line([(1448, 300), (1588, 300)], fill=(30, 33, 31), width=3)
+
+    img = soft_shape(img, door, blur=1.0)
+
+    def bulb(dr, _i, _c):
+        dr.ellipse([690, 110, 726, 150], fill=(190, 190, 160, 255))
+
+    img = add_glow(img, bulb, blur=70, intensity=0.32, color=(190, 190, 160, 255))
+
+    # pipes along the ceiling
+    def pipes(dr, _i):
+        dr.line([(0, 160), (900, 160)], fill=(24, 26, 24, 255), width=9)
+        dr.line([(0, 190), (700, 190)], fill=(20, 22, 20, 255), width=6)
+        for x in range(120, 900, 140):
+            dr.line([(x, 150), (x, 174)], fill=(40, 42, 38, 255), width=4)
+
+    img = soft_shape(img, pipes, blur=0.8)
+    return finish(img, seed=141, vig=1.0, grain=4.6, exposure=1.6)
+
+
 # ---------------------------------------------------------------------------
 # Photographs, icons, cursor, UI
 # ---------------------------------------------------------------------------
@@ -734,9 +1035,27 @@ def make_items():
         d.ellipse([58, 52, 70, 64], fill=(150, 142, 126, 255))
         d.polygon([(48, 90), (80, 90), (64, 66)], fill=(150, 142, 126, 255))
 
+    def cassette(d):
+        d.rounded_rectangle([22, 38, 106, 94], radius=5, fill=(48, 44, 40, 255), outline=bone, width=2)
+        d.rectangle([34, 50, 94, 70], fill=(206, 198, 180, 255))
+        d.ellipse([44, 54, 60, 70], fill=(30, 28, 26, 255))
+        d.ellipse([68, 54, 84, 70], fill=(30, 28, 26, 255))
+        d.line([(40, 80), (88, 80)], fill=red, width=2)
+        d.line([(40, 86), (72, 86)], fill=dim, width=2)
+
+    def floor_plan(d):
+        d.polygon([(28, 20), (100, 20), (100, 100), (28, 108)], fill=(188, 182, 166, 255))
+        d.line([(28, 20), (100, 20), (100, 100), (28, 108), (28, 20)], fill=(70, 66, 58), width=2)
+        d.line([(64, 20), (64, 66)], fill=(70, 66, 58), width=2)
+        d.line([(28, 66), (64, 66)], fill=(70, 66, 58), width=2)
+        d.line([(64, 80), (100, 80)], fill=(70, 66, 58), width=2)
+        d.line([(78, 80), (78, 100)], fill=(70, 66, 58), width=2)
+        d.ellipse([72, 88, 84, 96], fill=red)
+
     for nm, fn in [("phone.png", phone), ("key.png", key), ("polaroid.png", polaroid_icon),
                    ("pills.png", pills), ("note.png", note), ("crowbar.png", crowbar),
-                   ("candle.png", candle), ("photograph.png", photo)]:
+                   ("candle.png", candle), ("photograph.png", photo),
+                   ("cassette.png", cassette), ("floor_plan.png", floor_plan)]:
         item_icon(nm, fn)
 
 
@@ -760,6 +1079,11 @@ def main():
         "bathroom": bathroom,
         "corridor": corridor,
         "front_door": front_door,
+        "landing": landing,
+        "stairwell": stairwell,
+        "neighbor": neighbor,
+        "lift": lift,
+        "basement_landing": basement,
         "title": title_bg,
     }
     for name, fn in rooms.items():

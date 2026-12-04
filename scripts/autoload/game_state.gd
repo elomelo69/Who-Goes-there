@@ -8,6 +8,7 @@ extends Node
 signal flag_changed(key: String, value: Variant)
 signal inventory_changed(items: Array)
 signal sanity_changed(value: float)
+signal clock_changed(value: String)
 signal journal_changed(entries: Array)
 signal chapter_unlocked(chapter_id: String)
 signal ending_unlocked(ending_id: String)
@@ -29,6 +30,7 @@ var choices: Array[Dictionary] = []
 var journal: Array[Dictionary] = []
 var endings: Array[String] = []
 var playtime: float = 0.0
+var clock: String = "03:13"
 var autosave_enabled: bool = true
 var pending_ending: Dictionary = {}
 var last_room_name: String = ""
@@ -44,6 +46,7 @@ func reset_new_game() -> void:
 	# object and the source of the messages.
 	inventory.append("phone")
 	sanity = MAX_SANITY
+	clock = "03:13"
 	visited_nodes.clear()
 	visited_rooms.clear()
 	choices.clear()
@@ -53,6 +56,7 @@ func reset_new_game() -> void:
 	last_room_name = ""
 	inventory_changed.emit(inventory.duplicate())
 	sanity_changed.emit(sanity)
+	clock_changed.emit(clock)
 	journal_changed.emit(journal.duplicate())
 
 
@@ -105,6 +109,28 @@ func remove_item(item_id: String) -> bool:
 
 func has_item(item_id: String) -> bool:
 	return inventory.has(item_id)
+
+
+## Move to another chapter while keeping the current run (used when an ending
+## offers to continue into the next chapter). A fresh start should call
+## reset_new_game() first instead.
+func begin_chapter(next_chapter: String) -> void:
+	if next_chapter.is_empty():
+		return
+	chapter_id = next_chapter
+	node_id = ""
+	pending_ending = {}
+	if inventory.is_empty():
+		inventory.append("phone")
+		inventory_changed.emit(inventory.duplicate())
+
+
+func set_clock(value: String) -> void:
+	var next := value.strip_edges()
+	if next.is_empty() or next == clock:
+		return
+	clock = next
+	clock_changed.emit(clock)
 
 
 # ---------------------------------------------------------------------------
@@ -202,6 +228,7 @@ func serialize() -> Dictionary:
 		"journal": journal.duplicate(true),
 		"endings": endings.duplicate(),
 		"playtime": playtime,
+		"clock": clock,
 	}
 
 
@@ -221,9 +248,11 @@ func deserialize(data: Dictionary) -> void:
 	journal = _safe_dict_array(data.get("journal"))
 	endings = _safe_string_array(data.get("endings"))
 	playtime = maxf(0.0, float(data.get("playtime", 0.0)))
+	clock = str(data.get("clock", "03:13"))
 	pending_ending = {}
 	inventory_changed.emit(inventory.duplicate())
 	sanity_changed.emit(sanity)
+	clock_changed.emit(clock)
 	journal_changed.emit(journal.duplicate())
 
 

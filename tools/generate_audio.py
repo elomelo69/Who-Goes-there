@@ -454,6 +454,68 @@ def page_turn(seed=250):
 
 
 # ---------------------------------------------------------------------------
+# Stairwell chapter
+# ---------------------------------------------------------------------------
+
+def stairwell_hum(dur=20.0, seed=300):
+    t = time_axis(dur)
+    out = np.zeros_like(t)
+    for f, a in [(36.7, 0.26), (49.0, 0.16), (73.4, 0.10), (98.0, 0.05)]:
+        lfo = 0.75 + 0.25 * np.sin(2 * np.pi * (0.031 + f * 0.0003) * t + f * 0.7)
+        out += a * lfo * np.sin(2 * np.pi * f * t)
+    out += bandpass(pink(dur, seed), 90, 1600) * 0.10
+    # a pipe settles somewhere above
+    for k, at in enumerate([4.4, 11.2, 16.7]):
+        idx = int(at * SR)
+        seg = bandpass(white(0.9, seed + k), 300, 1400) * decay_env(int(0.9 * SR), 0.01, 0.22)
+        end = min(len(out), idx + len(seg))
+        out[idx:end] += seg[: end - idx] * 0.09
+    out = reverb(out, decay=1.6, mix=0.34, seed=seed + 3)
+    return loopify(out, 2.0)
+
+
+def fluorescent_buzz(dur=7.0, seed=310):
+    t = time_axis(dur)
+    out = np.zeros_like(t)
+    for f, a in [(100.0, 0.16), (200.0, 0.07), (300.0, 0.035)]:
+        out += a * np.sin(2 * np.pi * f * t + 0.3)
+    out *= 0.85 + 0.15 * np.sin(2 * np.pi * 7.3 * t)
+    crackle = bandpass(white(dur, seed), 1800, 7000) * 0.03
+    out += crackle
+    return loopify(out, 0.8)
+
+
+def neighbor_tv(dur=9.0, seed=320):
+    t = time_axis(dur)
+    static = bandpass(white(dur, seed), 500, 4200) * 0.12
+    # muffled, wordless voices under the static
+    voice = np.zeros_like(t)
+    for f, a in [(118.0, 0.05), (176.0, 0.03), (233.0, 0.02)]:
+        voice += a * np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 3.1 * t))
+    voice *= 0.5 + 0.5 * np.maximum(0.0, np.sin(2 * np.pi * 0.42 * t))
+    out = static + lowpass(voice, 900) * 0.8
+    out = reverb(out, decay=0.8, mix=0.2, seed=seed + 1)
+    return loopify(out, 1.0)
+
+
+def lift_chime(seed=330):
+    dur = 2.4
+    out = tone(880.0, dur, 0.22, tau=0.55) + tone(660.0, dur, 0.16, tau=0.7)
+    out[: int(0.02 * SR)] *= np.linspace(0, 1, int(0.02 * SR))
+    return out
+
+
+def pipe_knock(seed=340):
+    dur = 2.2
+    out = np.zeros(int(dur * SR))
+    for k, at in enumerate([0.0, 0.42, 1.55]):
+        idx = int(at * SR)
+        seg = bandpass(white(0.35, seed + k), 400, 2600) * decay_env(int(0.35 * SR), 0.002, 0.09)
+        seg += tone(196.0, 0.35, 0.16, tau=0.12)[: len(seg)]
+        end = min(len(out), idx + len(seg))
+        out[idx:end] += seg[: end - idx]
+    return out
+
 
 def main():
     write("ambience/room_drone.wav", room_drone(), peak=0.55, stereo_spread=0.011)
@@ -462,6 +524,9 @@ def main():
     write("ambience/wind_loop.wav", wind_loop(), peak=0.42, stereo_spread=0.009)
     write("ambience/fridge_hum.wav", fridge_hum(), peak=0.35)
     write("ambience/breathing.wav", breathing(), peak=0.4)
+    write("ambience/stairwell_hum.wav", stairwell_hum(), peak=0.5, stereo_spread=0.012)
+    write("ambience/fluorescent_buzz.wav", fluorescent_buzz(), peak=0.28)
+    write("ambience/neighbor_tv.wav", neighbor_tv(), peak=0.34, stereo_spread=0.018)
 
     write("music/prologue_theme.wav", room_drone(30.0, 33), peak=0.42, stereo_spread=0.02)
 
@@ -486,6 +551,8 @@ def main():
     write("sfx/phone_vibrate.wav", phone_vibrate(), peak=0.5)
     write("sfx/phone_ping.wav", phone_ping(), peak=0.5)
     write("sfx/phone_dial.wav", phone_dial(), peak=0.35)
+    write("sfx/lift_chime.wav", lift_chime(), peak=0.5)
+    write("sfx/pipe_knock.wav", pipe_knock(), peak=0.6)
 
     write("ui/hover.wav", ui_hover(), peak=0.35)
     write("ui/click.wav", ui_click(), peak=0.5)

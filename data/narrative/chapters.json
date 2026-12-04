@@ -15,8 +15,53 @@
 			"order": 2,
 			"title_key": "chapter.ch2.title",
 			"subtitle_key": "chapter.ch2.subtitle",
-			"coming_soon": true,
-			"unlocked": false
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_2.json",
+			"start": "ch2_landing_intro",
+			"start_room": "landing",
+			"clock": "03:33",
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "outcome_visitor"
+					},
+					"node": "ch2_arrive_visitor"
+				},
+				{
+					"requires": {
+						"flag": "outcome_visitor_armed"
+					},
+					"node": "ch2_arrive_armed"
+				},
+				{
+					"requires": {
+						"flag": "outcome_three_thirty_three"
+					},
+					"node": "ch2_arrive_three"
+				},
+				{
+					"requires": {
+						"flag": "outcome_voice"
+					},
+					"node": "ch2_arrive_voice"
+				},
+				{
+					"requires": {
+						"flag": "outcome_other_apartment"
+					},
+					"node": "ch2_arrive_other"
+				},
+				{
+					"requires": {
+						"flag": "outcome_dissolution"
+					},
+					"node": "ch2_arrive_dissolution"
+				},
+				{
+					"requires": {},
+					"node": "ch2_arrive_default"
+				}
+			]
 		},
 		{
 			"id": "chapter_3",

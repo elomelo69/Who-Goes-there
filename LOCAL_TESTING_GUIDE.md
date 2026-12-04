@@ -9,10 +9,10 @@ Everything below is done on your own machine. The project has no install script,
 ```bash
 git clone https://github.com/elomelo69/Who-Goes-there.git
 cd Who-Goes-there
-git checkout phase-1/game-foundation
+git checkout phase-2/the-stairwell
 ```
 
-`main` is intentionally untouched by Phase 1. The development branch is `phase-1/game-foundation`.
+`main` is intentionally untouched by Phases 1–2. The development branch is `phase-2/the-stairwell`, built directly on the completed Phase 1 branch.
 
 ---
 
@@ -85,9 +85,9 @@ godot --headless --path . tests/qa.tscn
 echo $?        # 0 = pass
 ```
 
-Expected: `QA SUMMARY: 632 checks, 0 failures`.
+Expected: `QA SUMMARY: 1009 checks, 0 failures`.
 
-The runner exercises the real autoloads and scenes, including scripted playthroughs of all six endings. It temporarily edits saves/settings and restores them before exiting. If you see a failure, the detail string names the exact node, room, asset or key.
+The runner exercises the real autoloads and scenes, including scripted playthroughs of all nine endings, all seven Chapter 2 entry routes, the story clock and the new rooms/items. It temporarily edits saves/settings and restores them before exiting. If you see a failure, the detail string names the exact node, room, asset or key.
 
 To inspect the machine-readable report:
 
@@ -107,7 +107,9 @@ The automated suite cannot judge presentation or feel. Please check these by han
 - [ ] Main menu: title, clock at 03:13, fog drift, flicker, numbered entries, save hint; Continue is disabled on a clean profile.
 - [ ] Every button has a clear hover and pressed state; the custom cursor is visible and changes over interactive elements.
 - [ ] The title does not clip at 1920×1080, 1600×900, 1280×720 and a narrow window (<1000 px).
-- [ ] All six room plates read clearly; nothing important sits outside the frame.
+- [ ] All eleven room plates read clearly; nothing important sits outside the frame.
+- [ ] Chapter 2 entry scene matches the prologue ending you just played.
+- [ ] The HUD clock reads 03:33 at the landing and 04:00 at the ledger.
 - [ ] Hotspots line up with visible objects (window, phone, mirror, door, etc.).
 - [ ] Dialogue panel is legible over every plate; speaker label and choice buttons do not overlap.
 - [ ] Typewriter reveal is smooth; click skips it without losing text.
@@ -227,6 +229,6 @@ Include:
 - the route and ending, or the exact hotspot/node,
 - the Godot version and OS,
 - the relevant lines from the console (Godot prints script errors with file and line),
-- whether the QA suite still reports 632/0.
+- whether the QA suite still reports 1009/0.
 
 Narrative or room data fixes usually live in `data/`, presentation fixes in `scripts/ui/` or `scripts/game/`, and engine behaviour in `scripts/autoload/`.

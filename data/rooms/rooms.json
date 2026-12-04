@@ -22,48 +22,106 @@
 				{
 					"id": "window",
 					"label_key": "hotspot.bedroom.window",
-					"rect": [0.07, 0.14, 0.33, 0.53],
-					"action": { "type": "inspect", "node": "bedroom_window" }
+					"rect": [
+						0.07,
+						0.14,
+						0.33,
+						0.53
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bedroom_window"
+					}
 				},
 				{
 					"id": "photos",
 					"label_key": "hotspot.bedroom.photos",
-					"rect": [0.545, 0.20, 0.235, 0.17],
-					"action": { "type": "inspect", "node": "bedroom_photos" }
+					"rect": [
+						0.545,
+						0.2,
+						0.235,
+						0.17
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bedroom_photos"
+					}
 				},
 				{
 					"id": "bed",
 					"label_key": "hotspot.bedroom.bed",
-					"rect": [0.55, 0.50, 0.42, 0.36],
-					"action": { "type": "inspect", "node": "bedroom_bed" }
+					"rect": [
+						0.55,
+						0.5,
+						0.42,
+						0.36
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bedroom_bed"
+					}
 				},
 				{
 					"id": "phone",
 					"label_key": "hotspot.bedroom.phone",
-					"rect": [0.428, 0.59, 0.06, 0.08],
-					"action": { "type": "phone" }
+					"rect": [
+						0.428,
+						0.59,
+						0.06,
+						0.08
+					],
+					"action": {
+						"type": "phone"
+					}
 				},
 				{
 					"id": "clock",
 					"label_key": "hotspot.bedroom.clock",
-					"rect": [0.365, 0.66, 0.13, 0.15],
-					"action": { "type": "inspect", "node": "bedroom_clock" }
+					"rect": [
+						0.365,
+						0.66,
+						0.13,
+						0.15
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bedroom_clock"
+					}
 				},
 				{
 					"id": "wardrobe",
 					"label_key": "hotspot.bedroom.wardrobe",
-					"rect": [0.005, 0.30, 0.055, 0.36],
-					"action": { "type": "inspect", "node": "bedroom_wardrobe" }
+					"rect": [
+						0.005,
+						0.3,
+						0.055,
+						0.36
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bedroom_wardrobe"
+					}
 				},
 				{
 					"id": "door",
 					"label_key": "hotspot.bedroom.door",
-					"rect": [0.432, 0.325, 0.105, 0.42],
-					"action": { "type": "go", "room": "corridor" }
+					"rect": [
+						0.432,
+						0.325,
+						0.105,
+						0.42
+					],
+					"action": {
+						"type": "go",
+						"room": "corridor"
+					}
 				}
 			],
 			"exits": [
-				{ "label_key": "room.corridor", "room": "corridor" }
+				{
+					"label_key": "room.corridor",
+					"room": "corridor"
+				}
 			]
 		},
 		"living_room": {
@@ -74,50 +132,107 @@
 			"enter": {
 				"flag_inc": "visits_living_room",
 				"nodes": [
-					{ "node": "living_entry", "once": true }
+					{
+						"node": "living_entry",
+						"once": true
+					}
 				]
 			},
 			"hotspots": [
 				{
 					"id": "tv",
 					"label_key": "hotspot.living.tv",
-					"rect": [0.04, 0.42, 0.235, 0.38],
-					"action": { "type": "inspect", "node": "living_tv" }
+					"rect": [
+						0.04,
+						0.42,
+						0.235,
+						0.38
+					],
+					"action": {
+						"type": "inspect",
+						"node": "living_tv"
+					}
 				},
 				{
 					"id": "window",
 					"label_key": "hotspot.living.window",
-					"rect": [0.32, 0.14, 0.32, 0.49],
-					"action": { "type": "inspect", "node": "living_window" }
+					"rect": [
+						0.32,
+						0.14,
+						0.32,
+						0.49
+					],
+					"action": {
+						"type": "inspect",
+						"node": "living_window"
+					}
 				},
 				{
 					"id": "photos",
 					"label_key": "hotspot.living.photos",
-					"rect": [0.675, 0.18, 0.30, 0.19],
-					"action": { "type": "inspect", "node": "living_photos" }
+					"rect": [
+						0.675,
+						0.18,
+						0.3,
+						0.19
+					],
+					"action": {
+						"type": "inspect",
+						"node": "living_photos"
+					}
 				},
 				{
 					"id": "sofa",
 					"label_key": "hotspot.living.sofa",
-					"rect": [0.63, 0.52, 0.36, 0.30],
-					"action": { "type": "inspect", "node": "living_sofa" }
+					"rect": [
+						0.63,
+						0.52,
+						0.36,
+						0.3
+					],
+					"action": {
+						"type": "inspect",
+						"node": "living_sofa"
+					}
 				},
 				{
 					"id": "lamp",
 					"label_key": "hotspot.living.lamp",
-					"rect": [0.935, 0.37, 0.06, 0.36],
-					"action": { "type": "inspect", "node": "living_lamp" }
+					"rect": [
+						0.935,
+						0.37,
+						0.06,
+						0.36
+					],
+					"action": {
+						"type": "inspect",
+						"node": "living_lamp"
+					}
 				},
 				{
 					"id": "record",
 					"label_key": "hotspot.living.record",
-					"rect": [0.55, 0.86, 0.14, 0.10],
-					"action": { "type": "inspect", "node": "living_record" }
+					"rect": [
+						0.55,
+						0.86,
+						0.14,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "living_record"
+					}
 				}
 			],
 			"exits": [
-				{ "label_key": "room.corridor", "room": "corridor" },
-				{ "label_key": "room.kitchen", "room": "kitchen" }
+				{
+					"label_key": "room.corridor",
+					"room": "corridor"
+				},
+				{
+					"label_key": "room.kitchen",
+					"room": "kitchen"
+				}
 			]
 		},
 		"kitchen": {
@@ -127,44 +242,93 @@
 			"enter": {
 				"flag_inc": "visits_kitchen",
 				"nodes": [
-					{ "node": "kitchen_entry", "once": true }
+					{
+						"node": "kitchen_entry",
+						"once": true
+					}
 				]
 			},
 			"hotspots": [
 				{
 					"id": "fridge",
 					"label_key": "hotspot.kitchen.fridge",
-					"rect": [0.03, 0.33, 0.20, 0.56],
-					"action": { "type": "inspect", "node": "kitchen_fridge" }
+					"rect": [
+						0.03,
+						0.33,
+						0.2,
+						0.56
+					],
+					"action": {
+						"type": "inspect",
+						"node": "kitchen_fridge"
+					}
 				},
 				{
 					"id": "drawer",
 					"label_key": "hotspot.kitchen.drawer",
-					"rect": [0.235, 0.61, 0.14, 0.10],
-					"action": { "type": "inspect", "node": "kitchen_drawer" }
+					"rect": [
+						0.235,
+						0.61,
+						0.14,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "kitchen_drawer"
+					}
 				},
 				{
 					"id": "sink",
 					"label_key": "hotspot.kitchen.sink",
-					"rect": [0.585, 0.60, 0.17, 0.11],
-					"action": { "type": "inspect", "node": "kitchen_sink" }
+					"rect": [
+						0.585,
+						0.6,
+						0.17,
+						0.11
+					],
+					"action": {
+						"type": "inspect",
+						"node": "kitchen_sink"
+					}
 				},
 				{
 					"id": "mugs",
 					"label_key": "hotspot.kitchen.mugs",
-					"rect": [0.805, 0.555, 0.10, 0.07],
-					"action": { "type": "inspect", "node": "kitchen_mugs" }
+					"rect": [
+						0.805,
+						0.555,
+						0.1,
+						0.07
+					],
+					"action": {
+						"type": "inspect",
+						"node": "kitchen_mugs"
+					}
 				},
 				{
 					"id": "bulb",
 					"label_key": "hotspot.kitchen.bulb",
-					"rect": [0.53, 0.15, 0.04, 0.05],
-					"action": { "type": "inspect", "node": "kitchen_bulb" }
+					"rect": [
+						0.53,
+						0.15,
+						0.04,
+						0.05
+					],
+					"action": {
+						"type": "inspect",
+						"node": "kitchen_bulb"
+					}
 				}
 			],
 			"exits": [
-				{ "label_key": "room.living_room", "room": "living_room" },
-				{ "label_key": "room.corridor", "room": "corridor" }
+				{
+					"label_key": "room.living_room",
+					"room": "living_room"
+				},
+				{
+					"label_key": "room.corridor",
+					"room": "corridor"
+				}
 			]
 		},
 		"bathroom": {
@@ -174,37 +338,75 @@
 			"enter": {
 				"flag_inc": "visits_bathroom",
 				"nodes": [
-					{ "node": "bathroom_entry", "once": true }
+					{
+						"node": "bathroom_entry",
+						"once": true
+					}
 				]
 			},
 			"hotspots": [
 				{
 					"id": "mirror",
 					"label_key": "hotspot.bathroom.mirror",
-					"rect": [0.295, 0.165, 0.335, 0.46],
-					"action": { "type": "inspect", "node": "bathroom_mirror" }
+					"rect": [
+						0.295,
+						0.165,
+						0.335,
+						0.46
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bathroom_mirror"
+					}
 				},
 				{
 					"id": "cabinet",
 					"label_key": "hotspot.bathroom.cabinet",
-					"rect": [0.585, 0.52, 0.14, 0.07],
-					"action": { "type": "inspect", "node": "bathroom_cabinet" }
+					"rect": [
+						0.585,
+						0.52,
+						0.14,
+						0.07
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bathroom_cabinet"
+					}
 				},
 				{
 					"id": "tub",
 					"label_key": "hotspot.bathroom.tub",
-					"rect": [0.68, 0.60, 0.30, 0.30],
-					"action": { "type": "inspect", "node": "bathroom_tub" }
+					"rect": [
+						0.68,
+						0.6,
+						0.3,
+						0.3
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bathroom_tub"
+					}
 				},
 				{
 					"id": "tap",
 					"label_key": "hotspot.bathroom.tap",
-					"rect": [0.455, 0.555, 0.06, 0.10],
-					"action": { "type": "inspect", "node": "bathroom_tap" }
+					"rect": [
+						0.455,
+						0.555,
+						0.06,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "bathroom_tap"
+					}
 				}
 			],
 			"exits": [
-				{ "label_key": "room.corridor", "room": "corridor" }
+				{
+					"label_key": "room.corridor",
+					"room": "corridor"
+				}
 			]
 		},
 		"corridor": {
@@ -215,16 +417,29 @@
 			"enter": {
 				"flag_inc": "visits_corridor",
 				"nodes": [
-					{ "node": "corridor_entry", "once": true },
+					{
+						"node": "corridor_entry",
+						"once": true
+					},
 					{
 						"node": "corridor_shift",
 						"once": true,
-						"requires": { "flag": { "key": "visits_corridor", "value": 4 } }
+						"requires": {
+							"flag": {
+								"key": "visits_corridor",
+								"value": 4
+							}
+						}
 					},
 					{
 						"node": "corridor_breathe",
 						"once": true,
-						"requires": { "flag": { "key": "visits_corridor", "value": 7 } }
+						"requires": {
+							"flag": {
+								"key": "visits_corridor",
+								"value": 7
+							}
+						}
 					}
 				]
 			},
@@ -232,50 +447,114 @@
 				{
 					"id": "front_door",
 					"label_key": "hotspot.corridor.front_door",
-					"rect": [0.435, 0.345, 0.13, 0.40],
-					"action": { "type": "go", "room": "front_door" }
+					"rect": [
+						0.435,
+						0.345,
+						0.13,
+						0.4
+					],
+					"action": {
+						"type": "go",
+						"room": "front_door"
+					}
 				},
 				{
 					"id": "light",
 					"label_key": "hotspot.corridor.light",
-					"rect": [0.225, 0.255, 0.04, 0.06],
-					"action": { "type": "inspect", "node": "corridor_light" }
+					"rect": [
+						0.225,
+						0.255,
+						0.04,
+						0.06
+					],
+					"action": {
+						"type": "inspect",
+						"node": "corridor_light"
+					}
 				},
 				{
 					"id": "clock",
 					"label_key": "hotspot.corridor.clock",
-					"rect": [0.795, 0.235, 0.06, 0.10],
-					"action": { "type": "inspect", "node": "corridor_clock" }
+					"rect": [
+						0.795,
+						0.235,
+						0.06,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "corridor_clock"
+					}
 				},
 				{
 					"id": "bedroom_door",
 					"label_key": "room.bedroom",
-					"rect": [0.035, 0.30, 0.11, 0.52],
-					"action": { "type": "go", "room": "bedroom" }
+					"rect": [
+						0.035,
+						0.3,
+						0.11,
+						0.52
+					],
+					"action": {
+						"type": "go",
+						"room": "bedroom"
+					}
 				},
 				{
 					"id": "living_door",
 					"label_key": "room.living_room",
-					"rect": [0.175, 0.35, 0.09, 0.45],
-					"action": { "type": "go", "room": "living_room" }
+					"rect": [
+						0.175,
+						0.35,
+						0.09,
+						0.45
+					],
+					"action": {
+						"type": "go",
+						"room": "living_room"
+					}
 				},
 				{
 					"id": "bathroom_door",
 					"label_key": "room.bathroom",
-					"rect": [0.745, 0.35, 0.09, 0.45],
-					"action": { "type": "go", "room": "bathroom" }
+					"rect": [
+						0.745,
+						0.35,
+						0.09,
+						0.45
+					],
+					"action": {
+						"type": "go",
+						"room": "bathroom"
+					}
 				},
 				{
 					"id": "kitchen_door",
 					"label_key": "room.kitchen",
-					"rect": [0.865, 0.30, 0.10, 0.52],
-					"action": { "type": "go", "room": "kitchen" }
+					"rect": [
+						0.865,
+						0.3,
+						0.1,
+						0.52
+					],
+					"action": {
+						"type": "go",
+						"room": "kitchen"
+					}
 				},
 				{
 					"id": "service_door",
 					"label_key": "hotspot.corridor.service_door",
-					"rect": [0.94, 0.55, 0.055, 0.35],
-					"action": { "type": "inspect", "node": "corridor_service_door" }
+					"rect": [
+						0.94,
+						0.55,
+						0.055,
+						0.35
+					],
+					"action": {
+						"type": "inspect",
+						"node": "corridor_service_door"
+					}
 				}
 			],
 			"exits": []
@@ -288,43 +567,563 @@
 			"enter": {
 				"flag_inc": "visits_front_door",
 				"nodes": [
-					{ "node": "front_door_entry", "once": true }
+					{
+						"node": "front_door_entry",
+						"once": true
+					}
 				]
 			},
 			"hotspots": [
 				{
 					"id": "peephole",
 					"label_key": "hotspot.door.peephole",
-					"rect": [0.485, 0.36, 0.035, 0.055],
-					"action": { "type": "inspect", "node": "door_peephole" }
+					"rect": [
+						0.485,
+						0.36,
+						0.035,
+						0.055
+					],
+					"action": {
+						"type": "inspect",
+						"node": "door_peephole"
+					}
 				},
 				{
 					"id": "locks",
 					"label_key": "hotspot.door.locks",
-					"rect": [0.24, 0.315, 0.045, 0.175],
-					"action": { "type": "inspect", "node": "door_locks" }
+					"rect": [
+						0.24,
+						0.315,
+						0.045,
+						0.175
+					],
+					"action": {
+						"type": "inspect",
+						"node": "door_locks"
+					}
 				},
 				{
 					"id": "chain",
 					"label_key": "hotspot.door.chain",
-					"rect": [0.695, 0.34, 0.06, 0.11],
-					"action": { "type": "inspect", "node": "door_chain" }
+					"rect": [
+						0.695,
+						0.34,
+						0.06,
+						0.11
+					],
+					"action": {
+						"type": "inspect",
+						"node": "door_chain"
+					}
 				},
 				{
 					"id": "handle",
 					"label_key": "hotspot.door.handle",
-					"rect": [0.47, 0.52, 0.07, 0.06],
-					"action": { "type": "inspect", "node": "door_handle" }
+					"rect": [
+						0.47,
+						0.52,
+						0.07,
+						0.06
+					],
+					"action": {
+						"type": "inspect",
+						"node": "door_handle"
+					}
 				},
 				{
 					"id": "floor_light",
 					"label_key": "hotspot.door.floor_light",
-					"rect": [0.22, 0.90, 0.56, 0.06],
-					"action": { "type": "inspect", "node": "door_floor_light" }
+					"rect": [
+						0.22,
+						0.9,
+						0.56,
+						0.06
+					],
+					"action": {
+						"type": "inspect",
+						"node": "door_floor_light"
+					}
 				}
 			],
 			"exits": [
-				{ "label_key": "room.corridor", "room": "corridor" }
+				{
+					"label_key": "room.corridor",
+					"room": "corridor"
+				}
+			]
+		},
+		"landing": {
+			"name_key": "room.landing",
+			"background": "res://assets/textures/rooms/landing.png",
+			"ambience": "res://assets/audio/ambience/stairwell_hum.wav",
+			"weather": "rain",
+			"enter": {
+				"flag_inc": "visits_landing",
+				"nodes": [
+					{
+						"node": "ch2_landing_arrival",
+						"once": true
+					}
+				]
+			},
+			"hotspots": [
+				{
+					"id": "apartment_door",
+					"label_key": "hotspot.landing.apartment",
+					"rect": [
+						0.055,
+						0.275,
+						0.155,
+						0.49
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_door_4a"
+					}
+				},
+				{
+					"id": "stairs",
+					"label_key": "hotspot.landing.stairs",
+					"rect": [
+						0.245,
+						0.37,
+						0.16,
+						0.41
+					],
+					"action": {
+						"type": "go",
+						"room": "stairwell"
+					}
+				},
+				{
+					"id": "notice",
+					"label_key": "hotspot.landing.notice",
+					"rect": [
+						0.43,
+						0.33,
+						0.12,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_notice"
+					}
+				},
+				{
+					"id": "neighbor_door",
+					"label_key": "hotspot.landing.neighbor",
+					"rect": [
+						0.72,
+						0.265,
+						0.15,
+						0.5
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_neighbor_door"
+					}
+				},
+				{
+					"id": "lift",
+					"label_key": "hotspot.landing.lift",
+					"rect": [
+						0.888,
+						0.3,
+						0.1,
+						0.47
+					],
+					"action": {
+						"type": "go",
+						"room": "lift"
+					}
+				},
+				{
+					"id": "light",
+					"label_key": "hotspot.landing.light",
+					"rect": [
+						0.45,
+						0.05,
+						0.1,
+						0.09
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_landing_light"
+					}
+				},
+				{
+					"id": "damp",
+					"label_key": "hotspot.landing.damp",
+					"rect": [
+						0.32,
+						0.78,
+						0.2,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_damp"
+					}
+				}
+			],
+			"exits": [
+				{
+					"label_key": "room.stairwell",
+					"room": "stairwell"
+				},
+				{
+					"label_key": "room.lift",
+					"room": "lift"
+				},
+				{
+					"label_key": "room.neighbor",
+					"room": "neighbor"
+				}
+			]
+		},
+		"stairwell": {
+			"name_key": "room.stairwell",
+			"background": "res://assets/textures/rooms/stairwell.png",
+			"ambience": "res://assets/audio/ambience/stairwell_hum.wav",
+			"weather": "rain",
+			"enter": {
+				"flag_inc": "visits_stairwell",
+				"nodes": [
+					{
+						"node": "ch2_stair_intro",
+						"once": true
+					}
+				]
+			},
+			"hotspots": [
+				{
+					"id": "descend",
+					"label_key": "hotspot.stairwell.descend",
+					"rect": [
+						0.3,
+						0.62,
+						0.22,
+						0.25
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_descend"
+					}
+				},
+				{
+					"id": "sign",
+					"label_key": "hotspot.stairwell.sign",
+					"rect": [
+						0.55,
+						0.2,
+						0.09,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_floor_sign"
+					}
+				},
+				{
+					"id": "pipe",
+					"label_key": "hotspot.stairwell.pipe",
+					"rect": [
+						0.7,
+						0.38,
+						0.1,
+						0.42
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_pipe"
+					}
+				},
+				{
+					"id": "window",
+					"label_key": "hotspot.stairwell.window",
+					"rect": [
+						0.47,
+						0.1,
+						0.16,
+						0.22
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_stair_window"
+					}
+				},
+				{
+					"id": "up",
+					"label_key": "hotspot.stairwell.up",
+					"rect": [
+						0.03,
+						0.3,
+						0.1,
+						0.45
+					],
+					"action": {
+						"type": "go",
+						"room": "landing"
+					}
+				}
+			],
+			"exits": [
+				{
+					"label_key": "room.landing",
+					"room": "landing"
+				},
+				{
+					"label_key": "room.basement_landing",
+					"room": "basement_landing"
+				}
+			]
+		},
+		"neighbor": {
+			"name_key": "room.neighbor",
+			"background": "res://assets/textures/rooms/neighbor.png",
+			"ambience": "res://assets/audio/ambience/neighbor_tv.wav",
+			"enter": {
+				"flag_inc": "visits_neighbor",
+				"nodes": [
+					{
+						"node": "ch2_neighbor_intro",
+						"once": true
+					}
+				]
+			},
+			"hotspots": [
+				{
+					"id": "tv",
+					"label_key": "hotspot.neighbor.tv",
+					"rect": [
+						0.05,
+						0.4,
+						0.24,
+						0.32
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_neighbor_tv"
+					}
+				},
+				{
+					"id": "photos",
+					"label_key": "hotspot.neighbor.photos",
+					"rect": [
+						0.42,
+						0.22,
+						0.28,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_neighbor_photos"
+					}
+				},
+				{
+					"id": "cassette",
+					"label_key": "hotspot.neighbor.cassette",
+					"rect": [
+						0.75,
+						0.54,
+						0.15,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_cassette"
+					}
+				},
+				{
+					"id": "phone",
+					"label_key": "hotspot.neighbor.phone",
+					"rect": [
+						0.88,
+						0.3,
+						0.07,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_neighbor_phone"
+					}
+				},
+				{
+					"id": "window",
+					"label_key": "hotspot.neighbor.window",
+					"rect": [
+						0.75,
+						0.13,
+						0.18,
+						0.33
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_neighbor_window"
+					}
+				}
+			],
+			"exits": [
+				{
+					"label_key": "room.landing",
+					"room": "landing"
+				}
+			]
+		},
+		"lift": {
+			"name_key": "room.lift",
+			"background": "res://assets/textures/rooms/lift.png",
+			"ambience": "res://assets/audio/ambience/fluorescent_buzz.wav",
+			"enter": {
+				"flag_inc": "visits_lift",
+				"nodes": [
+					{
+						"node": "ch2_lift_intro",
+						"once": true
+					}
+				]
+			},
+			"hotspots": [
+				{
+					"id": "panel",
+					"label_key": "hotspot.lift.panel",
+					"rect": [
+						0.13,
+						0.37,
+						0.08,
+						0.32
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_lift_panel"
+					}
+				},
+				{
+					"id": "mirror",
+					"label_key": "hotspot.lift.mirror",
+					"rect": [
+						0.61,
+						0.2,
+						0.29,
+						0.6
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_lift_mirror"
+					}
+				}
+			],
+			"exits": [
+				{
+					"label_key": "room.landing",
+					"room": "landing"
+				}
+			]
+		},
+		"basement_landing": {
+			"name_key": "room.basement_landing",
+			"background": "res://assets/textures/rooms/basement_landing.png",
+			"ambience": "res://assets/audio/ambience/room_drone.wav",
+			"enter": {
+				"flag_inc": "visits_basement",
+				"nodes": [
+					{
+						"node": "ch2_basement_intro",
+						"once": true
+					}
+				]
+			},
+			"hotspots": [
+				{
+					"id": "boiler",
+					"label_key": "hotspot.basement.boiler",
+					"rect": [
+						0.07,
+						0.27,
+						0.26,
+						0.53
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_boiler"
+					}
+				},
+				{
+					"id": "fuse",
+					"label_key": "hotspot.basement.fuse",
+					"rect": [
+						0.51,
+						0.27,
+						0.12,
+						0.25
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_fuse"
+					}
+				},
+				{
+					"id": "ledger",
+					"label_key": "hotspot.basement.ledger",
+					"rect": [
+						0.66,
+						0.55,
+						0.23,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_ledger"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.basement.door",
+					"rect": [
+						0.9,
+						0.26,
+						0.09,
+						0.52
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_basement_door"
+					}
+				},
+				{
+					"id": "pipes",
+					"label_key": "hotspot.basement.pipes",
+					"rect": [
+						0.2,
+						0.12,
+						0.45,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch2_pipes"
+					}
+				},
+				{
+					"id": "up",
+					"label_key": "hotspot.basement.up",
+					"rect": [
+						0.0,
+						0.55,
+						0.06,
+						0.35
+					],
+					"action": {
+						"type": "go",
+						"room": "stairwell"
+					}
+				}
+			],
+			"exits": [
+				{
+					"label_key": "room.stairwell",
+					"room": "stairwell"
+				}
 			]
 		}
 	}

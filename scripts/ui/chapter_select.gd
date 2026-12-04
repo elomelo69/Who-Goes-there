@@ -183,7 +183,12 @@ func _refresh() -> void:
 	_confirm_yes.text = Loc.t("menu.replace").to_upper()
 	_confirm_no.text = Loc.t("menu.cancel").to_upper()
 
-	var ids := Narrative.ending_ids("prologue")
+	var ids: Array[String] = []
+	for chapter: Dictionary in Narrative.get_chapters():
+		if chapter.has("file"):
+			for ending_id: String in Narrative.ending_ids(str(chapter.get("id", ""))):
+				if not ids.has(ending_id):
+					ids.append(ending_id)
 	var found := 0
 	for ending_id: String in ids:
 		if GameState.endings.has(ending_id):

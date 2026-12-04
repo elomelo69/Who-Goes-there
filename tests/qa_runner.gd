@@ -89,6 +89,8 @@ func _run_all() -> void:
 	_test_settings()
 	await _test_audio()
 	_test_playthroughs()
+	_test_chapter_two()
+	_test_chapter_two_playthroughs()
 	await _test_game_scene()
 	_test_navigation()
 
@@ -323,9 +325,16 @@ func _test_data_integrity() -> void:
 	var start := str((prologue as Dictionary).get("start", ""))
 	_check("start node exists", nodes.has(start), start)
 
+	var all_known_nodes: Dictionary = nodes.duplicate()
+	var extra_chapter: Variant = _load_json("res://data/narrative/chapter_2.json")
+	if typeof(extra_chapter) == TYPE_DICTIONARY:
+		var extra_nodes: Variant = (extra_chapter as Dictionary).get("nodes", {})
+		if typeof(extra_nodes) == TYPE_DICTIONARY:
+			for extra_id: String in (extra_nodes as Dictionary):
+				all_known_nodes[extra_id] = true
 	var missing_hotspots: Array[String] = []
 	for target: String in hotspot_nodes:
-		if not nodes.has(target):
+		if not all_known_nodes.has(target):
 			missing_hotspots.append(target)
 	_check("hotspot inspect destinations resolve", missing_hotspots.is_empty(), str(missing_hotspots.slice(0, 8)))
 
@@ -443,7 +452,7 @@ func _test_data_integrity() -> void:
 	for root: String in roots:
 		if nodes.has(root):
 			queue.append(root)
-		else:
+		elif not all_known_nodes.has(root):
 			broken.append("root node missing: " + root)
 	while not queue.is_empty():
 		var current: String = queue.pop_front()
@@ -637,6 +646,7 @@ func _test_save_load() -> void:
 	GameState.chapter_id = "prologue"
 	GameState.node_id = "corridor_entry"
 	GameState.room_id = "corridor"
+	GameState.clock = "03:41"
 	_check("save writes file", SaveManager.save_game(path, false))
 	_check("save file exists", FileAccess.file_exists(path))
 
@@ -647,6 +657,7 @@ func _test_save_load() -> void:
 	_check("loaded item", GameState.has_item("crowbar"))
 	_check("loaded sanity", is_equal_approx(GameState.sanity, 61.0))
 	_check_eq("loaded node", GameState.node_id, "corridor_entry")
+	_check_eq("loaded clock", GameState.clock, "03:41")
 	_check_eq("loaded journal", GameState.journal.size(), 1)
 	var summary := SaveManager.get_save_summary(path)
 	_check("summary reports save", bool(summary.get("exists", false)))
@@ -853,6 +864,222 @@ func _test_playthroughs() -> void:
 	_check_gt("distinct endings exercised", float(Narrative.ending_ids("prologue").size()), 4.0)
 
 
+
+
+# ---------------------------------------------------------------------------
+# Chapter Two
+# ---------------------------------------------------------------------------
+
+func _test_chapter_two() -> void:
+	_begin_suite("chapter_two")
+	var chapter: Dictionary = Narrative.get_chapter("chapter_2")
+	_check("chapter 2 is registered", not chapter.is_empty())
+	_check("chapter 2 has a file", FileAccess.file_exists(str(chapter.get("file", ""))))
+	var raw: Variant = _load_json(str(chapter.get("file", "")))
+	if not _check("chapter 2 data loads", typeof(raw) == TYPE_DICTIONARY):
+		return
+	var data: Dictionary = raw
+	var nodes: Dictionary = data.get("nodes", {})
+	var start := str(data.get("start", ""))
+	_check_gt("chapter 2 node count", float(nodes.size()), 69.0)
+	_check("chapter 2 start resolves", nodes.has(start), start)
+	_check_eq("chapter 2 start room", str(data.get("start_room", "")), "landing")
+	_check_eq("chapter 2 clock", str(chapter.get("clock", "")), "03:33")
+
+	var rooms_data: Variant = _load_json(ROOMS_PATH)
+	var items_data: Variant = _load_json(ITEMS_PATH)
+	var rooms: Dictionary = (rooms_data as Dictionary).get("rooms", {})
+	var items: Dictionary = (items_data as Dictionary).get("items", {})
+	_check("floor plan item exists", items.has("floor_plan"))
+	_check("cassette item exists", items.has("cassette"))
+	var registry: Array = ((_load_json(CHAPTERS_PATH) as Dictionary).get("chapters", []) as Array)
+
+	var broken: Array[String] = []
+	var problems: Array[String] = []
+	for node_id: String in nodes:
+		var node: Dictionary = nodes[node_id]
+		var node_type := str(node.get("type", "narration"))
+		_check("ch2 node %s type valid" % node_id, node_type in ["narration", "dialogue", "choice", "ending", "auto"])
+		if node_type != "ending":
+			_check("ch2 node %s has text" % node_id, node.has("text"))
+		if node.has("next") and not str(node["next"]).is_empty() and not nodes.has(str(node["next"])):
+			broken.append("%s.next=%s" % [node_id, str(node["next"])])
+		if node.has("clock") and str(node["clock"]).is_empty():
+			problems.append("%s has empty clock" % node_id)
+		var choices: Variant = node.get("choices", [])
+		if typeof(choices) == TYPE_ARRAY:
+			for i in (choices as Array).size():
+				var choice: Variant = (choices as Array)[i]
+				if typeof(choice) != TYPE_DICTIONARY:
+					continue
+				var c: Dictionary = choice
+				var target := str(c.get("next", ""))
+				if target.is_empty():
+					continue
+				if not nodes.has(target):
+					broken.append("%s.choice[%d].next=%s" % [node_id, i, target])
+				if c.has("requires"):
+					_validate_condition(c["requires"], node_id, items, problems)
+		if node.has("effects"):
+			_validate_effects(node["effects"], node_id, items, rooms, problems, [])
+		if node.has("ending"):
+			var ending: Variant = node["ending"]
+			if typeof(ending) != TYPE_DICTIONARY:
+				broken.append("%s ending malformed" % node_id)
+			else:
+				var e: Dictionary = ending
+				if str(e.get("id", "")).is_empty() or not e.has("title") or not e.has("epilogue"):
+					broken.append("%s ending incomplete" % node_id)
+				for unlock: Variant in e.get("unlocks", []):
+					if _chapter_by_id(registry, str(unlock)).is_empty():
+						broken.append("%s unlocks unknown chapter" % node_id)
+	_check("ch2 edges resolve", broken.is_empty(), str(broken.slice(0, 8)))
+	_check("ch2 conditions and effects valid", problems.is_empty(), str(problems.slice(0, 8)))
+
+	var routes: Variant = chapter.get("entry_routes", [])
+	_check_eq("ch2 entry route count", (routes as Array).size(), 7)
+	var route_nodes: Array[String] = []
+	var has_default := false
+	if typeof(routes) == TYPE_ARRAY:
+		for route: Variant in routes:
+			if typeof(route) != TYPE_DICTIONARY:
+				continue
+			var r: Dictionary = route
+			var target := str(r.get("node", ""))
+			route_nodes.append(target)
+			_check("ch2 route target %s" % target, nodes.has(target))
+			if typeof(r.get("requires")) == TYPE_DICTIONARY and (r.get("requires") as Dictionary).is_empty():
+				has_default = true
+	_check("ch2 has a default entry route", has_default)
+
+	var rooms_used := {str(data.get("start_room", "")): true}
+	for node_id: String in nodes:
+		var node: Dictionary = nodes[node_id]
+		if node.has("room"):
+			rooms_used[str(node["room"])] = true
+	for room_id: String in rooms_used:
+		_check("ch2 room %s exists" % room_id, rooms.has(room_id))
+
+	var roots := {start: true}
+	for route_node: String in route_nodes:
+		roots[route_node] = true
+	for room_id: String in rooms_used:
+		var room: Dictionary = rooms.get(room_id, {})
+		var enter: Variant = room.get("enter", {})
+		if typeof(enter) == TYPE_DICTIONARY:
+			for event: Variant in (enter as Dictionary).get("nodes", []):
+				if typeof(event) == TYPE_DICTIONARY:
+					roots[str((event as Dictionary).get("node", ""))] = true
+		for hotspot: Variant in room.get("hotspots", []):
+			if typeof(hotspot) != TYPE_DICTIONARY:
+				continue
+			var action: Variant = (hotspot as Dictionary).get("action", {})
+			if typeof(action) == TYPE_DICTIONARY and str((action as Dictionary).get("type", "")) == "inspect":
+				roots[str((action as Dictionary).get("node", ""))] = true
+	var seen := {}
+	var queue: Array[String] = []
+	for root: String in roots:
+		if nodes.has(root):
+			queue.append(root)
+	while not queue.is_empty():
+		var current: String = queue.pop_front()
+		if seen.has(current):
+			continue
+		seen[current] = true
+		var node: Dictionary = nodes[current]
+		if nodes.has(str(node.get("next", ""))):
+			queue.append(str(node["next"]))
+		for choice: Variant in node.get("choices", []):
+			if typeof(choice) == TYPE_DICTIONARY:
+				var target := str((choice as Dictionary).get("next", ""))
+				if nodes.has(target):
+					queue.append(target)
+	var unreachable: Array[String] = []
+	for node_id: String in nodes:
+		if not seen.has(node_id):
+			unreachable.append(node_id)
+	_check("all chapter 2 nodes reachable", unreachable.is_empty(), str(unreachable))
+	_check_gt("chapter 2 reached nodes", float(seen.size()), 80.0)
+
+	var ending_ids: Array[String] = Narrative.ending_ids("chapter_2")
+	_check_eq("chapter 2 ending count", ending_ids.size(), 3)
+	for expected: String in ["ch2_signed", "ch2_erased", "ch2_below"]:
+		_check("chapter 2 ending %s" % expected, ending_ids.has(expected))
+	_check_eq("ledger clock", str((nodes["ch2_ledger"] as Dictionary).get("clock", "")), "04:00")
+	_check_eq("descent clock", str((nodes["ch2_descend_2"] as Dictionary).get("clock", "")), "03:41")
+
+
+func _chapter_two_start(flag: String = "") -> void:
+	GameState.reset_new_game()
+	GameState.unlock_chapter("chapter_2")
+	if not flag.is_empty():
+		GameState.set_flag(flag, true)
+	GameState.clock = "03:33"
+	_check("chapter 2 starts", Narrative.start_chapter("chapter_2"))
+
+
+func _test_chapter_two_playthroughs() -> void:
+	_begin_suite("chapter_two_playthroughs")
+	var routes := {
+		"outcome_visitor": "ch2_arrive_visitor",
+		"outcome_visitor_armed": "ch2_arrive_armed",
+		"outcome_three_thirty_three": "ch2_arrive_three",
+		"outcome_voice": "ch2_arrive_voice",
+		"outcome_other_apartment": "ch2_arrive_other",
+		"outcome_dissolution": "ch2_arrive_dissolution",
+	}
+	for flag: String in routes:
+		_chapter_two_start(flag)
+		_check_eq("entry from %s" % flag, Narrative.current_node_id, routes[flag])
+	_chapter_two_start()
+	_check_eq("default chapter 2 entry", Narrative.current_node_id, "ch2_arrive_default")
+	_check_eq("chapter 2 opening clock", GameState.clock, "03:33")
+
+	# Key items and the tape.
+	_chapter_two_start()
+	Narrative.enter_node("ch2_notice")
+	_check("floor plan collected", GameState.has_item("floor_plan"))
+	Narrative.enter_node("ch2_cassette")
+	_check("cassette collected", GameState.has_item("cassette"))
+	Narrative.advance()
+	var play_index := _find_choice("Play the tape here.")
+	_check("tape play choice available", play_index >= 0)
+	Narrative.choose(play_index)
+	_check("tape listened flag", GameState.has_flag("listened_cassette"))
+
+	# The Register.
+	_chapter_two_start()
+	Narrative.enter_node("ch2_ledger")
+	_check_eq("ledger advances the clock", GameState.clock, "04:00")
+	var write_index := _find_choice("Write your name again.")
+	_check("register choice available", write_index >= 0)
+	Narrative.choose(write_index)
+	var ending_id := _drive_to_ending()
+	_check_eq("register ending reached", ending_id, "ch2_signed")
+	_check("chapter 3 unlocked by register", GameState.unlocked_chapters.has("chapter_3"))
+
+	# No One on the Fourth Floor.
+	_chapter_two_start()
+	Narrative.enter_node("ch2_ledger")
+	var tear_index := _find_choice("Tear out your page.")
+	_check("tear choice available", tear_index >= 0)
+	Narrative.choose(tear_index)
+	Narrative.advance()
+	var keep_index := _find_choice("Keep tearing.")
+	_check("keep tearing choice available", keep_index >= 0)
+	Narrative.choose(keep_index)
+	ending_id = _drive_to_ending()
+	_check_eq("erased ending reached", ending_id, "ch2_erased")
+
+	# Sublevel.
+	_chapter_two_start()
+	Narrative.enter_node("ch2_basement_door")
+	var open_index := _find_choice("Open it.")
+	_check("door below choice available", open_index >= 0)
+	Narrative.choose(open_index)
+	ending_id = _drive_to_ending()
+	_check_eq("sublevel ending reached", ending_id, "ch2_below")
+
 # ---------------------------------------------------------------------------
 # UI scenes
 # ---------------------------------------------------------------------------
@@ -873,6 +1100,7 @@ func _add_scene(path: String) -> Node:
 func _test_ui_scenes() -> void:
 	_begin_suite("ui_scenes")
 	SaveManager.delete_all()
+	GameState.unlock_chapter("chapter_2")
 
 	var menu: Node = await _add_scene(MENU_SCENE)
 	if _check("main menu instantiates", menu != null):
@@ -940,8 +1168,8 @@ func _test_ui_scenes() -> void:
 			for child in card.find_children("*", "Label", true, false):
 				if "DEVELOPMENT" in (child as Label).text.to_upper() or "LOCKED" in (child as Label).text.to_upper():
 					disabled_status += 1
-		_check("prologue playable", play_buttons >= 1)
-		_check("future chapters marked unavailable", disabled_status >= 2, str(disabled_status))
+		_check("prologue and chapter two playable", play_buttons >= 2, str(play_buttons))
+		_check("chapter three marked unavailable", disabled_status >= 1, str(disabled_status))
 		chapters.queue_free()
 		await get_tree().process_frame
 
@@ -967,6 +1195,9 @@ func _test_ui_scenes() -> void:
 		_check_gt("ending stats rendered", float((ending.get("_stats_row") as HBoxContainer).get_child_count()), 2.0)
 		_check("ending menu button wired", not (ending.get("_menu_button") as Button).pressed.get_connections().is_empty())
 		_check("ending retry button wired", not (ending.get("_retry_button") as Button).pressed.get_connections().is_empty())
+		var continue_button: Button = ending.get("_continue_button")
+		_check("ending continue button available", continue_button.visible)
+		_check("ending continue button wired", not continue_button.pressed.get_connections().is_empty())
 		ending.queue_free()
 		await get_tree().process_frame
 	GameState.pending_ending = {}
@@ -1138,8 +1369,16 @@ func _test_navigation() -> void:
 					if typeof(action) == TYPE_DICTIONARY and str((action as Dictionary).get("type", "")) == "go":
 						(adjacency[room_id] as Array).append(str((action as Dictionary).get("room", "")))
 
-	var visited := {"bedroom": true}
-	var queue: Array[String] = ["bedroom"]
+	var visited := {}
+	var queue: Array[String] = []
+	for chapter: Dictionary in Narrative.get_chapters():
+		var start_room := str(chapter.get("start_room", ""))
+		if rooms.has(start_room) and not visited.has(start_room):
+			visited[start_room] = true
+			queue.append(start_room)
+	if queue.is_empty() and rooms.has("bedroom"):
+		visited["bedroom"] = true
+		queue.append("bedroom")
 	while not queue.is_empty():
 		var current: String = queue.pop_front()
 		for neighbour: Variant in (adjacency[current] as Array):
@@ -1152,7 +1391,7 @@ func _test_navigation() -> void:
 		if not visited.has(room_id):
 			unreachable.append(room_id)
 	_check("every room is reachable", unreachable.is_empty(), str(unreachable))
-	_check("all six rooms navigable", visited.size() == 6, str(visited.keys()))
+	_check("all rooms navigable", visited.size() == rooms.size(), str(visited.keys()))
 
 
 # ---------------------------------------------------------------------------

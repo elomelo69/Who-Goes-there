@@ -159,6 +159,12 @@ func set_header(chapter_text: String, room_text: String) -> void:
 	_room.text = room_text.to_upper()
 
 
+func set_clock(value: String) -> void:
+	if value.is_empty():
+		return
+	_clock.text = value
+
+
 func set_exits(exits: Array, room_titles: Dictionary) -> void:
 	_exits = exits.duplicate(true)
 	for child in _exits_row.get_children():

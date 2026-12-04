@@ -22,41 +22,29 @@ Delivered on `phase-1/game-foundation`:
 
 ---
 
-## Phase 2 — "The Stairwell" (next)
+## Phase 2 — "The Stairwell" ✅ (complete)
 
-Continue the story directly from every prologue ending. The apartment building becomes the map.
+Delivered on `phase-2/the-stairwell`:
 
-### Content
+- [x] 86-node Chapter 2 graph entered from all six prologue outcomes, plus a default route
+- [x] Five new rooms: fourth-floor landing, stairwell, neighbour's flat (4B), lift and basement
+- [x] Story clock progression (03:33 → 03:41 → 04:00), displayed in the HUD and saved
+- [x] Two new items (cassette, building plan) and a crowbar-gated basement approach carried from the prologue
+- [x] Three Chapter 2 endings: The Register, No One on the Fourth Floor, Sublevel
+- [x] Ending screen "Continue" into Chapter 2 and chapter selection for both playable chapters
+- [x] New plates, item icons and five new ambience/SFX cues, procedurally generated
+- [x] Bengali coverage for every new string, with full key parity
+- [x] 1,009-check headless QA suite, all passing, including entry routes, clock and all three endings
 
-- [ ] Chapter 2 narrative graph, 90–120 nodes, entered from all six prologue outcomes
-- [ ] New rooms: stairwell, fourth-floor landing, neighbour's threshold, basement door, lift
-- [ ] Recurring antagonist presence that reacts to the prologue ending and to sanity
-- [ ] Two new items and one prologue item that changes a Chapter 2 scene
-- [ ] Three Chapter 2 endings, at least one carrying a prologue-specific variation
-- [ ] Bengali translation pass for all new text
+Not delivered in this phase, carried forward honestly:
 
-### Systems
-
-- [ ] Multi-room map/navigation view for the building
-- [ ] Time-of-night progression (3:13 → 3:33 → 4:00) affecting available rooms
-- [ ] Evidence board linking photographs, notes and phone messages
-- [ ] Save slots expanded from one manual slot to three, with thumbnails
-- [ ] Chapter-level recap card generated from flags, not hard-coded text
-- [ ] Sanity effects extended to room lighting and phone interference
-
-### Presentation
-
-- [ ] Stairwell plate set and vertical camera drift
-- [ ] Footstep/landing audio per floor, with distance filtering
-- [ ] New shader variant for fluorescent flicker on the landings
-- [ ] Ending screen variant that shows which prologue route was taken
-
-### Technical
-
-- [ ] Split narrative validation into an editor tool so writers get instant feedback
-- [ ] Add automated reachability diffing between chapter versions
-- [ ] Profile memory and load time on a mid-range Android device
-- [ ] Add a settings option for typewriter speed per language (Bengali shaping is slower)
+- [ ] 90–120 nodes (shipped 86; the graph is complete but tighter than planned)
+- [ ] Multi-room map view and evidence board
+- [ ] Expanded save slots with thumbnails
+- [ ] Generated chapter recap card
+- [ ] Sanity-driven room lighting and phone interference
+- [ ] Vertical camera drift, per-floor footstep filtering and a landing flicker shader
+- [ ] Editor-side validation tool, version reachability diffing and Android profiling
 
 ---
 

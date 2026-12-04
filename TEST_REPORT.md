@@ -1,8 +1,8 @@
-# TEST REPORT — Phase 1
+# TEST REPORT — Phases 1–2
 
-**Project:** WHO GOES THERE? 0.1.0
+**Project:** WHO GOES THERE? 0.2.0
 **Date:** 4 December 2026
-**Branch:** `phase-1/game-foundation`
+**Branch:** `phase-2/the-stairwell`
 **Engine:** Godot 4.4.1 stable (official Linux build), GL Compatibility renderer
 **Environment:** headless Linux container, no display, no audio device
 **Command:**
@@ -11,7 +11,7 @@
 godot --headless --path . tests/qa.tscn
 ```
 
-**Result:** exit code **0** — **632 checks, 0 failures**.
+**Result:** exit code **0** — **1,009 checks, 0 failures**.
 
 The suite is committed at `tests/qa.tscn` / `tests/qa_runner.gd` and can be re-run by anyone with a Godot 4.4 binary. A JSON report is written to `user://qa_output/report.json`.
 
@@ -24,26 +24,29 @@ The runner boots the real autoloads and instantiates the real scenes. It does no
 | Suite | Checks | Coverage |
 | --- | ---: | --- |
 | `project_config` | 18 | `project.godot` parses; main scene exists; name, resolution, stretch mode, renderer, bus layout, icon; all seven autoloads present; headless detection |
-| `localization` | 13 | EN/BN tables load; 176 keys each; no missing/orphan keys; no empty Bengali values; lookup, fallback and language switching; every literal `Loc.t("…")` key in `scripts/` exists in the tables |
+| `localization` | 13 | EN/BN tables load; 211 keys each; no missing/orphan keys; no empty Bengali values; lookup, fallback and language switching; every literal `Loc.t("…")` key in `scripts/` exists in the tables |
 | `scripts_and_scenes` | 50 | Every `.gd` in `scripts/` loads as a GDScript (syntax + static analysis); every `.tscn` loads and instantiates |
 | `resource_references` | 2 | Regex scan of scripts, scenes and data for `res://` references (art, audio, fonts, scenes, shaders, JSON) — all resolve |
-| `data_integrity` | 409 | Per-node and per-room validation, described below |
-| `ui_scenes` | 44 | Main menu, settings, chapter select, credits, ending, pause, phone, journal and item inspector instantiate and behave; button wiring; slider/toggle/language handlers; locked chapter states; no unwired visible buttons |
+| `data_integrity` | 544 | Per-node and per-room validation across both chapters, described below |
+| `ui_scenes` | 46 | Main menu, settings, chapter select, credits, ending, pause, phone, journal and item inspector instantiate and behave; button wiring; slider/toggle/language handlers; both playable chapter cards; the ending Continue action; no unwired visible buttons |
 | `inventory_and_state` | 20 | Add/duplicate/remove items; flags and counters; sanity clamping and tiers; journal de-duplication; choice recording; serialize/deserialize roundtrip |
-| `save_load` | 13 | Save writes and reads; full state roundtrip (flags, items, sanity, node, journal); summary; checksum tamper rejection; missing-file rejection |
+| `save_load` | 14 | Save writes and reads; full state roundtrip (flags, items, sanity, clock, node, journal); summary; checksum tamper rejection; missing-file rejection |
 | `settings` | 10 | Persistence to `user://settings.cfg`; reload from disk; bus volume application; clamping; locale validation |
 | `audio` | 12 | Five buses; Master limiter; 34 assets import; every SFX alias resolves; de-duplication prevents stacking; stop_all clears ambience |
-| `playthroughs` | 21 | Scripted playthroughs of all six endings, with choices selected by their localized text |
-| `game_scene` | 18 | Game scene boots, starts the prologue, renders the bedroom, creates every hotspot, opens the phone with all stages, dispatches inspection, swaps all six rooms, and shows no typing-hook accumulation |
-| `navigation` | 2 | Every room is reachable from the bedroom through exits/hotspot doors; all six rooms are navigable |
+| `playthroughs` | 21 | Scripted playthroughs of all six prologue endings, with choices selected by their localized text |
+| `chapter_two` | 202 | Chapter 2 graph, edges, conditions/effects, endings, rooms, seven entry routes and full reachability |
+| `chapter_two_playthroughs` | 32 | All seven entry routes; cassette and building plan; tape playback; clock; all three Chapter 2 endings |
+| `game_scene` | 23 | Game scene boots, starts the prologue, renders the bedroom, creates every hotspot, opens the phone with all stages, dispatches inspection, swaps every room, and shows no typing-hook accumulation |
+| `navigation` | 2 | Every room is reachable from a registered chapter start through exits/hotspot doors; all eleven rooms are navigable |
 
 ### `data_integrity` detail
 
-- 74 prologue nodes: valid types, text present, every `next` and choice destination resolves (empty destinations are treated as deliberate "leave/close" choices), every choice has text.
+- 74 prologue nodes and 86 Chapter 2 nodes: valid types, text present, every `next` and choice destination resolves (empty destinations are treated as deliberate "leave/close" choices), every choice has text.
+- Chapter 2 additionally validates `clock` fields, ending unlocks, seven ordered entry routes with a default, and reachability from every route, room event and hotspot.
 - Conditions recursively validated: unknown keys, unknown item references, malformed flag conditions.
 - Effects validated: unknown types, missing keys, unknown items/rooms/audio aliases, incomplete journal and ending effects.
 - Six endings: unique ids, title, epilogue, and every unlocked chapter exists in the registry.
-- Graph reachability: BFS from the start node, every hotspot inspection node, every room entry event, every phone stage entry/exit and the sanity-triggered dissolution node. **Every node is reachable; every root resolves.**
+- Graph reachability: BFS from the start node, every hotspot inspection node, every room entry event, every phone stage entry/exit and the sanity-triggered dissolution node. **Every prologue node is reachable; every root resolves.** Chapter 2 has its own equivalent BFS in `chapter_two`.
 - Rooms: name keys, background and ambience files, hotspot id uniqueness, label keys, normalized rectangles inside 0–1, action types, action targets (node/room/phone stage), exit targets.
 - Items: localized names/descriptions and icon files.
 - Phone: message arrays, stage/node targets, exit nodes.
@@ -63,7 +66,10 @@ These were found by running the suite and by reading engine warnings, then fixed
 6. **Wrong breathing asset path** in the item inspector (`sfx/breathing.wav` instead of `ambience/breathing.wav`), which silently failed to play.
 7. **Bedroom re-entry event fired on every return.** `bedroom_reenter` is now a one-time event.
 8. **Phone stage switches could leave reveal tweens alive.** Stage population now kills in-flight reveal tweens before rebuilding rows.
-9. **Narrative validation false positives** in the original QA draft (intentional empty `next` values, empty "leave" choice targets, the sanity-only dissolution root) were corrected in the validator rather than by changing the story data.
+9. **Chapter 2 entry routes were read from the wrong object.** They were registered in `chapters.json`, but `start_chapter` only looked inside the chapter file, so all seven routes silently fell through to the landing intro. The engine now checks the chapter file first and falls back to the registry; QA drives every route.
+10. **Cross-chapter hotspot validation used only the prologue graph**, flagging every Chapter 2 inspect node as missing. Roots now resolve against all chapters with a file.
+11. **Room navigation was seeded only from the bedroom**, so the five new rooms could never be reached. BFS now starts from every registered chapter's `start_room`.
+12. **Narrative validation false positives** in the original QA draft (intentional empty `next` values, empty "leave" choice targets, the sanity-only dissolution root) were corrected in the validator rather than by changing the story data.
 
 Earlier, during initial compilation, these were also fixed before any test could run: Variant-inferred `var` declarations, `has_node` colliding with `Node.has_node`, a member/function name clash in the main menu, a missing item-selection handler, and an untyped `Array.pick()` call.
 
@@ -72,7 +78,7 @@ Earlier, during initial compilation, these were also fixed before any test could
 ## Engine output during the passing run
 
 ```
-QA SUMMARY: 632 checks, 0 failures
+QA SUMMARY: 1009 checks, 0 failures
 ```
 
 - No `SCRIPT ERROR`, no parse errors, no failed scene/resource loads.
@@ -80,7 +86,7 @@ QA SUMMARY: 632 checks, 0 failures
 - Two intentional `SaveManager` warnings from the tamper and missing-file tests.
 - `WARNING: ObjectDB instances leaked at exit` and `6 resources still in use at exit` occur only during process shutdown, from cached theme/UI resources. The game scene and all test scenes are freed before exit; no runtime leak was observed during play. This is cosmetic for headless CI but should be re-checked with `--verbose` before release.
 
-The project's main scene also smoke-runs headlessly (`--quit-after 200`) with exit code 0 and no script errors.
+The project's main scene also smoke-runs headlessly (`--quit-after 180`) with exit code 0 and no script errors.
 
 ---
 

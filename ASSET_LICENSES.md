@@ -6,11 +6,11 @@
 
 ## 1. Generated visual assets
 
-**Files:** `assets/textures/**` (22 PNG files)
+**Files:** `assets/textures/**` (29 PNG files)
 
-- `rooms/` — bedroom, living_room, kitchen, bathroom, corridor, front_door, title
+- `rooms/` — bedroom, living_room, kitchen, bathroom, corridor, front_door, title, landing, stairwell, neighbor, lift, basement_landing
 - `photos/` — three polaroids
-- `items/` — phone, crowbar, key, pills, polaroid, photograph, note, candle
+- `items/` — phone, crowbar, key, pills, polaroid, photograph, note, candle, cassette, floor_plan
 - `ui/` — two cursors, grain/noise tile, boot texture
 
 **Source:** `tools/generate_art.py` (Pillow + NumPy).
@@ -21,13 +21,13 @@
 
 ## 2. Generated audio assets
 
-**Files:** `assets/audio/**` (34 WAV files)
+**Files:** `assets/audio/**` (39 WAV files)
 
 | Folder | Files |
 | --- | --- |
-| `ambience/` | breathing, fridge_hum, menu_drone, rain_loop, room_drone, wind_loop |
+| `ambience/` | breathing, fridge_hum, fluorescent_buzz, menu_drone, rain_loop, room_drone, stairwell_hum, wind_loop |
 | `music/` | prologue_theme |
-| `sfx/` | chain_rattle, door_creak, drip, ending_swell, footsteps, heartbeat, knock_five, knock_single, knock_triple, lock_click, phone_dial, phone_ping, phone_vibrate, stinger, switch, thunder_close, thunder_far, tv_static, whisper_1, whisper_2, whisper_3 |
+| `sfx/` | chain_rattle, door_creak, drip, ending_swell, footsteps, heartbeat, knock_five, knock_single, knock_triple, lift_chime, lock_click, neighbor_tv, phone_dial, phone_ping, phone_vibrate, pipe_knock, stinger, switch, thunder_close, thunder_far, tv_static, whisper_1, whisper_2, whisper_3 |
 | `ui/` | back, click, error, hover, page, type |
 
 **Source:** `tools/generate_audio.py` (synthesis from noise and oscillators).
@@ -68,7 +68,7 @@ No Python code or Python runtime is required to play the game.
 
 ## 5. Shaders and code
 
-All GDScript, shaders (`.gdshader`), scenes, JSON data and documentation in this repository are original work created for **WHO GOES THERE?** during Phase 1. No code was copied from asset packs, tutorials or other projects.
+All GDScript, shaders (`.gdshader`), scenes, JSON data and documentation in this repository are original work created for **WHO GOES THERE?** during Phases 1–2. No code was copied from asset packs, tutorials or other projects.
 
 The CRT, fog, rain and room shaders are hand-written GLSL for Godot 4 and use no external texture inputs beyond the project's own noise tile.
 

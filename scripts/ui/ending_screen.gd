@@ -13,6 +13,7 @@ var _epilogue_label: Label
 var _stats_row: HBoxContainer
 var _endings_label: Label
 var _menu_button: Button
+var _continue_button: Button
 var _retry_button: Button
 var _margin: MarginContainer
 var _stats: Array[Dictionary] = []
@@ -114,6 +115,12 @@ func _build() -> void:
 	_menu_button.pressed.connect(_on_menu)
 	buttons.add_child(_menu_button)
 
+	_continue_button = UITheme.button("", 50)
+	_continue_button.custom_minimum_size = Vector2(320, 50)
+	_continue_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_continue_button.pressed.connect(_on_continue)
+	buttons.add_child(_continue_button)
+
 	_retry_button = UITheme.button("", 50)
 	_retry_button.custom_minimum_size = Vector2(300, 50)
 	_retry_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -154,6 +161,11 @@ func _refresh() -> void:
 	_epilogue.text = str(_ending.get("epilogue", ""))
 	_menu_button.text = Loc.t("ending.menu").to_upper()
 	_retry_button.text = Loc.t("ending.retry").to_upper()
+	_continue_button.text = Loc.t("ending.continue").to_upper()
+	var can_continue := str(_ending.get("chapter", "")) == "prologue" \
+		and Narrative.get_chapter("chapter_2").has("file") \
+		and GameState.unlocked_chapters.has("chapter_2")
+	_continue_button.visible = can_continue
 
 	for child in _stats_row.get_children():
 		child.queue_free()
@@ -213,8 +225,9 @@ func _apply_responsive() -> void:
 	_title.add_theme_font_size_override("font_size", 36 if compact else 54)
 	_stats_row.add_theme_constant_override("separation", 26 if compact else 56)
 	_epilogue.custom_minimum_size = Vector2(0 if compact else 760, 0)
-	_menu_button.custom_minimum_size = Vector2(220 if compact else 300, 50)
-	_retry_button.custom_minimum_size = Vector2(220 if compact else 300, 50)
+	_menu_button.custom_minimum_size = Vector2(200 if compact else 300, 50)
+	_continue_button.custom_minimum_size = Vector2(240 if compact else 320, 50)
+	_retry_button.custom_minimum_size = Vector2(200 if compact else 300, 50)
 
 
 func _on_language_changed(_lang: String) -> void:
@@ -224,6 +237,15 @@ func _on_language_changed(_lang: String) -> void:
 func _on_menu() -> void:
 	GameState.pending_ending = {}
 	Router.goto_menu(0.8)
+
+
+func _on_continue() -> void:
+	var next_chapter := "chapter_2"
+	if not Narrative.get_chapter(next_chapter).has("file"):
+		return
+	GameState.begin_chapter(next_chapter)
+	Audio.play_ui_preset("page")
+	Router.goto_game(1.0)
 
 
 func _on_retry() -> void:

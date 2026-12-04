@@ -2,7 +2,7 @@
 
 **WHO GOES THERE?**
 Text-driven psychological horror
-Studio Mire — v0.1.0 (Phase 1)
+Studio Mire — v0.2.0 (Phases 1–2)
 
 ---
 
@@ -69,9 +69,15 @@ wake → knock → corridor/hub
 
 Each ending writes `outcome_*` flags, records a journal entry, unlocks Chapter 2 and carries its state into the next chapter's opening.
 
-### Chapter plan
+### Chapter 2 — "The Stairwell"
 
-- **Chapter 2 — The Stairwell.** The building becomes the map. The prologue ending determines who — or what — is on the landing.
+The building becomes the map. Each of the six prologue outcomes opens on a different arrival scene, and the story clock advances from 03:33 to 04:00 as the player descends.
+
+- **Five rooms:** the fourth-floor landing, the stairwell, the neighbour's flat (4B), the lift and the basement.
+- **86 nodes**, including the notice board, the neighbour's television and cassette deck, the lift panel, the boiler and fuse box, the ledger and the door below.
+- **Two new items:** a cassette from 4B and a fire-evacuation plan that reveals a second basement. A crowbar carried from the prologue can pry the basement bar loose.
+- **Three endings:** `ch2_signed` (The Register), `ch2_erased` (No One on the Fourth Floor) and `ch2_below` (Sublevel). All three unlock Chapter 3.
+
 - **Chapter 3 — The Tenant Below.** The building's history, the basement, and the convergence of all routes.
 
 ---
@@ -138,15 +144,15 @@ Flags are namespaced by intent: `outcome_*` (ending route), `visits_*` (room cou
 
 ### 5.6 Inventory and inspection
 
-Seven items. Items have localized names, descriptions, icons and optional `use` data. The inspector shows a large plate, prose, and a use affordance when applicable. The phone is always carried; pills can be taken once; the crowbar and brass key unlock choices at the door and the service door.
+Nine items across two chapters. Items have localized names, descriptions, icons and optional `use` data. The inspector shows a large plate, prose, and a use affordance when applicable. The phone is always carried; pills can be taken once; the crowbar and brass key unlock choices at the door, the service door and the basement; the cassette and building plan unlock Chapter 2 choices.
 
 ### 5.7 Rooms and hotspots
 
-Six rooms, each with a background plate, ambience, optional weather, exits, entry events and hotspots. Hotspot rectangles are normalized, so the same data works across resolutions. Hotspots reveal their label on hover/focus, and can be highlighted from Settings. Entry events are one-time or repeatable, with optional flag requirements and thresholds.
+Eleven rooms across two chapters, each with a background plate, ambience, optional weather, exits, entry events and hotspots. Hotspot rectangles are normalized, so the same data works across resolutions. Hotspots reveal their label on hover/focus, and can be highlighted from Settings. Entry events are one-time or repeatable, with optional flag requirements and thresholds.
 
 ### 5.8 Save, checkpoints, endings
 
-Manual save, autosave checkpoints at key beats, and a profile of unlocks. Endings are recorded by id; the ending screen shows title, epilogue, sanity, playtime and choice count. All endings unlock Chapter 2.
+Manual save, autosave checkpoints at key beats, and a profile of unlocks. The story clock is part of the saved state. Endings are recorded by id; the ending screen shows title, epilogue, sanity, playtime and choice count. Prologue endings unlock Chapter 2 and offer a Continue action; Chapter 2 endings unlock Chapter 3.
 
 ---
 
@@ -165,7 +171,7 @@ Manual save, autosave checkpoints at key beats, and a profile of unlocks. Ending
 Boot → Main Menu → (New Game / Continue / Chapter Selection / Settings / Credits / Exit) → Game (HUD, dialogue, phone, journal, inspector, pause) → Ending.
 
 - **Main menu:** title plate with drifting fog, breathing background, distant thunder, flickering title, a clock frozen at 03:13, numbered entries, save hint, disabled Continue with an explanation.
-- **Chapter selection:** playable prologue card with a play action; Chapters 2 and 3 clearly marked in development, not clickable.
+- **Chapter selection:** playable prologue and Chapter 2 cards with play actions; Chapter 3 clearly marked in development, not clickable.
 - **Settings:** audio (master, music, ambience, SFX, UI), display (fullscreen, V-Sync), game (text speed, reduce motion, hotspot highlight, custom cursor), language (English/বাংলা), reset defaults.
 - **Ending:** title, epilogue, sanity/playtime/choices, retry chapter and return to menu.
 
@@ -193,7 +199,7 @@ Full provenance and licensing: [ASSET_LICENSES.md](ASSET_LICENSES.md).
 
 ## 8. Localization
 
-English and Bengali, 176 keys each, complete parity. UI strings live in JSON; narrative prose carries both languages inline so a line and its translation never drift apart. The language switch is live and persists. Bengali uses Noto Sans Bengali with a bundled font, so no system font dependency exists.
+English and Bengali, 211 keys each, complete parity. UI strings live in JSON; narrative prose carries both languages inline so a line and its translation never drift apart. The language switch is live and persists. Bengali uses Noto Sans Bengali with a bundled font, so no system font dependency exists.
 
 Known limitation: the Bengali text has not been reviewed by a native speaker, and mixed-script line breaking should be checked on device.
 
@@ -217,7 +223,7 @@ Autoloads (Loc → Settings → Audio → GameState → Narrative → SaveManage
 
 - **Engine:** Godot 4.4, GL Compatibility, 2D only.
 - **Save format:** JSON envelope `{version, payload, checksum}` with SHA-256; atomic temp-file replace; profile separate.
-- **Data validation:** runtime guards plus a 632-check headless suite.
+- **Data validation:** runtime guards plus a 1,009-check headless suite.
 - **No addons, no plugins, no network calls.**
 
 ---
@@ -232,12 +238,13 @@ Autoloads (Loc → Settings → Audio → GameState → Narrative → SaveManage
 
 ---
 
-## 11. Success criteria for Phase 1
+## 11. Success criteria for Phase 2
 
-- [x] All six rooms, all hotspots, all six endings reachable and tested
+- [x] Chapter 2 opens correctly from all six prologue outcomes and a default route
+- [x] All eleven rooms, all hotspots and all nine endings reachable and tested
+- [x] Story clock advances in data, persists through save/load and appears in the HUD
 - [x] No broken narrative destinations, missing assets or unwired buttons
-- [x] Save/load survives tampering and interruption
-- [x] Settings persist and apply live
-- [x] Audio never stacks or clips in configuration
-- [x] Full EN/BN key parity
-- [x] A human can clone, import and play without editing anything
+- [x] Chapter selection, Continue and the ending screen reflect what is actually playable
+- [x] Full EN/BN key parity across 211 keys
+- [x] 1,009 automated checks pass in a headless environment
+- [ ] Human visual, audio and device review (see the testing guide)
