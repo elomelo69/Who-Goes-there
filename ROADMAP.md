@@ -78,11 +78,35 @@ Not delivered in this phase, carried forward honestly:
 
 ---
 
-## Phase 4 — Polish and release
+## Phase 4 — "Advanced Horror Production" ✅ (complete)
+
+Delivered on `phase-advanced/horror-production`:
+
+- [x] Repository audit and regression baseline at 1,290 checks before expansion
+- [x] Chapters 4–5: **The Resident Who Never Left** (49 nodes, 3 endings) and **Behind the Sealed Door** (33 nodes, 4 endings)
+- [x] Five new layered rooms (archive, laundry, flat 4B, fifth-floor stair, pre-seal 4A) and 21 total rooms
+- [x] Chapter 3 outcome routing into Chapter 4, and all three Chapter 4 outcomes into Chapter 5
+- [x] Entity rewritten as an eight-behaviour machine with four guises, posture/audio states and fairness timers
+- [x] 43 encounters (32 new) with world consequences: lights, doors, curtains, displaced props, room numbers, CCTV and behaviour changes
+- [x] Interactive eight-camera CCTV console with delayed footage, signal loss, static, motion, entity-only figures and contradictions
+- [x] Hidden `PsychologicalSystem` with pressure, anchors, unreliable observations, false clocks and marked hallucinations
+- [x] Flashlight shader, light/curtain/door/mirror/panel/phone interactions and room anomalies
+- [x] Eleven new evidence documents (19 total) tying the caretaker and the tenant together
+- [x] Five new ambience beds and six new SFX, including wind, distant steps, crowd whispers and phone interference
+- [x] 330 bilingual keys with full EN/BN parity
+- [x] QA expanded to 1,532 checks, 0 failures, including chapter graph reachability, effect application, save compatibility and psych/entity/CCTV invariants
+- [x] Source-art review of all five new room composites
+- [ ] In-game graphical verification: blocked by the container (no display server, Xvfb, GL/EGL or root); documented in TEST_REPORT.md
+- [ ] Human listening pass on the new ambience and mix
+- [ ] Native-speaker Bengali review of Chapters 4–5
+
+---
+
+## Phase 5 — Polish and release
 
 - [ ] Human visual/audio pass; tune framing, light intensity and mix on real hardware
 - [ ] Animation pass for doors, monitors, entity entrance/withdrawal
-- [ ] Save migration tests across all three chapters
+- [ ] Save migration tests across all five chapters
 - [ ] Accessibility pass: subtitle size, overlay focus order, colour-independent CCTV cues
 - [ ] Native Bengali review and line-break tuning
 - [ ] Windows and Android signed builds, device matrix

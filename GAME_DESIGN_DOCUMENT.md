@@ -2,7 +2,7 @@
 
 **WHO GOES THERE?**
 First-person, fixed-camera psychological and supernatural horror
-Studio Mire — v0.3.0 (Phases 1–3)
+Studio Mire — v0.4.0 (Phases 1–4)
 
 ---
 
@@ -89,6 +89,24 @@ The player becomes the building's night caretaker. The chapter opens in the lobb
 - **The mimic.** The entity appears in three stages, wearing the protagonist's coat and eventually their face. Sightings are room-bound and can be clicked, but the story never depends on a random appearance.
 - **Safety.** The director cannot fire during dialogue or overlays, cannot repeat the previous two events, and cannot move, block or consume anything required by the report. Failure is narrative, not a dead run.
 
+### Chapter 4 — "The Resident Who Never Left"
+
+Every Chapter 3 outcome opens the archive at 02:10. The caretaker is no longer only an employee: the tenancy ledger lists 4A as still occupied by Amira Rahman, whose signature appears on every caretaker contract since 1974.
+
+- **Five rooms:** archive, laundry, flat 4B, fourth-floor landing and the lobby route back. Rooms are gated by chapter allowlists, so Chapter 3 cannot wander into Chapter 5 spaces.
+- **49 nodes, three endings:** `ch4_exposed` (The Name in the Ledger), `ch4_erased` (The Caretaker Who Was Never Here) and `ch4_taken` (The New Signature).
+- **Investigation, not exposition.** The ledger, card index, staff photographs, desk drawer, laundry drain, 4B television, voicemail and the scratched-out caretaker carry the story. Each discovery is optional; the decision only needs enough of them to be meaningful.
+- **Consequences.** Chapter 3's five outcomes change the arrival scene, the evidence already in hand and what the building admits. Chapter 4's outcome routes Chapter 5.
+
+### Chapter 5 — "Behind the Sealed Door"
+
+Chapter 5 opens on the fifth-floor stair at 04:10, where 4A's sealed door is one flight above the floor it should be on. The seal is not a lock; it is a name.
+
+- **Five spaces:** fifth-floor stair, the sealed door, the pre-seal 4A memory, the archive and the lift.
+- **33 nodes, four endings:** `ch5_seal` (The Seal Holds), `ch5_name` (The Name on the Line), `ch5_four_a` (4A) and `ch5_morning` (Morning, With Conditions).
+- **Environmental puzzle.** Read the housing notice, compare the archive record, listen at the door, and decide whether to answer a voice using your own. The chapter never requires a random event or a hidden item.
+- **The building's history and mimicry** converge: the missing resident, the repeated caretaker signature and the voice on the telephone are the same story told from three directions.
+
 ---
 
 ## 3. Characters
@@ -96,6 +114,8 @@ The player becomes the building's night caretaker. The chapter opens in the lobb
 - **The protagonist.** Unnamed, second-person implied through prose. An ordinary person who did not sign up for this. Their defining trait is attention: they notice, and noticing costs them.
 - **The visitor.** Never fully shown. Defined by what is heard: knuckles, breath, a voice through wood, a shadow under the door. In some routes it wears the protagonist's life.
 - **The voice on the line.** The protagonist's own number, patient and polite, knowing more than it should.
+- **Amira Rahman.** The tenant of 4A, missing since 1974 and still on the ledger. Her handwriting recurs in caretaker contracts; her coat is in the archive; her voice is the one the building borrows.
+- **Mrs. Chowdhury.** The neighbour in 4B, seen through CCTV and a television reflection, who remembers a caretaker who never left.
 - **The building.** Not a character in dialogue, but an agent in rules: it changes distance, repeats sounds, keeps time wrong and rewards certain kinds of looking.
 
 ---
@@ -157,7 +177,7 @@ Nine items across three chapters. Items have localized names, descriptions, icon
 
 ### 5.7 Rooms and hotspots
 
-Sixteen rooms across three chapters. The five caretaker rooms use separate back/mid/fore layers, parallax, environmental tint, drifting dust particles and a room-bound entity anchor with positional breath; legacy rooms keep a single plate. All rooms share normalized hotspots, ambience, exits and entry events. Hotspot rectangles are normalized, so the same data works across resolutions. Hotspots reveal their label on hover/focus, and can be highlighted from Settings. Entry events are one-time or repeatable, with optional flag requirements and thresholds.
+Twenty-one rooms across five chapters. The ten caretaker rooms use separate back/mid/fore layers, parallax, environmental tint, drifting dust particles and a room-bound entity anchor with positional breath; legacy rooms keep a single plate. All rooms share normalized hotspots, ambience, exits and entry events. Hotspot rectangles are normalized, so the same data works across resolutions. Hotspots reveal their label on hover/focus, and can be highlighted from Settings. Entry events are one-time or repeatable, with optional flag requirements and thresholds.
 
 ### 5.8 Caretaker systems
 
@@ -165,12 +185,14 @@ Sixteen rooms across three chapters. The five caretaker rooms use separate back/
 - **Entity.** Three stages, each with its own guise, appearance rule and sighting anchors. The silhouette can be inspected to trigger a sighting node, then withdraws.
 - **Environment.** Default light/damp/screen/flicker values are overridden per room and persisted.
 - **Duties and evidence.** Required and optional duties; documents with source and related links. Report gates are conditions, not scripted checks.
-- **CCTV.** Four feeds, one compromised camera, one anomaly entry per camera, evidence mapping for camera three.
+- **CCTV.** Eight feeds with camera IDs, live and delayed timestamps, signal loss, static, motion detection, entity-only figures, one anomaly entry per camera and contradiction notes where footage disagrees with the room.
+- **Psychology.** A hidden pressure value rises with entity stage, low sanity, unmet duties and intensity. Anchors (evidence, duties, the log) lower it. Pressure can swap ambient words, drift the displayed clock and produce marked hallucinations; it never writes a flag, removes evidence or blocks a required action.
+- **Behaviours.** The entity escalates through dormant, observing, stalking, mimicking, manipulating, manifesting and hunting, then retreats. A timer withdraws it even if the player does nothing.
 - **Accessibility.** Horror intensity scales encounter frequency and intensity drift; reduce-flashing suppresses the caretaker's hard light pulse while preserving state changes.
 
 ### 5.9 Save, checkpoints, endings
 
-Manual save, autosave checkpoints at key beats, and a profile of unlocks. The story clock is part of the saved state. Endings are recorded by id; the ending screen shows title, epilogue, sanity, playtime and choice count. Prologue endings unlock Chapter 2 and offer Continue; Chapter 2 endings unlock Chapter 3 and offer Continue into Night Shift. The caretaker chapter adds duty, evidence, environment, entity and CCTV state to the same checksummed save envelope.
+Manual save, autosave checkpoints at key beats, and a profile of unlocks. The story clock is part of the saved state. Endings are recorded by id; the ending screen shows title, epilogue, sanity, playtime and choice count. Prologue endings unlock Chapter 2 and offer Continue; Chapter 2 endings unlock Chapter 3, Chapter 3 endings unlock Chapter 4, and all three Chapter 4 outcomes unlock Chapter 5. The caretaker chapters add duty, evidence, environment, entity, psychology and CCTV state to the same checksummed save envelope.
 
 ---
 
@@ -189,7 +211,7 @@ Manual save, autosave checkpoints at key beats, and a profile of unlocks. The st
 Boot → Main Menu → (New Game / Continue / Chapter Selection / Settings / Credits / Exit) → Game (HUD, dialogue, phone, journal, inspector, pause) → Ending.
 
 - **Main menu:** title plate with drifting fog, breathing background, distant thunder, flickering title, a clock frozen at 03:13, numbered entries, save hint, disabled Continue with an explanation.
-- **Chapter selection:** three playable chapter cards. Each card names its rooms and endings; locked cards explain the unlock condition instead of offering a dead action.
+- **Chapter selection:** five playable chapter cards. Each card names its rooms and endings; locked cards explain the unlock condition instead of offering a dead action.
 - **Settings:** audio (master, music, ambience, SFX, UI), display (fullscreen, V-Sync), game (text speed, reduce motion, hotspot highlight, custom cursor), language (English/বাংলা), reset defaults.
 - **Ending:** title, epilogue, sanity/playtime/choices, retry chapter and return to menu.
 
@@ -217,7 +239,7 @@ Full provenance and licensing: [ASSET_LICENSES.md](ASSET_LICENSES.md).
 
 ## 8. Localization
 
-English and Bengali, 267 keys each, complete parity. UI strings live in JSON; narrative prose carries both languages inline so a line and its translation never drift apart. The language switch is live and persists. Bengali uses Noto Sans Bengali with a bundled font, so no system font dependency exists.
+English and Bengali, 330 keys each, complete parity. UI strings live in JSON; narrative prose carries both languages inline so a line and its translation never drift apart. The language switch is live and persists. Bengali uses Noto Sans Bengali with a bundled font, so no system font dependency exists.
 
 Known limitation: the Bengali text has not been reviewed by a native speaker, and mixed-script line breaking should be checked on device.
 
@@ -243,7 +265,7 @@ Autoloads (Loc → Settings → Audio → GameState → Narrative → HorrorDire
 
 - **Engine:** Godot 4.4, GL Compatibility, 2D only.
 - **Save format:** JSON envelope `{version, payload, checksum}` with SHA-256; atomic temp-file replace; profile separate.
-- **Data validation:** runtime guards plus a 1,290-check headless suite.
+- **Data validation:** runtime guards plus a 1,532-check headless suite.
 - **No addons, no plugins, no network calls.**
 
 ---
@@ -268,6 +290,18 @@ Autoloads (Loc → Settings → Audio → GameState → Narrative → HorrorDire
 - [x] All five Chapter 3 endings reachable and tested
 - [x] 1,290 automated checks pass headless, including a live Chapter 3 scene boot
 - [ ] Human visual, audio and device review (see the testing guide)
+
+## 11c. Success criteria for Phase 4
+
+- [x] Five chapters and 21 rooms playable from the chapter registry
+- [x] Chapters 4–5 route from every prior outcome and expose seven new endings
+- [x] Entity has eight behaviours, four guises and a non-punitive withdraw timer
+- [x] 43 encounters with cooldowns, anti-repetition and world consequences
+- [x] Eight-camera CCTV with delay, signal loss, contradictions and evidence capture
+- [x] Hidden psychology that cannot corrupt flags, evidence, inventory or saves
+- [x] Full EN/BN parity at 330 keys and 19 linked evidence documents
+- [x] 1,532 automated checks pass headless, including chapter graph validation and live chapter boots
+- [ ] In-game rendering, audio mix and device review (blocked in the cloud container; see TEST_REPORT.md)
 
 ## 11b. Success criteria for Phase 2
 

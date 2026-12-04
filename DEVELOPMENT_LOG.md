@@ -221,3 +221,47 @@ The suite grew from 1,009 to **1,290 checks**:
 - The new room state is expressed through tint, flicker and light rather than bespoke animation.
 - Bengali caretaker text has parity but no native review.
 - Exports and device profiling remain undone.
+
+---
+
+# Phase 4 — "Advanced Horror Production"
+
+**Branch:** `phase-advanced/horror-production` (from `004ffb5`, preserving `main` and `phase-3/night-shift`)
+**Result:** five chapters, 21 rooms, 310 nodes, 43 encounters, eight CCTV feeds, 19 evidence documents, 1,532 checks, 0 failures.
+
+## Starting point
+
+The audit began from the Phase 3 branch at commit `004ffb5` (the breathing-path fix). The baseline suite passed 1,290 checks. Reading every autoload, room dataset, chapter graph and tool confirmed that the caretaker layer was sound but shallow: four cameras, eight documents, eleven events, a three-stage entity and no hidden psychological state. The main gaps were content and consequence, not architecture.
+
+## Build order
+
+1. **Persist first.** `GameState` gained `psych_state`, `cctv_state` and `flashlight_on`, with defaults on deserialize so old saves keep loading. Every later system writes through this state; no hidden globals.
+2. **Hidden psychology.** `PsychologicalSystem` was added as its own autoload. It can distort ambient strings and the displayed clock, and it marks every hallucination. It cannot set flags, remove evidence or write inventory — the invariant the QA suite now enforces.
+3. **Entity behaviour machine.** `EntityController` was rewritten around eight behaviours with durations, postures, audio cues and a withdraw timer. `entity.json` v2 carries four guises and seven sighting anchors. Escalation is deterministic and timer-bounded so a sighting cannot trap a run.
+4. **Consequences, not captions.** `HorrorDirector` gained a `world_event` signal and an `_apply_consequences` pass for behaviour, pressure, displaced props, doors, curtains, emergency lighting, room numbers, CCTV and hallucinations. Encounter count grew from 11 to 43, with cooldowns and a wider history.
+5. **CCTV as investigation.** `CCTVSystem` moved from four static feeds to eight simulated ones with IDs, timestamps, delay, signal loss, static, motion, entity-only figures and contradiction notes. Camera state is serializable.
+6. **Visual layer.** New flashlight shader, room anomaly layer (curtain, chair, photograph, window figure, footprints, mirror, clock), emergency tint and entity postures. Rooms gained a flashlight toggle and contextual actions for lights, curtains, doors, mirrors, panels and calls.
+7. **Content.** Five rooms, two chapters, 82 new nodes and seven endings were authored through `tools/generate_chapters_45.py`. The generator validates destinations, allowlists, bilingual text, effect types, SFX aliases and reachability before it writes JSON.
+8. **Assets.** `tools/generate_chapter45_art.py` produced 15 layered plates and five CCTV stills; `generate_audio.py` gained four room beds plus ventilation, wind, distant steps, crowd whispers and phone interference.
+9. **QA.** The suite gained dedicated psych/entity/encounter/CCTV suites and a full Chapter 4–5 validator, including applying every authored effect and booting both chapters through the real narrative engine.
+
+## Defects found and fixed
+
+- Generator reported 47 unreachable nodes; navigation and entry-route awareness were added, and two archive nodes were authored to cover hotspots that had no story node.
+- Chapter allowlists omitted the lobby that Chapters 4–5 return to.
+- Room overlay plates were saved as RGB, which painted the foreground black; alpha is now preserved and the composites were re-inspected.
+- `var next :=` on an untyped array element failed static analysis; explicit typing fixed it.
+- `psych`, `behavior` and `entity_appear` effects were missing from `Narrative.apply_effects`.
+- Four encounter SFX aliases, the wind path and camera 8's feed path were wrong or missing.
+- The ending chain stopped at Chapter 3; 3→4 and 4→5 were added.
+- UI tests still assumed three chapter cards; they now assert five.
+
+## Verification
+
+`godot --headless --path . tests/qa.tscn` → **1,532 checks, 0 failures**, including a live boot of both new chapters, every authored effect, full graph reachability, legacy-save defaults and all new asset checks.
+
+Graphical testing could not run: the container has no display server, Xvfb, GL/EGL stack or root access, and `--headless` uses a dummy renderer. The room composites were inspected as source images instead. No screenshot is claimed.
+
+## Remaining work
+
+Human visual and audio review, native Bengali review of the new text, in-game framing and shader tuning, and device exports. These are recorded in `ROADMAP.md` and `TEST_REPORT.md` rather than presented as done.

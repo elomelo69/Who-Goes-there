@@ -6,15 +6,16 @@
 
 ## 1. Generated visual assets
 
-**Files:** `assets/textures/**` (54 PNG files)
+**Files:** `assets/textures/**` (74 PNG files)
 
-- `rooms/` — bedroom, living_room, kitchen, bathroom, corridor, front_door, title, landing, stairwell, neighbor, lift, basement_landing, plus `lobby`, `security_office`, `night_landing`, `plant_room`, `sealed_4a` and their `_back`/`_mid`/`_fore` layers
-- `cctv/` — four camera stills (lobby, office, fourth floor, plant room)
+- `rooms/` — bedroom, living_room, kitchen, bathroom, corridor, front_door, title, landing, stairwell, neighbor, lift, basement_landing, plus `lobby`, `security_office`, `night_landing`, `plant_room`, `sealed_4a`, `archive`, `laundry`, `flat_4b`, `stair_5`, `room_4a_past` and their `_back`/`_mid`/`_fore` layers (15 files for the five new rooms)
+- `cctv/` — eight camera stills (lobby, office, fourth floor, plant room, archive, flat 4B, fifth-floor stair, pre-seal 4A)
 - `photos/` — three polaroids
 - `items/` — phone, crowbar, key, pills, polaroid, photograph, note, candle, cassette, floor_plan
 - `ui/` — two cursors, grain/noise tile, dust mote, boot texture
 
-**Source:** `tools/generate_art.py` and `tools/generate_caretaker_art.py` (Pillow + NumPy).
+**Source:** `tools/generate_art.py`, `tools/generate_caretaker_art.py` and `tools/generate_chapter45_art.py` (Pillow + NumPy).
+**Note:** the Chapter 4–5 generator preserves alpha in the `_mid`/`_fore` plates; flattening them to RGB hides the room behind a black foreground.
 **Origin:** Original procedural work created for this project. No photographs, textures, scans or stock imagery were used as input.
 **License:** CC0 1.0 / project-owned, as stated in the generator header. You may use, modify and redistribute them with the project without attribution.
 
@@ -22,13 +23,13 @@
 
 ## 2. Generated audio assets
 
-**Files:** `assets/audio/**` (44 WAV files)
+**Files:** `assets/audio/**` (55 WAV files)
 
 | Folder | Files |
 | --- | --- |
-| `ambience/` | breathing, fridge_hum, fluorescent_buzz, menu_drone, night_lobby, rain_loop, room_drone, stairwell_hum, wind_loop, cctv_hum, entity_breath |
+| `ambience/` | breathing, fridge_hum, fluorescent_buzz, menu_drone, night_lobby, rain_loop, room_drone, stairwell_hum, wind_loop, cctv_hum, entity_breath, archive_hum, laundry_hum, flat_hum, room_4a_memory, ventilation |
 | `music/` | prologue_theme |
-| `sfx/` | chain_rattle, door_creak, drip, ending_swell, footsteps, heartbeat, knock_five, knock_single, knock_triple, lift_chime, lock_click, neighbor_tv, phone_dial, phone_ping, phone_vibrate, pipe_knock, stinger, switch, thunder_close, thunder_far, tv_static, whisper_1, whisper_2, whisper_3, task_chime, camera_switch |
+| `sfx/` | chain_rattle, door_creak, drip, ending_swell, footsteps, heartbeat, knock_five, knock_single, knock_triple, lift_chime, lock_click, neighbor_tv, phone_dial, phone_ping, phone_vibrate, pipe_knock, stinger, switch, thunder_close, thunder_far, tv_static, whisper_1, whisper_2, whisper_3, task_chime, camera_switch, wind_gust, distant_footsteps, whisper_crowd, phone_interference, ventilation |
 | `ui/` | back, click, error, hover, page, type |
 
 **Source:** `tools/generate_audio.py` (synthesis from noise and oscillators).
