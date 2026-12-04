@@ -79,7 +79,7 @@ Workflow `CI` ran on push to `phase-4.5/verification`: **run [47378985975](https
 | Rendered screenshots (Xvfb) | success | `screenshots` (7,780,589 bytes; harness exits non-zero on a blank or undersized framebuffer) |
 | Windows export | success | `windows-build` (169,327,368 bytes) |
 
-The screenshot harness verified each of the 14 captures at 1600×900 with non-blank pixels before exiting 0. The images themselves were not downloaded or visually reviewed from this environment; they are in the run's `screenshots` artifact. The Windows artifact is the exported `.exe` plus its zip; it was not launched here (no Windows host).
+The screenshot harness verified each of the 13 captures at 1600×900 with non-blank pixels before exiting 0. The images themselves were not downloaded or visually reviewed from this environment; they are in the run's `screenshots` artifact. The Windows artifact is the exported `.exe` plus its zip; it was not launched here (no Windows host).
 
 ## Known limitation
 
