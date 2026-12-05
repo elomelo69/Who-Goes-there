@@ -462,7 +462,7 @@ Content was authored in Python modules (`tools/p7_chapter_6.py`, `p7_chapter_7.p
 
 ### Verification
 
-- Headless QA: **2,379 checks, 0 failures** (Phase 6 baseline 1,832 preserved; 547 new checks across chapters 6–8 structure/reachability/endings, 5→6→7→8 continuation, save v1 migration, new puzzles, sequences, evidence conclusions and room/hotspot integrity).
+- Headless QA: **2,471 checks, 0 failures** (Phase 8 / Chapter 9: 44 nodes, 4 endings, 3 new rooms, 5 new evidence entries, ch8→ch9 continuation, version 0.8.0).
 - Rendered capture on the real GPU: every new room, six new puzzle overlays, two new sequences and a Chapter 8 ending.
 - Performance probe: median unchanged from Phase 6 within noise.
 - Windows export succeeded.

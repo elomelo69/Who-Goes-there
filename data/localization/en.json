@@ -509,5 +509,22 @@
 	"chapter.ch7.subtitle": "Eleven flats, one tenant, and a floor that is not on the lift.",
 	"chapter.ch8.title": "The Building Is Alive",
 	"chapter.ch8.subtitle": "The hour is 06:00 and the building will not spend it.",
-	"hotspot.plant_room.hatch": "Hatch"
+	"hotspot.plant_room.hatch": "Hatch",
+	"room.witness_chamber": "Witness chamber",
+	"room.first_foundation": "First foundation",
+	"room.origin_room": "The origin room",
+	"hotspot.witness_chamber.desk": "Desk",
+	"hotspot.witness_chamber.signatures": "Signatures",
+	"hotspot.witness_chamber.door": "Second door",
+	"hotspot.witness_chamber.clock": "Clock face",
+	"hotspot.first_foundation.ring": "Iron ring",
+	"hotspot.first_foundation.stone": "Stone",
+	"hotspot.first_foundation.cap": "Concrete cap",
+	"hotspot.first_foundation.opening": "Low opening",
+	"hotspot.origin_room.book": "The book",
+	"hotspot.origin_room.table": "Table",
+	"hotspot.origin_room.walls": "Walls",
+	"hotspot.origin_room.threshold": "Threshold",
+	"chapter.ch9.title": "The Building Remembers",
+	"chapter.ch9.subtitle": "The watch has always had a witness."
 }

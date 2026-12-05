@@ -3652,6 +3652,239 @@
 					}
 				}
 			]
+		},
+		"witness_chamber": {
+			"name_key": "room.witness_chamber",
+			"background": "res://assets/textures/rooms/distorted_office.png",
+			"ambience": "res://assets/audio/ambience/room_drone.wav",
+			"fog": 0.18,
+			"entity_anchor": [
+				0.5,
+				0.32,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.lobby",
+					"room": "lobby"
+				},
+				{
+					"label_key": "room.first_foundation",
+					"room": "first_foundation"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "desk",
+					"label_key": "hotspot.witness_chamber.desk",
+					"rect": [
+						0.34,
+						0.46,
+						0.26,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_desk"
+					}
+				},
+				{
+					"id": "signatures",
+					"label_key": "hotspot.witness_chamber.signatures",
+					"rect": [
+						0.06,
+						0.22,
+						0.14,
+						0.4
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_signatures"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.witness_chamber.door",
+					"rect": [
+						0.84,
+						0.26,
+						0.1,
+						0.4
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_foundation_door"
+					}
+				},
+				{
+					"id": "clock",
+					"label_key": "hotspot.witness_chamber.clock",
+					"rect": [
+						0.46,
+						0.16,
+						0.08,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_chamber_intro"
+					}
+				}
+			]
+		},
+		"first_foundation": {
+			"name_key": "room.first_foundation",
+			"background": "res://assets/textures/rooms/archive.png",
+			"ambience": "res://assets/audio/ambience/ventilation.wav",
+			"fog": 0.24,
+			"entity_anchor": [
+				0.5,
+				0.34,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.witness_chamber",
+					"room": "witness_chamber"
+				},
+				{
+					"label_key": "room.origin_room",
+					"room": "origin_room"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "ring",
+					"label_key": "hotspot.first_foundation.ring",
+					"rect": [
+						0.4,
+						0.62,
+						0.2,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_ring"
+					}
+				},
+				{
+					"id": "stone",
+					"label_key": "hotspot.first_foundation.stone",
+					"rect": [
+						0.12,
+						0.3,
+						0.16,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_stone"
+					}
+				},
+				{
+					"id": "cap",
+					"label_key": "hotspot.first_foundation.cap",
+					"rect": [
+						0.62,
+						0.18,
+						0.2,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_cap"
+					}
+				},
+				{
+					"id": "opening",
+					"label_key": "hotspot.first_foundation.opening",
+					"rect": [
+						0.42,
+						0.78,
+						0.16,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_origin_door"
+					}
+				}
+			]
+		},
+		"origin_room": {
+			"name_key": "room.origin_room",
+			"background": "res://assets/textures/rooms/anomaly_chamber.png",
+			"ambience": "res://assets/audio/ambience/entity_breath.wav",
+			"fog": 0.3,
+			"entity_anchor": [
+				0.5,
+				0.3,
+				1.1
+			],
+			"exits": [
+				{
+					"label_key": "room.first_foundation",
+					"room": "first_foundation"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "book",
+					"label_key": "hotspot.origin_room.book",
+					"rect": [
+						0.38,
+						0.48,
+						0.24,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_page"
+					}
+				},
+				{
+					"id": "table",
+					"label_key": "hotspot.origin_room.table",
+					"rect": [
+						0.3,
+						0.4,
+						0.4,
+						0.28
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_table"
+					}
+				},
+				{
+					"id": "walls",
+					"label_key": "hotspot.origin_room.walls",
+					"rect": [
+						0.06,
+						0.2,
+						0.12,
+						0.44
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_walls"
+					}
+				},
+				{
+					"id": "threshold",
+					"label_key": "hotspot.origin_room.threshold",
+					"rect": [
+						0.8,
+						0.26,
+						0.12,
+						0.4
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch9_threshold_door"
+					}
+				}
+			]
 		}
 	}
 }

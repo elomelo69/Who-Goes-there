@@ -126,6 +126,9 @@ ROOM_PALETTE = {
     "distorted_office": "office",
     "false_exit": "corridor",
     "anomaly_chamber": "sealed",
+    "witness_chamber": "office",
+    "first_foundation": "sealed",
+    "origin_room": "sealed",
 }
 
 # Architectural family per room. Changes the shell, not the props.
@@ -154,6 +157,9 @@ ROOM_FORM = {
     "distorted_office": "office",
     "false_exit": "doorway",
     "anomaly_chamber": "sealed",
+    "witness_chamber": "office",
+    "first_foundation": "sealed",
+    "origin_room": "sealed",
 }
 
 

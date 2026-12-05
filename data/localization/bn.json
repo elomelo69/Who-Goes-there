@@ -509,5 +509,22 @@
 	"chapter.ch7.subtitle": "এগারো ফ্ল্যাট, এক ভাড়াটে, আর এমন তলা যা লিফটে নেই।",
 	"chapter.ch8.title": "বাড়িটা জীবিত",
 	"chapter.ch8.subtitle": "ঘণ্টা ০৬:০০, আর বাড়ি ঘণ্টাটা খরচ করবে না।",
-	"hotspot.plant_room.hatch": "হ্যাচ"
+	"hotspot.plant_room.hatch": "হ্যাচ",
+	"room.witness_chamber": "উইটনেস চেম্বার",
+	"room.first_foundation": "প্রথম ভিত",
+	"room.origin_room": "অরিজিন রুম",
+	"hotspot.witness_chamber.desk": "ডেস্ক",
+	"hotspot.witness_chamber.signatures": "সইগুলো",
+	"hotspot.witness_chamber.door": "দ্বিতীয় দরজা",
+	"hotspot.witness_chamber.clock": "ঘড়ির ডায়াল",
+	"hotspot.first_foundation.ring": "ইস্পাতের রিং",
+	"hotspot.first_foundation.stone": "পাথর",
+	"hotspot.first_foundation.cap": "কংক্রিটের ক্যাপ",
+	"hotspot.first_foundation.opening": "নিচু খোলা",
+	"hotspot.origin_room.book": "বই",
+	"hotspot.origin_room.table": "টেবিল",
+	"hotspot.origin_room.walls": "দেয়াল",
+	"hotspot.origin_room.threshold": "থ্রেশহোল্ড",
+	"chapter.ch9.title": "বাড়িটা মনে রাখে",
+	"chapter.ch9.subtitle": "দেখার সবসময় একজন সাক্ষী ছিল।"
 }

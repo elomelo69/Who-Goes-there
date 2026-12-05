@@ -1529,6 +1529,66 @@
 			"links": [
 				"witness_line"
 			]
+		},
+		{
+			"id": "witness_signatures",
+			"title": {
+				"en": "Forty-one signatures",
+				"bn": "একচল্লিশটা সই"
+			},
+			"body": {
+				"en": "Forty-one caretakers, one number, one hand. The watch has never been empty.",
+				"bn": "একচল্লিশজন কেয়ারটেকার, এক নম্বর, এক হাত। দেখা কখনও ফাঁকা ছিল না।"
+			},
+			"room": "witness_chamber"
+		},
+		{
+			"id": "witness_ledger",
+			"title": {
+				"en": "Today's ledger page",
+				"bn": "আজকের খাতার পাতা"
+			},
+			"body": {
+				"en": "WITNESS PRESENT, 06:40. The pen is warm.",
+				"bn": "সাক্ষী উপস্থিত, ০৬:৪০। কলম উষ্ণ।"
+			},
+			"room": "witness_chamber"
+		},
+		{
+			"id": "foundation_ring",
+			"title": {
+				"en": "The iron ring",
+				"bn": "ইস্পাতের রিং"
+			},
+			"body": {
+				"en": "Set into the earth before the building. It hums.",
+				"bn": "বাড়ির আগে মাটিতে বসানো। গুনগুন করে।"
+			},
+			"room": "first_foundation"
+		},
+		{
+			"id": "foundation_marks",
+			"title": {
+				"en": "Marks on the stone",
+				"bn": "পাথরের দাগ"
+			},
+			"body": {
+				"en": "Forty-one marks, in no alphabet. One for each witness.",
+				"bn": "কোনো বর্ণমালায় নয়, একচল্লিশটা দাগ। প্রতিটা সাক্ষীর জন্য একটা।"
+			},
+			"room": "first_foundation"
+		},
+		{
+			"id": "witness_appointment",
+			"title": {
+				"en": "The appointment page",
+				"bn": "নিয়োগের পাতা"
+			},
+			"body": {
+				"en": "CARETAKER C-04 — WITNESS — APPOINTED. Forty names struck through. Yours is not.",
+				"bn": "কেয়ারটেকার সি-০৪ — সাক্ষী — নিযুক্ত। চল্লিশটা নাম কাটা। তোমারটা নয়।"
+			},
+			"room": "origin_room"
 		}
 	],
 	"conclusions": [

@@ -356,6 +356,54 @@
 					"node": "ch8_arrive_default"
 				}
 			]
+		},
+		{
+			"id": "chapter_9",
+			"order": 9,
+			"title_key": "chapter.ch9.title",
+			"subtitle_key": "chapter.ch9.subtitle",
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_9.json",
+			"start": "ch9_arrive_default",
+			"start_room": "witness_chamber",
+			"clock": "06:40",
+			"caretaker": true,
+			"rooms": [
+				"witness_chamber",
+				"first_foundation",
+				"origin_room",
+				"lobby"
+			],
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "ch8_outcome_map"
+					},
+					"node": "ch9_arrive_map"
+				},
+				{
+					"requires": {
+						"flag": "ch8_outcome_witness"
+					},
+					"node": "ch9_arrive_witness"
+				},
+				{
+					"requires": {
+						"flag": "ch8_outcome_quiet"
+					},
+					"node": "ch9_arrive_quiet"
+				},
+				{
+					"requires": {
+						"flag": "ch8_outcome_stay"
+					},
+					"node": "ch9_arrive_stay"
+				},
+				{
+					"requires": {},
+					"node": "ch9_arrive_default"
+				}
+			]
 		}
 	]
 }

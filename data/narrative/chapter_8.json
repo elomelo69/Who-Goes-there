@@ -1112,6 +1112,12 @@
 				"epilogue": {
 					"en": "The building has a caretaker. The building always has a caretaker. Somewhere under the floor a pump starts and stops, and a woman in a caretaker's coat waits at a table set for two, and the hour is 06:00, and the door is open for whoever comes next.",
 					"bn": "বাড়ির একজন কেয়ারটেকার আছে। বাড়ির সবসময় একজন কেয়ারটেকার থাকে। মেঝের নিচে কোথাও পাম্প চালু হয় আর থামে, কেয়ারটেকারের কোটে এক নারী দুজনের সাজানো টেবিলে অপেক্ষা করে, ঘণ্টা ০৬:০০, আর দরজা খোলা পরেরজনের জন্য।"
+				},
+				"unlocks": [
+					"chapter_9"
+				],
+				"set": {
+					"ch8_outcome_map": true
 				}
 			}
 		},
@@ -1142,6 +1148,12 @@
 				"epilogue": {
 					"en": "You give the record to the morning caretaker and he reads it standing in the rain and then he sits down on the step, and neither of you says anything for a long time. The building behind you is only a building. It has four floors. You have counted them twice.\n\nSomewhere in the archive, a ledger is missing a page.",
 					"bn": "রেকর্ডটা সকালের কেয়ারটেকারকে দাও, সে বৃষ্টিতে দাঁড়িয়ে পড়ে, তারপর সিঁড়িতে বসে, অনেকক্ষণ কেউ কিছু বলে না। তোমার পেছনের বাড়িটা শুধু বাড়ি। চার তলা। দুইবার গুনেছ।\n\nআর্কাইভে কোথাও একটা খাতার একটা পাতা নেই।"
+				},
+				"unlocks": [
+					"chapter_9"
+				],
+				"set": {
+					"ch8_outcome_witness": true
 				}
 			}
 		},
@@ -1168,6 +1180,12 @@
 				"epilogue": {
 					"en": "You finish the shift and go home and sleep for fourteen hours. The building is quiet for a month. Then the housing office writes to say the caretaker's post is vacant, and you read the letter twice, and you cannot remember whether you resigned or were never hired.",
 					"bn": "শিফট শেষ করে বাড়ি গিয়ে চৌদ্দ ঘণ্টা ঘুমাও। এক মাস বাড়ি চুপ। তারপর হাউজিং অফিস লেখে কেয়ারটেকারের পদ খালি, চিঠিটা দুইবার পড়ো, আর মনে করতে পারো না তুমি চাকরি ছেড়েছ নাকি কখনও নিয়োগই পাওনি।"
+				},
+				"unlocks": [
+					"chapter_9"
+				],
+				"set": {
+					"ch8_outcome_quiet": true
 				}
 			}
 		},
@@ -1198,6 +1216,12 @@
 				"epilogue": {
 					"en": "The morning caretaker finds the chamber empty and the hatch welded and the ledger signed. He does the shift alone. At 04:10 he hears someone in the corridor keeping pace with him, and he does not turn round, and after a while the footsteps are a comfort.",
 					"bn": "সকালের কেয়ারটেকার চেম্বার খালি, হ্যাচ ঝালাই, খাতা সই করা অবস্থায় পায়। সে একা শিফট করে। ০৪:১০-এ করিডোরে কেউ তার সঙ্গে তাল মিলিয়ে হাঁটার শব্দ পায়, পেছনে তাকায় না, কিছুক্ষণ পর পায়ের শব্দটা আরাম হয়ে ওঠে।"
+				},
+				"unlocks": [
+					"chapter_9"
+				],
+				"set": {
+					"ch8_outcome_stay": true
 				}
 			}
 		},

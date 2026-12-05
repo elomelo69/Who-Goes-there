@@ -104,6 +104,20 @@
 			"light": 0.22,
 			"damp": 0.25,
 			"sealed": 1.0
+		},
+		"witness_chamber": {
+			"light": 0.55,
+			"fog": 0.12
+		},
+		"first_foundation": {
+			"light": 0.3,
+			"damp": 0.4,
+			"flicker": 0.15
+		},
+		"origin_room": {
+			"light": 0.22,
+			"damp": 0.25,
+			"sealed": 1.0
 		}
 	}
 }
