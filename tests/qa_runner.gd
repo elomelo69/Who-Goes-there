@@ -454,7 +454,8 @@ func _test_audio_and_narration() -> void:
 	_check("every narrator line is bilingual", missing_line.is_empty(), missing_line)
 	Narrator.load_episode("folk_01")
 	_eq("narrator loads the tale", Narrator.line_count(), 29)
-	_check("text-only fallback is reported honestly", not Narrator.has_voice("bn") and not Narrator.has_voice("en"))
+	_check("Bengali narration voice is available", Narrator.has_voice("bn"))
+	_check("Bengali narration covers all lines", Narrator.voice_coverage("bn").get("voiced", 0) == 29)
 
 	var presence: Variant = DataLoader.read_json("res://data/lokkotha/stories/folk_01/presence.json")
 	_check("presence data loads", typeof(presence) == TYPE_DICTIONARY)

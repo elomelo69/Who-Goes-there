@@ -23,7 +23,7 @@
     "whisper_left": {
       "side": -1,
       "caption_key": "presence.whisper_left",
-      "sound": "res://assets/audio/sfx/whisper_1.wav",
+      "sound": "",
       "volume_db": -22.0
     },
     "bamboo_right": {

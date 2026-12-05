@@ -1,291 +1,317 @@
 {
-  "episode": "folk_01",
-  "source": {
-    "author": "Lal Behari Day",
-    "work": "Folk-Tales of Bengal",
-    "tale": "A Ghostly Wife",
-    "year": 1883,
-    "url": "https://www.gutenberg.org/ebooks/38488",
-    "adaptation": "original interactive adaptation; no source text reproduced"
-  },
-  "voice_status": "unvoiced",
-  "lines": {
-    "shk_n_open": {
-      "text": {
-        "bn": "গ্রামের বাড়িতে অতিথি এলে দরজায় দাঁড়ায়। বিপদ ভেতরে ঢুকে বসে যায়, চুপচাপ, যেন সে-ই ঘরের লোক।",
-        "en": "A guest in a village house waits at the door. Danger walks in and sits down quietly, as if it belonged here."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_pot": {
-      "text": {
-        "bn": "ভরা কলসি, শুকনো মুখ, ভেজা হাতের ছাপ নেই। ছোট ছোট জিনিসে ঘর বদলে যায়।",
-        "en": "A full jar, a dry mouth, no wet handprint. A house changes in small things."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_tulsi": {
-      "text": {
-        "bn": "তুলসী জল পেয়েছে, অথচ আজ কেউ উঠোনে আসেনি বলে সে বলেছিল।",
-        "en": "The tulsi has been watered, though she told me she had not crossed the courtyard today."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_hearth": {
-      "text": {
-        "bn": "কাঠ নেই, উনুন জ্বলে আছে। ছাইয়ে একটা পোড়া পায়ের ছাপ।",
-        "en": "No wood, yet the hearth burns. In the ash, a scorched footprint."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_vessels": {
-      "text": {
-        "bn": "উঁচু তাকের বাটি নিচে, অথচ মেঝেতে কারও দাঁড়ানোর দাগ নেই।",
-        "en": "The high shelf's bowl is down, yet no one stood on the floor."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_mirror": {
-      "text": {
-        "bn": "আয়নায় তার হাত একটু দেরিতে নড়ে।",
-        "en": "In the mirror her hand moves a moment late."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_shankha": {
-      "text": {
-        "bn": "শাঁখা খোলা পড়ে আছে। সধবা মেয়ে শাঁখা খোলে না।",
-        "en": "The conch bangles lie off her wrist. A married woman does not take them off."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_wife": {
-      "text": {
-        "bn": "সে শাঁখা পরার ভান করছে, অথচ তার আঙুল শাঁখার ভেতর দিয়ে চলে যাচ্ছে।",
-        "en": "She pretends to fasten her bangles, but her fingers pass through them."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_watch": {
-      "text": {
-        "bn": "সে উঠোনের দিকে তাকিয়ে হাসল। ভদ্রা কখনো ওভাবে হাসেনি।",
-        "en": "She smiled toward the courtyard. Bhadra never smiled like that."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_ghat": {
-      "text": {
-        "bn": "পুকুরে ঢেউ নেই। গাছের গর্তটা কালো, আর ভেতর থেকে কেউ শ্বাস নিচ্ছে।",
-        "en": "No ripple on the tank. The hollow in the tree is black, and something inside is breathing."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_tree": {
-      "text": {
-        "bn": "গাছটা বাড়ির চেয়ে পুরোনো। হয়তো সে-ই আগে জানত, ঘরে কে ঢুকেছে।",
-        "en": "The tree is older than the house. Perhaps it knew first who had walked in."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_rescue": {
-      "text": {
-        "bn": "তাকে টেনে বের করলাম। সে কাঁদল, কিন্তু গলা দিয়ে শব্দ এল না।",
-        "en": "I pulled her out. She wept, but no sound came from her throat."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_test": {
-      "text": {
-        "bn": "গ্রামে কেউ কখনো বলেনি, সেই রাতে জবাব দিয়েছিল কে।",
-        "en": "No one in the village ever said who answered that night."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_exposed": {
-      "text": {
-        "bn": "কিছু দরজা হলুদ দিয়ে বন্ধ হয়। রাত হলে তবু খোলে।",
-        "en": "Some doors are sealed with turmeric. At night they still open."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_wrong": {
-      "text": {
-        "bn": "সংসার ভূত সইতে পারে। সইতে পারে না আগেভাগে ঠিক বলা।",
-        "en": "A household can survive a ghost. It cannot survive being right too early."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_bargain_end": {
-      "text": {
-        "bn": "গ্রাম আজও বলে, ওই বাড়িতে দুজন বউ ছিল।",
-        "en": "The village still says there were two wives in that house."
-      },
-      "audio": {
-        "bn": "",
-        "en": ""
-      }
-    },
-    "shk_n_hesitate": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "এই উঠোন অনেক কিছু দেখেছে। আমার দাঁড়িয়ে থাকাটাও সে গুনছে।",
-        "en": "This courtyard has seen a great deal. It is counting my standing here too."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_ghar_wait": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "ঘরটা আমার উত্তরের অপেক্ষায় আছে, যেন প্রশ্নটা সে-ই করেছে।",
-        "en": "The room is waiting for my answer, as if it asked the question."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_repeat": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "জলের কলসটা আবার ছুঁলাম। কেন? ওটা তো কিছু বলে না।",
-        "en": "I touched the water jar again. Why? It says nothing."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_return": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "ফিরে এলাম। উঠোনটা এখন আগের মতো নেই; কেউ যেন জায়গা বদলে গেছে।",
-        "en": "I came back. The courtyard is not as it was; something has changed places."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_signs": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "পাতাগুলো একসঙ্গে বাঁধা। সংসারটা এখন অন্তত নিজেকে স্বীকার করে, সে কাকে ঢুকতে দিয়েছে।",
-        "en": "The leaves are bound together. The household now admits, at least to itself, what it let in."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_memory": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "ছবির ওই নারী আমার বয়সি। আমার মুখটা তার মতোই, শুধু ভয়টা বাদ দিলে।",
-        "en": "The woman in the photograph is my age. Her face is like mine, minus the fear."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_listen": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "শব্দটা দেওয়ালের বাঁ দিক থেকে এসেছিল। ওখানে কিছু একটা দাঁড়িয়ে ছিল।",
-        "en": "The sound came from the left side of the wall. Something stood there."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_wife_found": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "গাছের ভেতরে শ্বাস নিচ্ছে আমার বউমা। বাইরে ওই মুখটা হাসছে।",
-        "en": "My daughter-in-law is breathing inside the tree. Outside, that face is smiling."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_ready": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "হলুদ, ছাই, আয়না, আর গাছের সাক্ষী। এবার প্রশ্ন করলে উত্তর চাইব।",
-        "en": "Turmeric, ash, mirror, and the tree's witness. Now I will ask and expect an answer."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_ignore": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "দরজাটা খোলা ছিল। আমি খুলিনি। তাহলে এখন কে খুলল?",
-        "en": "The door was open. I did not open it. Then who opened it now?"
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_window": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "জানালার বাইরে বৃষ্টি নেই, অথচ শব্দ হচ্ছে। বাড়িটা নিজের আবহাওয়া বানিয়ে নিয়েছে।",
-        "en": "There is no rain outside the window, yet it sounds. The house has made its own weather."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_lantern": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "প্রদীপ জ্বালালাম। আলো যত বাড়ে, ছায়া তত লম্বা হয়।",
-        "en": "I lit the lantern. The brighter the light, the longer the shadow."
-      },
-      "audio": {},
-      "priority": 10
-    },
-    "shk_n_knock_help": {
-      "speaker": "storyteller",
-      "text": {
-        "bn": "দেওয়ালে তিনবার ঠোকা। ডাইনে, বাঁয়ে, আবার ডাইনে। কে গুনছে, আমি না সে?",
-        "en": "Three knocks in the wall. Right, left, then right again. Who is counting, me or it?"
-      },
-      "audio": {},
-      "priority": 10
-    }
-  }
+	"episode": "folk_01",
+	"source": {
+		"author": "Lal Behari Day",
+		"work": "Folk-Tales of Bengal",
+		"tale": "A Ghostly Wife",
+		"year": 1883,
+		"url": "https://www.gutenberg.org/ebooks/38488",
+		"adaptation": "original interactive adaptation; no source text reproduced"
+	},
+	"voice_status": "voiced",
+	"lines": {
+		"shk_n_open": {
+			"text": {
+				"bn": "গ্রামের বাড়িতে অতিথি এলে দরজায় দাঁড়ায়। বিপদ ভেতরে ঢুকে বসে যায়, চুপচাপ, যেন সে-ই ঘরের লোক।",
+				"en": "A guest in a village house waits at the door. Danger walks in and sits down quietly, as if it belonged here."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_open.wav",
+				"en": ""
+			}
+		},
+		"shk_n_pot": {
+			"text": {
+				"bn": "ভরা কলসি, শুকনো মুখ, ভেজা হাতের ছাপ নেই। ছোট ছোট জিনিসে ঘর বদলে যায়।",
+				"en": "A full jar, a dry mouth, no wet handprint. A house changes in small things."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_pot.wav",
+				"en": ""
+			}
+		},
+		"shk_n_tulsi": {
+			"text": {
+				"bn": "তুলসী জল পেয়েছে, অথচ আজ কেউ উঠোনে আসেনি বলে সে বলেছিল।",
+				"en": "The tulsi has been watered, though she told me she had not crossed the courtyard today."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_tulsi.wav",
+				"en": ""
+			}
+		},
+		"shk_n_hearth": {
+			"text": {
+				"bn": "কাঠ নেই, উনুন জ্বলে আছে। ছাইয়ে একটা পোড়া পায়ের ছাপ।",
+				"en": "No wood, yet the hearth burns. In the ash, a scorched footprint."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_hearth.wav",
+				"en": ""
+			}
+		},
+		"shk_n_vessels": {
+			"text": {
+				"bn": "উঁচু তাকের বাটি নিচে, অথচ মেঝেতে কারও দাঁড়ানোর দাগ নেই।",
+				"en": "The high shelf's bowl is down, yet no one stood on the floor."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_vessels.wav",
+				"en": ""
+			}
+		},
+		"shk_n_mirror": {
+			"text": {
+				"bn": "আয়নায় তার হাত একটু দেরিতে নড়ে।",
+				"en": "In the mirror her hand moves a moment late."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_mirror.wav",
+				"en": ""
+			}
+		},
+		"shk_n_shankha": {
+			"text": {
+				"bn": "শাঁখা খোলা পড়ে আছে। সধবা মেয়ে শাঁখা খোলে না।",
+				"en": "The conch bangles lie off her wrist. A married woman does not take them off."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_shankha.wav",
+				"en": ""
+			}
+		},
+		"shk_n_wife": {
+			"text": {
+				"bn": "সে শাঁখা পরার ভান করছে, অথচ তার আঙুল শাঁখার ভেতর দিয়ে চলে যাচ্ছে।",
+				"en": "She pretends to fasten her bangles, but her fingers pass through them."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_wife.wav",
+				"en": ""
+			}
+		},
+		"shk_n_watch": {
+			"text": {
+				"bn": "সে উঠোনের দিকে তাকিয়ে হাসল। ভদ্রা কখনো ওভাবে হাসেনি।",
+				"en": "She smiled toward the courtyard. Bhadra never smiled like that."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_watch.wav",
+				"en": ""
+			}
+		},
+		"shk_n_ghat": {
+			"text": {
+				"bn": "পুকুরে ঢেউ নেই। গাছের গর্তটা কালো, আর ভেতর থেকে কেউ শ্বাস নিচ্ছে।",
+				"en": "No ripple on the tank. The hollow in the tree is black, and something inside is breathing."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_ghat.wav",
+				"en": ""
+			}
+		},
+		"shk_n_tree": {
+			"text": {
+				"bn": "গাছটা বাড়ির চেয়ে পুরোনো। হয়তো সে-ই আগে জানত, ঘরে কে ঢুকেছে।",
+				"en": "The tree is older than the house. Perhaps it knew first who had walked in."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_tree.wav",
+				"en": ""
+			}
+		},
+		"shk_n_rescue": {
+			"text": {
+				"bn": "তাকে টেনে বের করলাম। সে কাঁদল, কিন্তু গলা দিয়ে শব্দ এল না।",
+				"en": "I pulled her out. She wept, but no sound came from her throat."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_rescue.wav",
+				"en": ""
+			}
+		},
+		"shk_n_test": {
+			"text": {
+				"bn": "গ্রামে কেউ কখনো বলেনি, সেই রাতে জবাব দিয়েছিল কে।",
+				"en": "No one in the village ever said who answered that night."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_test.wav",
+				"en": ""
+			}
+		},
+		"shk_n_exposed": {
+			"text": {
+				"bn": "কিছু দরজা হলুদ দিয়ে বন্ধ হয়। রাত হলে তবু খোলে।",
+				"en": "Some doors are sealed with turmeric. At night they still open."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_exposed.wav",
+				"en": ""
+			}
+		},
+		"shk_n_wrong": {
+			"text": {
+				"bn": "সংসার ভূত সইতে পারে। সইতে পারে না আগেভাগে ঠিক বলা।",
+				"en": "A household can survive a ghost. It cannot survive being right too early."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_wrong.wav",
+				"en": ""
+			}
+		},
+		"shk_n_bargain_end": {
+			"text": {
+				"bn": "গ্রাম আজও বলে, ওই বাড়িতে দুজন বউ ছিল।",
+				"en": "The village still says there were two wives in that house."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_bargain_end.wav",
+				"en": ""
+			}
+		},
+		"shk_n_hesitate": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "এই উঠোন অনেক কিছু দেখেছে। আমার দাঁড়িয়ে থাকাটাও সে গুনছে।",
+				"en": "This courtyard has seen a great deal. It is counting my standing here too."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_hesitate.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_ghar_wait": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "ঘরটা আমার উত্তরের অপেক্ষায় আছে, যেন প্রশ্নটা সে-ই করেছে।",
+				"en": "The room is waiting for my answer, as if it asked the question."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_ghar_wait.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_repeat": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "জলের কলসটা আবার ছুঁলাম। কেন? ওটা তো কিছু বলে না।",
+				"en": "I touched the water jar again. Why? It says nothing."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_repeat.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_return": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "ফিরে এলাম। উঠোনটা এখন আগের মতো নেই; কেউ যেন জায়গা বদলে গেছে।",
+				"en": "I came back. The courtyard is not as it was; something has changed places."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_return.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_signs": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "পাতাগুলো একসঙ্গে বাঁধা। সংসারটা এখন অন্তত নিজেকে স্বীকার করে, সে কাকে ঢুকতে দিয়েছে।",
+				"en": "The leaves are bound together. The household now admits, at least to itself, what it let in."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_signs.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_memory": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "ছবির ওই নারী আমার বয়সি। আমার মুখটা তার মতোই, শুধু ভয়টা বাদ দিলে।",
+				"en": "The woman in the photograph is my age. Her face is like mine, minus the fear."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_memory.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_listen": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "শব্দটা দেওয়ালের বাঁ দিক থেকে এসেছিল। ওখানে কিছু একটা দাঁড়িয়ে ছিল।",
+				"en": "The sound came from the left side of the wall. Something stood there."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_listen.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_wife_found": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "গাছের ভেতরে শ্বাস নিচ্ছে আমার বউমা। বাইরে ওই মুখটা হাসছে।",
+				"en": "My daughter-in-law is breathing inside the tree. Outside, that face is smiling."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_wife_found.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_ready": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "হলুদ, ছাই, আয়না, আর গাছের সাক্ষী। এবার প্রশ্ন করলে উত্তর চাইব।",
+				"en": "Turmeric, ash, mirror, and the tree's witness. Now I will ask and expect an answer."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_ready.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_ignore": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "দরজাটা খোলা ছিল। আমি খুলিনি। তাহলে এখন কে খুলল?",
+				"en": "The door was open. I did not open it. Then who opened it now?"
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_ignore.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_window": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "জানালার বাইরে বৃষ্টি নেই, অথচ শব্দ হচ্ছে। বাড়িটা নিজের আবহাওয়া বানিয়ে নিয়েছে।",
+				"en": "There is no rain outside the window, yet it sounds. The house has made its own weather."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_window.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_lantern": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "প্রদীপ জ্বালালাম। আলো যত বাড়ে, ছায়া তত লম্বা হয়।",
+				"en": "I lit the lantern. The brighter the light, the longer the shadow."
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_lantern.wav"
+			},
+			"priority": 10
+		},
+		"shk_n_knock_help": {
+			"speaker": "storyteller",
+			"text": {
+				"bn": "দেওয়ালে তিনবার ঠোকা। ডাইনে, বাঁয়ে, আবার ডাইনে। কে গুনছে, আমি না সে?",
+				"en": "Three knocks in the wall. Right, left, then right again. Who is counting, me or it?"
+			},
+			"audio": {
+				"bn": "res://assets/audio/narration/bn/shk_n_knock_help.wav"
+			},
+			"priority": 10
+		}
+	}
 }

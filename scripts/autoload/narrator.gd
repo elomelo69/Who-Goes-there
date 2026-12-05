@@ -30,6 +30,8 @@ var _player: AudioStreamPlayer
 var _timer: Timer
 var _duck_tween: Tween
 var _ambience_db: float = 0.0
+var _music_db: float = 0.0
+var _ducked_buses: Array[String] = ["Ambience", "Music"]
 var _paused: bool = false
 var _last_line_id: String = ""
 var _stats := {"played": 0, "text_only": 0, "missing_audio": 0}
@@ -331,22 +333,26 @@ func current_text() -> String:
 # ---------------------------------------------------------------------------
 
 func _duck(on: bool) -> void:
-	var index := AudioServer.get_bus_index("Ambience")
-	if index == -1:
-		return
 	if _duck_tween and _duck_tween.is_valid():
 		_duck_tween.kill()
-	var current := AudioServer.get_bus_volume_db(index)
-	if on:
-		# Remember the unducked level once, so overlapping lines cannot stack.
-		_ambience_db = current
-	elif absf(current - _ambience_db) < 0.01:
-		return
-	var target := _ambience_db + DUCK_DB if on else _ambience_db
-	_duck_tween = create_tween()
-	_duck_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	# Bus volume is exposed as a setter, not a property, so tween the method.
-	_duck_tween.tween_method(func(value: float) -> void: AudioServer.set_bus_volume_db(index, value), current, target, 0.45)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for bus_name: String in _ducked_buses:
+		var index := AudioServer.get_bus_index(bus_name)
+		if index == -1:
+			continue
+		var current := AudioServer.get_bus_volume_db(index)
+		if on:
+			if bus_name == "Ambience":
+				_ambience_db = current
+			else:
+				_music_db = current
+		var base := _ambience_db if bus_name == "Ambience" else _music_db
+		if not on and absf(current - base) < 0.01:
+			continue
+		var target := base + DUCK_DB if on else base
+		tween.tween_method(func(value: float) -> void: AudioServer.set_bus_volume_db(index, value), current, target, 0.45)
+	_duck_tween = tween
 	ducking_changed.emit(on)
 
 

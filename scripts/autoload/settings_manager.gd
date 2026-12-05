@@ -12,11 +12,13 @@ const SETTINGS_PATH := "user://settings.cfg"
 const SECTION := "settings"
 
 const DEFAULTS := {
-	"master_volume": 0.85,
-	"music_volume": 0.65,
-	"ambience_volume": 0.80,
-	"sfx_volume": 0.85,
-	"ui_volume": 0.80,
+	"master_volume": 0.5012,
+	"music_volume": 0.0794,
+	"ambience_volume": 0.1,
+	"sfx_volume": 0.1585,
+	"ui_volume": 0.0631,
+	"character_volume": 0.5012,
+	"paranormal_volume": 0.2512,
 	"fullscreen": false,
 	"vsync": true,
 	"text_speed": 38.0,
@@ -24,7 +26,7 @@ const DEFAULTS := {
 	"story_language": "en",
 	"narration_language": "en",
 	"subtitle_language": "en",
-	"narration_volume": 0.90,
+	"narration_volume": 0.7079,
 	"narration_autoplay": true,
 	"subtitles": true,
 	"reduce_motion": false,
@@ -115,7 +117,7 @@ func apply_all() -> void:
 
 func apply_key(key: String) -> void:
 	match key:
-		"master_volume", "music_volume", "ambience_volume", "sfx_volume", "ui_volume":
+		"master_volume", "music_volume", "ambience_volume", "sfx_volume", "ui_volume", "character_volume", "paranormal_volume":
 			var audio := get_node_or_null("/root/Audio")
 			if audio and audio.has_method("apply_settings"):
 				audio.apply_settings()

@@ -6,7 +6,7 @@ extends Node
 ## - Fade / crossfade for music and ambience (two ambience players)
 ## - Pooled SFX with pitch variation, de-duplication and polyphony limits
 
-const BUSES := ["Master", "Music", "Ambience", "SFX", "UI"]
+const BUSES := ["Master", "Narration", "Character Voices", "Ambience", "Music", "Environmental SFX", "Paranormal SFX", "UI"]
 const SFX_POOL_SIZE := 10
 const UI_POOL_SIZE := 4
 const DEDUPE_MS := 45
@@ -69,7 +69,7 @@ func _build_players() -> void:
 	for i in 2:
 		_ambient.append(_make_player("Ambience", "AmbiencePlayer%d" % i))
 	for i in SFX_POOL_SIZE:
-		_sfx.append(_make_player("SFX", "SfxPlayer%d" % i))
+		_sfx.append(_make_player("Environmental SFX", "SfxPlayer%d" % i))
 	for i in UI_POOL_SIZE:
 		_ui.append(_make_player("UI", "UiPlayer%d" % i))
 
@@ -87,9 +87,12 @@ func apply_settings() -> void:
 	if not is_inside_tree():
 		return
 	set_bus_linear("Master", float(Settings.get_value("master_volume")))
-	set_bus_linear("Music", float(Settings.get_value("music_volume")))
+	set_bus_linear("Narration", float(Settings.get_value("narration_volume")))
+	set_bus_linear("Character Voices", float(Settings.get_value("character_volume")))
 	set_bus_linear("Ambience", float(Settings.get_value("ambience_volume")))
-	set_bus_linear("SFX", float(Settings.get_value("sfx_volume")))
+	set_bus_linear("Music", float(Settings.get_value("music_volume")))
+	set_bus_linear("Environmental SFX", float(Settings.get_value("sfx_volume")))
+	set_bus_linear("Paranormal SFX", float(Settings.get_value("paranormal_volume")))
 	set_bus_linear("UI", float(Settings.get_value("ui_volume")))
 
 

@@ -19,6 +19,9 @@ const SLIDER_LABELS := {
 	"sfx_volume": "settings.sfx",
 	"ambience_volume": "settings.ambience",
 	"ui_volume": "settings.ui",
+	"character_volume": "settings.character_voices",
+	"paranormal_volume": "settings.paranormal",
+	"narration_volume": "settings.narration",
 	"text_speed": "settings.text",
 	"horror_intensity": "settings.horror",
 }
@@ -184,9 +187,12 @@ func _toggle_row(parent: VBoxContainer, key: String, label_key: String) -> void:
 func _build_audio(parent: VBoxContainer) -> void:
 	var body := _section(parent, "settings.audio")
 	_slider_row(body, "master_volume", 0.0, 1.0, 0.01)
+	_slider_row(body, "narration_volume", 0.0, 1.0, 0.01)
+	_slider_row(body, "character_volume", 0.0, 1.0, 0.01)
 	_slider_row(body, "music_volume", 0.0, 1.0, 0.01)
 	_slider_row(body, "ambience_volume", 0.0, 1.0, 0.01)
 	_slider_row(body, "sfx_volume", 0.0, 1.0, 0.01)
+	_slider_row(body, "paranormal_volume", 0.0, 1.0, 0.01)
 	_slider_row(body, "ui_volume", 0.0, 1.0, 0.01)
 
 
@@ -210,7 +216,6 @@ func _build_game(parent: VBoxContainer) -> void:
 	_toggle_row(body, "puzzle_hints", "settings.hints")
 	_toggle_row(body, "custom_cursor", "settings.cursor")
 
-	_slider_row(body, "narration_volume", 0.0, 1.0, 0.01)
 	_toggle_row(body, "narration_autoplay", "settings.narration_autoplay")
 	_toggle_row(body, "subtitles", "settings.subtitles")
 

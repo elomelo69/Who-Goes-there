@@ -271,7 +271,7 @@ func _player_for(side: int) -> AudioStreamPlayer2D:
 		for i in 3:
 			var player := AudioStreamPlayer2D.new()
 			player.name = "Presence%d" % i
-			player.bus = "SFX"
+			player.bus = "Paranormal SFX"
 			player.max_distance = 12000.0
 			player.attenuation = 0.0
 			player.panning_strength = 1.0

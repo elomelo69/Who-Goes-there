@@ -109,7 +109,7 @@
     "shak_kitchen": {
       "name_key": "room.shak_kitchen",
       "background": "res://assets/textures/rooms/shak_kitchen.png",
-      "ambience": "res://assets/audio/ambience/room_drone.wav",
+      "ambience": "res://assets/audio/ambience/wind_loop.wav",
       "weather": "none",
       "hotspots": [
         {
@@ -205,7 +205,7 @@
     "shak_ghar": {
       "name_key": "room.shak_ghar",
       "background": "res://assets/textures/rooms/shak_ghar.png",
-      "ambience": "res://assets/audio/ambience/room_drone.wav",
+      "ambience": "res://assets/audio/ambience/wind_loop.wav",
       "weather": "none",
       "hotspots": [
         {
