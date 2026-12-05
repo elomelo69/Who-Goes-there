@@ -299,3 +299,84 @@ Seeded playthroughs run eight randomized shifts and assert that each reaches an 
 ## Shutdown
 
 `AudioManager.shutdown()` runs before QA and smoke exit and on window close, waiting for the mixer to release playbacks. The game's boot/quit smoke test reports no leaked instances or resources. The QA harness still reports two `Tween` objects that are not in the processed-tween list and hold nothing; this is recorded as harness residue.
+
+---
+
+# Phase 5 — Cinematic Immersion
+
+**Branch:** `phase-5/cinematic-immersion`, cut from the verified Phase 4.5 commit `aff8ac3`.
+**Engine:** Godot 4.7.2 stable, Windows 11, GL Compatibility, Radeon RX 5500 XT.
+
+This phase moved the project from cloud development back to a local desktop, so for the first time every claim below could be checked against a real rendering pipeline, a real GPU and real screenshots.
+
+## Audit findings that shaped the phase
+
+The graphical audit found a presentation failure that no headless test could see: the game rendered almost black. Three separate causes stacked up:
+
+1. `RoomView.apply_environment()` darkened the room plates with `brightness = 0.5 + light * 0.5` while also laying a flat black `ColorRect` at up to 0.82 alpha over the room, and the CRT overlay added another 30% vignette on top. At the lobby's authored light level of 0.72 the composite was roughly a fifth of the intended exposure.
+2. The plates themselves were flat vector illustrations — large untextured rectangles with no perspective, no contact shadow and no light falloff. Texturing alone would not have fixed the darkness, and lighting alone would not have fixed the art.
+3. `tests/capture_screens.gd` photographed the game 1.0 s after spawning, while the chapter title card still covered the screen, so the committed screenshots showed title cards over a black field rather than rooms.
+
+Two further defects surfaced during the audit:
+
+- The CCTV console, duty sheet and evidence board were constructed in code and added to a `CanvasLayer` without ever receiving a size, so the whole panel laid out against a zero-sized rect in the top-left corner. The evidence board's text column was collapsed to a few characters wide.
+- `project.godot` never set `pointing/emulate_mouse_from_touch`, so the shipped build had no touchscreen support despite the brief and the existing QA assertion. This was the single failing check in the local baseline (1,709 checks, 1 failure).
+
+## Environment art
+
+`tools/generate_cinematic_art.py` replaces the flat plate renderer for all 21 rooms. It is driven by `data/rooms/rooms.json`: every hotspot rectangle is handed to an object painter, so the door you can click is the door that was drawn. The renderer adds perspective shells (interior, corridor, stair, hall, utility, archive aisle, lift cabin, sealed flat, entrance, office), surface work (plaster mottling and damp, wood grain, tile grout with per-tile tone variation, concrete form-work seams, perspective floor boards), contact shadows and edge light on every prop, practical light pools, a cold window spill, dust in the key light and a filmic grade with grain.
+
+Layered rooms keep their `_back` / `_mid` / `_fore` stack: the back plate is the shell with wall-mounted fixtures, the mid plate carries floor furniture and the entity figure on transparency, and the fore plate holds the near-camera frame and dust. The parallax the existing code already implemented now has real depth to move against.
+
+## Lighting and darkness
+
+`assets/shaders/room_light.gdshader` replaces the flat black overlay with a multiplicative light pass. It shapes darkness around a practical key pool placed on a real fixture in the room (lamp, bulb, monitor bank, fuse panel), adds cold window spill where a window exists, tints everything red under emergency power, and keeps a hard ambient floor so required interactions stay visible. The edges fall off without hiding objects, and the plate itself is only gently graded.
+
+- **Flicker** is an amplitude uniform driven from GDScript with two out-of-phase sine terms — an unsteady ballast, not a strobe. `reduce_flashing` freezes it to zero.
+- **Darkness adaptation** eases exposure towards a slightly higher value over roughly three seconds, beginning at 0.86 when a room loads.
+- **Light switches, panels and emergency power** keep their existing behaviour and now read correctly because the light pass responds to the same environment state.
+
+## Paranormal catalogue
+
+43 → 75 encounters. The 32 new events were written against the existing schema and validated by the suite for bilingual captions, cooldowns, weights, intensity bands and sound aliases. They favour restraint and world consequence over jumpscares: sealed-door light, a repeating CCTV loop, a chair that has turned to face the lens, a mug on the wrong end of the counter, handprints on the outside of a fourth-floor window, a keypad that types four digits by itself, a lift that stops at a floor below the basement, and a landing where every door opens onto the room you are standing in.
+
+## CCTV
+
+The feed is now a shader (`cctv_feed.gdshader`): chromatic bleed, grain and horizontal tearing that scale with the lost signal, fixed scanlines, a rolling sync bar, a per-camera tube tint, and a hard cut to black when the feed drops. The overlay adds a blinking REC lamp, a hairline motion box that tracks deterministically per camera, and a dropped-signal card.
+
+## Bugs found and fixed
+
+| Defect | Cause | Fix |
+| --- | --- | --- |
+| Game rendered near-black | plate darkening + flat black overlay + double vignette | multiplicative light shader with an ambient floor; plate grade reduced |
+| Two leaked GPU textures at exit | custom mouse cursors stayed installed inside `DisplayServer` past `RenderingServer` teardown | `Settings.release_cursors()` clears them and drops the references in `_exit_tree` |
+| `CompressedTexture2D` freed after server shutdown | theme built `ImageTexture` slider grabbers cached for the process lifetime | grabbers are now imported PNG resources |
+| CCTV / duty sheet / evidence board collapsed into the corner | code-built overlays added to a `CanvasLayer` with no size | `UIKit.fill()` after `add_child` |
+| Touch input absent | `pointing/emulate_mouse_from_touch` never set | enabled, with `emulate_touch_from_mouse` left off |
+| Utility-room floors rendered pure black | `concrete()` only modulated existing pixels, and the floor was never filled | base fill before modulation |
+| Screenshots showed title cards | capture harness waited 1.0 s against a 3.5 s chapter card | harness waits out the card and forces the requested room |
+
+## Performance
+
+`tests/perf.tscn` samples presented frames while cycling rooms.
+
+| Metric | Result (1440×810, RX 5500 XT, GL Compatibility) |
+| --- | --- |
+| Median frame | 7.03 ms (≈142 fps) |
+| 95th percentile | 7.54 ms |
+| Worst frame | 34.3 ms (room transition) |
+| Frames sampled | 426 over 8 s |
+
+## Verification
+
+- QA: **1,728 checks, 0 failures** (1,709 inherited + 19 new Phase 5 checks).
+- Rendered capture: **25 shots, 0 failures**, no leaked textures.
+- Audio: **54/54** files pass format, peak, clipping, DC and loop-seam checks; highest peak 0.850.
+- Windows export: succeeded, 195 MB single-file executable.
+
+## Limitations recorded honestly
+
+- Audio could not be auditioned. Every check is technical and offline; nobody listened.
+- Screenshots were inspected by the agent, not by a human art director, and they are not a human visual review.
+- The room art is procedural illustration with real texture and lighting, not photographic realism. It is a large step from flat vector plates, not a replacement for hand-painted production art.
+- Bengali text is machine-authored and still needs a native review.

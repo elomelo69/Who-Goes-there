@@ -36,6 +36,7 @@ func _ready() -> void:
 	])
 	await _capture_menus()
 	await _capture_chapters()
+	await _capture_rooms()
 	await _capture_overlays()
 	await _capture_ending()
 	Audio.shutdown()
@@ -54,6 +55,16 @@ func _capture_menus() -> void:
 	await _capture_scene(SETTINGS_SCENE, "03_settings", 0.6)
 
 
+## Room plates worth a picture. Chapter start rooms alone miss the caretaker
+## wing, which is where most of the environment work lives.
+const ROOM_SHOTS := [
+	["prologue", "bedroom"], ["chapter_2", "living_room"], ["chapter_2", "kitchen"],
+	["chapter_2", "bathroom"], ["chapter_2", "corridor"], ["chapter_3", "lobby"],
+	["chapter_3", "security_office"], ["chapter_3", "plant_room"], ["chapter_4", "stairwell"],
+	["chapter_4", "archive"], ["chapter_5", "sealed_4a"], ["chapter_5", "flat_4b"],
+]
+
+
 func _capture_chapters() -> void:
 	var chapters: Array = Narrative.get_chapters()
 	for index: int in chapters.size():
@@ -68,38 +79,63 @@ func _capture_chapters() -> void:
 		await get_tree().process_frame
 
 
+func _capture_rooms() -> void:
+	for i: int in ROOM_SHOTS.size():
+		var entry: Array = ROOM_SHOTS[i]
+		var game := await _spawn_game(str(entry[0]), str(entry[1]))
+		if game == null:
+			continue
+		# The chapter starts itself in its own room, so force the room this shot
+		# is actually about and let the light pass settle.
+		if game.has_method("_display_room"):
+			game.call("_display_room", str(entry[1]))
+		await get_tree().create_timer(1.4).timeout
+		await _shot("10_room_%02d_%s" % [i + 1, str(entry[1])], 0.0)
+		game.queue_free()
+		await get_tree().process_frame
+
+
 func _capture_overlays() -> void:
 	var chapter := Narrative.get_chapter("chapter_3")
-	var game := await _spawn_game("chapter_3", str(chapter.get("start_room", "lobby")))
-	if game == null:
-		return
-	game.call("_on_action_requested", {"type": "cctv"})
-	await get_tree().process_frame
-	await _shot("20_cctv", 0.6)
-	game.call("_on_action_requested", {"type": "cctv"})
-	await get_tree().process_frame
+	var start_room := str(chapter.get("start_room", "lobby"))
 
-	GameState.evidence.clear()
-	for entry: Dictionary in EvidenceManager.all_entries():
-		GameState.evidence.append(str(entry.get("id", "")))
-	game.call("_on_action_requested", {"type": "evidence"})
-	await get_tree().process_frame
-	await _shot("21_evidence_journal", 0.6)
-	game.call("_on_action_requested", {"type": "evidence"})
-	await get_tree().process_frame
+	var cctv_game := await _spawn_game("chapter_3", start_room)
+	if cctv_game != null:
+		cctv_game.call("_on_action_requested", {"type": "cctv"})
+		await get_tree().create_timer(0.9).timeout
+		await _shot("20_cctv", 0.0)
+		cctv_game.queue_free()
+		await get_tree().process_frame
 
-	game.call("_open_journal")
-	await get_tree().process_frame
-	await _shot("22_inventory_journal", 0.6)
-	game.call("_open_journal")
-	await get_tree().process_frame
+	var evidence_game := await _spawn_game("chapter_3", start_room)
+	if evidence_game != null:
+		# Spawning resets the run, so the evidence has to be seeded afterwards.
+		GameState.evidence.clear()
+		for entry: Dictionary in EvidenceManager.all_entries():
+			GameState.evidence.append(str(entry.get("id", "")))
+		evidence_game.call("_on_action_requested", {"type": "evidence"})
+		await get_tree().create_timer(0.9).timeout
+		await _shot("21_evidence_journal", 0.0)
+		evidence_game.queue_free()
+		await get_tree().process_frame
 
-	EntityController.set_stage(3)
-	EntityController.appear(str(GameState.room_id))
-	await _shot("23_entity_manifestation", 0.8)
-	EntityController.withdraw()
-	game.queue_free()
-	await get_tree().process_frame
+	var journal_game := await _spawn_game("chapter_3", start_room)
+	if journal_game != null:
+		journal_game.call("_open_journal")
+		await get_tree().create_timer(0.9).timeout
+		await _shot("22_inventory_journal", 0.0)
+		journal_game.queue_free()
+		await get_tree().process_frame
+
+	var entity_game := await _spawn_game("chapter_3", start_room)
+	if entity_game != null:
+		EntityController.set_stage(3)
+		EntityController.appear(str(GameState.room_id))
+		await get_tree().create_timer(1.2).timeout
+		await _shot("23_entity_manifestation", 0.0)
+		EntityController.withdraw()
+		entity_game.queue_free()
+		await get_tree().process_frame
 
 
 func _capture_ending() -> void:
@@ -142,7 +178,9 @@ func _spawn_game(chapter_id: String, room: String) -> Node:
 		return null
 	var game: Node = (packed as PackedScene).instantiate()
 	add_child(game)
-	await get_tree().create_timer(1.0).timeout
+	# The opening chapter card holds the screen for about 3.5 seconds. Shooting
+	# before it clears photographs the title card, not the room.
+	await get_tree().create_timer(4.0).timeout
 	return game
 
 

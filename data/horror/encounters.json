@@ -1,5 +1,5 @@
 {
-	"version": 2,
+	"version": 3,
 	"encounters": [
 		{
 			"id": "lights_dip",
@@ -14,7 +14,9 @@
 				"en": "The lights dip once, as if the building had blinked.",
 				"bn": "আলো একবার নেমে যায়, যেন বাড়িটা একবার চোখ পিটপিট করল।"
 			},
-			"environment": {"light": 0.55}
+			"environment": {
+				"light": 0.55
+			}
 		},
 		{
 			"id": "pipe_knock",
@@ -83,7 +85,10 @@
 			"intensity_delta": 2,
 			"sanity": -1,
 			"sfx": "static",
-			"cctv": {"camera": "cam_office", "kind": "static"},
+			"cctv": {
+				"camera": "cam_office",
+				"kind": "static"
+			},
 			"caption": {
 				"en": "The monitor loses one camera for a second. It comes back on its own.",
 				"bn": "মনিটর এক সেকেন্ডের জন্য একটা ক্যামেরা হারায়। নিজে থেকেই ফিরে আসে।"
@@ -134,7 +139,9 @@
 			"intensity_delta": 4,
 			"sanity": -2.5,
 			"sfx": "knock_three",
-			"requires": {"flag": "ch3_saw_sealed"},
+			"requires": {
+				"flag": "ch3_saw_sealed"
+			},
 			"caption": {
 				"en": "Three knocks from inside 4A. The door is still sealed.",
 				"bn": "৪এ-এর ভেতর থেকে তিনটা ঠক। দরজা এখনও সিল করা।"
@@ -166,7 +173,9 @@
 			"intensity_delta": 4,
 			"sanity": -2,
 			"sfx": "phone_ping",
-			"requires": {"flag": "ch3_answer_complaint"},
+			"requires": {
+				"flag": "ch3_answer_complaint"
+			},
 			"hallucination": "phone",
 			"caption": {
 				"en": "The front desk phone rings once. The line is already open.",
@@ -292,7 +301,10 @@
 			"intensity_delta": 5,
 			"sanity": -2.5,
 			"sfx": "static",
-			"cctv": {"camera": "cam_fourth", "kind": "entity"},
+			"cctv": {
+				"camera": "cam_fourth",
+				"kind": "entity"
+			},
 			"behavior": "manifesting",
 			"caption": {
 				"en": "On the security monitor, something moves through the fourth-floor feed. The landing is empty when you look at it.",
@@ -341,7 +353,9 @@
 			"sanity": -2.5,
 			"sfx": "switch",
 			"behavior": "manipulating",
-			"environment": {"light": 0.3},
+			"environment": {
+				"light": 0.3
+			},
 			"caption": {
 				"en": "The corridor lights go out one by one, from the far end towards you.",
 				"bn": "করিডোরের আলো একটার পর একটা নিভে আসে, দূরের প্রান্ত থেকে তোমার দিকে।"
@@ -525,7 +539,10 @@
 			"intensity_delta": 3,
 			"sanity": -2,
 			"sfx": "static",
-			"cctv": {"camera": "cam_lobby", "kind": "static"},
+			"cctv": {
+				"camera": "cam_lobby",
+				"kind": "static"
+			},
 			"caption": {
 				"en": "The television in the empty flat turns itself on. Snow, then a room you recognise, filmed from behind you.",
 				"bn": "খালি ফ্ল্যাটের টেলিভিশন নিজে থেকেই চালু হয়। স্ট্যাটিক, তারপর চেনা একটা ঘর, তোমার পেছন থেকে তোলা।"
@@ -540,7 +557,9 @@
 			"intensity_delta": 2,
 			"sanity": -1,
 			"sfx": "drip",
-			"environment": {"damp": 0.8},
+			"environment": {
+				"damp": 0.8
+			},
 			"caption": {
 				"en": "A damp stain spreads across the ceiling in the shape of a hand. The building has been dry for years.",
 				"bn": "ছাদের ছোপ ছড়িয়ে পড়ে একটা হাতের আকারে। বাড়িটা বছর ধরে শুকনো।"
@@ -666,6 +685,530 @@
 				"en": "A typewriter types six characters in the records room. When you look, the page is blank.",
 				"bn": "রেকর্ড ঘরে একটা টাইপরাইটার ছয়টা অক্ষর টাইপ করে। তাকালে পাতা ফাঁকা।"
 			}
+		},
+		{
+			"id": "vending_hum",
+			"weight": 6,
+			"min_intensity": 8,
+			"max_intensity": 70,
+			"cooldown": 100,
+			"intensity_delta": 2,
+			"sanity": -1.0,
+			"sfx": "buzz",
+			"caption": {
+				"en": "A vending machine hums in the corner. Its plug is coiled on the floor, unconnected.",
+				"bn": "কোণায় একটা ভেন্ডিং মেশিন গুনগুন করছে। তার প্লাগ মেঝেতে জড়ানো, কোথাও লাগানো নেই।"
+			},
+			"environment": {
+				"light": 0.62
+			},
+			"psych": 3
+		},
+		{
+			"id": "corridor_longer",
+			"weight": 5,
+			"min_intensity": 32,
+			"max_intensity": 100,
+			"cooldown": 175,
+			"intensity_delta": 4,
+			"sanity": -2.0,
+			"sfx": "wind_loop",
+			"caption": {
+				"en": "The corridor has gained a door. You have walked it four times tonight; there were three.",
+				"bn": "করিডোরে একটা দরজা বেড়ে গেছে। আজ রাতে চারবার হেঁটেছ; তিনটে ছিল।"
+			},
+			"psych": 5
+		},
+		{
+			"id": "photo_faces_gone",
+			"weight": 5,
+			"min_intensity": 26,
+			"max_intensity": 92,
+			"cooldown": 160,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "static",
+			"caption": {
+				"en": "Every face in the photographs has been scratched away except one. That one is looking at the camera.",
+				"bn": "ছবিগুলোর সব মুখ মুছে ফেলা হয়েছে, একটার মুখ ছাড়া। সেই একটা ক্যামেরার দিকে তাকিয়ে আছে।"
+			},
+			"displace": "photos",
+			"psych": 4
+		},
+		{
+			"id": "sealed_light",
+			"weight": 4,
+			"min_intensity": 34,
+			"max_intensity": 100,
+			"cooldown": 190,
+			"intensity_delta": 4,
+			"sanity": -2.5,
+			"sfx": "switch",
+			"caption": {
+				"en": "Light shows under the sealed door to 4A. It goes out when you put your eye to the crack.",
+				"bn": "৪এ-এর সিল করা দরজার নিচে আলো দেখা যায়। ফাঁক দিয়ে তাকালে আলোটা নিভে যায়।"
+			},
+			"environment": {
+				"light": 0.16
+			},
+			"psych": 4
+		},
+		{
+			"id": "cctv_loop",
+			"weight": 4,
+			"min_intensity": 30,
+			"max_intensity": 100,
+			"cooldown": 180,
+			"intensity_delta": 3,
+			"sanity": -1.5,
+			"sfx": "camera_switch",
+			"caption": {
+				"en": "The fourth-floor feed is repeating. The same four seconds, four times, then it is live again.",
+				"bn": "চতুর্থ তলার ফিড বারবার ফিরে আসছে। একই চার সেকেন্ড, চারবার, তারপর আবার সরাসরি।"
+			},
+			"cctv": {
+				"camera": "cam_fourth",
+				"kind": "delay"
+			}
+		},
+		{
+			"id": "cctv_chair",
+			"weight": 4,
+			"min_intensity": 36,
+			"max_intensity": 100,
+			"cooldown": 200,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "static",
+			"caption": {
+				"en": "On the archive camera, the chair has moved between frames. It now faces the lens.",
+				"bn": "আর্কাইভ ক্যামেরায় ফ্রেম বদলের সঙ্গে চেয়ারটা সরে গেছে। এখন সে লেন্সের দিকে মুখ করে।"
+			},
+			"cctv": {
+				"camera": "cam_archive",
+				"kind": "movement"
+			}
+		},
+		{
+			"id": "phone_no_number",
+			"weight": 5,
+			"min_intensity": 20,
+			"max_intensity": 84,
+			"cooldown": 145,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "phone_ping",
+			"caption": {
+				"en": "The desk phone rings. The display reads a single dash where the number should be.",
+				"bn": "ডেস্কের ফোন বাজে। নম্বরের জায়গায় ডিসপ্লেতে শুধু একটা ড্যাশ।"
+			},
+			"hallucination": "phone",
+			"psych": 3
+		},
+		{
+			"id": "phone_breathing",
+			"weight": 3,
+			"min_intensity": 40,
+			"max_intensity": 100,
+			"cooldown": 210,
+			"intensity_delta": 4,
+			"sanity": -2.5,
+			"sfx": "entity_breath",
+			"caption": {
+				"en": "You pick up the receiver. Someone on the line is breathing in time with you, half a beat late.",
+				"bn": "রিসিভার তোলো। লাইনে কেউ তোমার সঙ্গে তাল মিলিয়ে শ্বাস নিচ্ছে, আধ বিট দেরিতে।"
+			},
+			"psych": 7
+		},
+		{
+			"id": "drain_answer",
+			"weight": 4,
+			"min_intensity": 28,
+			"max_intensity": 92,
+			"cooldown": 160,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "drip",
+			"caption": {
+				"en": "You run the tap. The drain answers half a second late, with a voice that is nearly yours.",
+				"bn": "কল ছাড়ো। ড্রেন আধ সেকেন্ড পরে উত্তর দেয়, প্রায় তোমারই গলায়।"
+			},
+			"psych": 4
+		},
+		{
+			"id": "dry_footprints",
+			"weight": 4,
+			"min_intensity": 24,
+			"max_intensity": 88,
+			"cooldown": 150,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "footsteps",
+			"caption": {
+				"en": "Fresh footprints cross the dry floor. They are the size of a child's, and they end at your feet.",
+				"bn": "শুকনো মেঝেতে টাটকা পায়ের ছাপ। বাচ্চার মাপের, আর তোমার পায়ের কাছে এসে থেমে যায়।"
+			},
+			"displace": "drain",
+			"psych": 3
+		},
+		{
+			"id": "mug_moved",
+			"weight": 5,
+			"min_intensity": 16,
+			"max_intensity": 80,
+			"cooldown": 110,
+			"intensity_delta": 2,
+			"sanity": -1.0,
+			"sfx": "knock_single",
+			"caption": {
+				"en": "Your mug is on the other end of the counter. It is still warm on the wrong side.",
+				"bn": "তোমার মগটা কাউন্টারের অপর প্রান্তে। ভুল দিকটাতেই এখনো উষ্ণ।"
+			},
+			"displace": "table"
+		},
+		{
+			"id": "kettle_boils",
+			"weight": 4,
+			"min_intensity": 22,
+			"max_intensity": 90,
+			"cooldown": 135,
+			"intensity_delta": 3,
+			"sanity": -1.5,
+			"sfx": "buzz",
+			"caption": {
+				"en": "The kettle switches itself on. There is no water in it, and the element does not burn.",
+				"bn": "কেটলি নিজে থেকেই চালু হয়। ভেতরে পানি নেই, আর হিটার পুড়েও না।"
+			},
+			"environment": {
+				"light": 0.7
+			},
+			"psych": 3
+		},
+		{
+			"id": "mirror_hand",
+			"weight": 4,
+			"min_intensity": 38,
+			"max_intensity": 100,
+			"cooldown": 185,
+			"intensity_delta": 4,
+			"sanity": -3.0,
+			"sfx": "whisper_2",
+			"caption": {
+				"en": "A hand rests against the inside of the mirror. Yours is the only hand in the room.",
+				"bn": "কাচের ভেতরের দিক থেকে একটা হাত ঠেকানো। ঘরে হাত একটাই — তোমার।"
+			},
+			"displace": "mirror",
+			"psych": 8
+		},
+		{
+			"id": "reflection_missing",
+			"weight": 3,
+			"min_intensity": 44,
+			"max_intensity": 100,
+			"cooldown": 215,
+			"intensity_delta": 4,
+			"sanity": -3.0,
+			"sfx": "static",
+			"caption": {
+				"en": "You step in front of the glass to check. The corridor behind you is empty, and so is the glass.",
+				"bn": "যাচাই করতে কাচের সামনে দাঁড়াও। পেছনের করিডোর খালি, কাচটাও খালি।"
+			},
+			"displace": "mirror",
+			"psych": 9
+		},
+		{
+			"id": "chain_appears",
+			"weight": 4,
+			"min_intensity": 30,
+			"max_intensity": 96,
+			"cooldown": 165,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "chain",
+			"caption": {
+				"en": "There is a chain across the front door now. You did not hang it, and the door was the only way out.",
+				"bn": "সামনের দরজায় এখন একটা চেইন। তুমি লাগাওনি, আর বেরোনোর একমাত্র পথ ওটাই ছিল।"
+			},
+			"door": false,
+			"psych": 4
+		},
+		{
+			"id": "keypad_typing",
+			"weight": 4,
+			"min_intensity": 26,
+			"max_intensity": 92,
+			"cooldown": 155,
+			"intensity_delta": 3,
+			"sanity": -1.5,
+			"sfx": "lock",
+			"caption": {
+				"en": "The keypad types four digits on its own. The lock does not open. The light stays red.",
+				"bn": "কীপ্যাড নিজে থেকেই চারটা অঙ্ক চাপে। তালা খোলে না। আলোটা লালই থাকে।"
+			},
+			"environment": {
+				"sealed": 1.0
+			}
+		},
+		{
+			"id": "lift_basement",
+			"weight": 3,
+			"min_intensity": 34,
+			"max_intensity": 100,
+			"cooldown": 200,
+			"intensity_delta": 4,
+			"sanity": -2.5,
+			"sfx": "lift_chime",
+			"caption": {
+				"en": "The lift arrives and the indicator shows a floor below the basement. The doors do not open.",
+				"bn": "লিফট এসে থামে, ইন্ডিকেটরে বেসমেন্টেরও নিচের একটা তলা। দরজা খোলে না।"
+			},
+			"psych": 4
+		},
+		{
+			"id": "shelf_collapse",
+			"weight": 4,
+			"min_intensity": 30,
+			"max_intensity": 96,
+			"cooldown": 170,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "knock_hard",
+			"caption": {
+				"en": "One folder throws itself off the shelf. The papers inside are all blank except your name.",
+				"bn": "একটা ফাইল নিজে থেকে সেলফ থেকে পড়ে যায়। ভেতরের সব কাগজ ফাঁকা, শুধু তোমার নাম ছাড়া।"
+			},
+			"displace": "shelves",
+			"psych": 4
+		},
+		{
+			"id": "files_reordered",
+			"weight": 4,
+			"min_intensity": 24,
+			"max_intensity": 90,
+			"cooldown": 150,
+			"intensity_delta": 2,
+			"sanity": -1.0,
+			"sfx": "lock",
+			"caption": {
+				"en": "The archive folders have been re-sorted. They are in the order you have been afraid of them.",
+				"bn": "আর্কাইভের ফাইলগুলো আবার সাজানো হয়েছে। যে ক্রমে তুমি তাদের ভয় পাও, ঠিক সেই ক্রমে।"
+			},
+			"displace": "ledger"
+		},
+		{
+			"id": "laundry_drum",
+			"weight": 4,
+			"min_intensity": 20,
+			"max_intensity": 88,
+			"cooldown": 140,
+			"intensity_delta": 3,
+			"sanity": -1.5,
+			"sfx": "pipe_knock",
+			"caption": {
+				"en": "The laundry drum turns a quarter and stops. The machine has been unplugged since 1986.",
+				"bn": "লন্ড্রির ড্রাম এক-চতুর্থাংশ ঘুরে থেমে যায়। মেশিনটা ১৯৮৬ সাল থেকেই প্লাগ খোলা।"
+			},
+			"environment": {
+				"light": 0.34
+			},
+			"psych": 4
+		},
+		{
+			"id": "boiler_knock",
+			"weight": 4,
+			"min_intensity": 26,
+			"max_intensity": 94,
+			"cooldown": 155,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "pipe_knock",
+			"caption": {
+				"en": "You knock twice on the boiler. Something inside knocks twice back, then once more, politely.",
+				"bn": "বয়লারে দুবার ঠোকা দাও। ভেতরে কিছু দুবার ফিরিয়ে ঠোকে, তারপর ভদ্রভাবে আরও একবার।"
+			},
+			"environment": {
+				"damp": 0.75
+			}
+		},
+		{
+			"id": "stair_count",
+			"weight": 4,
+			"min_intensity": 34,
+			"max_intensity": 100,
+			"cooldown": 180,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "footsteps",
+			"caption": {
+				"en": "You count the stairs down. On the way up there is one more than there should be.",
+				"bn": "নিচে নামার সময় সিঁড়ি গুনলে। উঠতে উঠতে একটা বেশি হয়ে যায়।"
+			},
+			"psych": 5
+		},
+		{
+			"id": "window_handprint",
+			"weight": 4,
+			"min_intensity": 28,
+			"max_intensity": 92,
+			"cooldown": 165,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "wind_loop",
+			"caption": {
+				"en": "A handprint blooms on the outside of the glass. It is on the fourth floor, and the rain does not wash it off.",
+				"bn": "কাচের বাইরের দিকে একটা হাতের ছাপ ফুটে ওঠে। চতুর্থ তলায়, আর বৃষ্টিতেও ধুয়ে যায় না।"
+			},
+			"displace": "window",
+			"psych": 3
+		},
+		{
+			"id": "rain_stops",
+			"weight": 5,
+			"min_intensity": 18,
+			"max_intensity": 82,
+			"cooldown": 120,
+			"intensity_delta": 2,
+			"sanity": -1.0,
+			"sfx": "wind_loop",
+			"caption": {
+				"en": "The rain stops between one breath and the next. It starts again when you look away.",
+				"bn": "একটা শ্বাসের ফাঁকে বৃষ্টি থেমে যায়। চোখ সরালেই আবার শুরু হয়।"
+			},
+			"environment": {
+				"damp": 0.3
+			}
+		},
+		{
+			"id": "child_ball",
+			"weight": 3,
+			"min_intensity": 40,
+			"max_intensity": 100,
+			"cooldown": 200,
+			"intensity_delta": 4,
+			"sanity": -2.5,
+			"sfx": "knock_single",
+			"caption": {
+				"en": "A rubber ball rolls the length of the corridor and stops against your boot. No one comes for it.",
+				"bn": "একটা রাবার বল করিডোরের পুরোটা গড়িয়ে এসে তোমার বুটে ঠেকে থামে। কেউ নিতে আসে না।"
+			},
+			"displace": "table",
+			"psych": 6
+		},
+		{
+			"id": "tv_face",
+			"weight": 3,
+			"min_intensity": 42,
+			"max_intensity": 100,
+			"cooldown": 205,
+			"intensity_delta": 4,
+			"sanity": -2.5,
+			"sfx": "static",
+			"caption": {
+				"en": "The dead television shows a face made of static, arranged the way a face should be.",
+				"bn": "মৃত টেলিভিশনে স্ট্যাটিকের একটা মুখ, মুখের মতো করেই সাজানো।"
+			},
+			"cctv": {
+				"camera": "cam_lobby",
+				"kind": "entity"
+			},
+			"behavior": "manifesting"
+		},
+		{
+			"id": "clock_backwards",
+			"weight": 4,
+			"min_intensity": 32,
+			"max_intensity": 100,
+			"cooldown": 175,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "switch",
+			"caption": {
+				"en": "Every clock in the building steps back one minute at the same time. Yours does not.",
+				"bn": "বাড়ির সব ঘড়ি একসঙ্গে এক মিনিট পিছিয়ে যায়। তোমার ঘড়িটা যায় না।"
+			},
+			"displace": "clock",
+			"psych": 3
+		},
+		{
+			"id": "name_fogged",
+			"weight": 4,
+			"min_intensity": 36,
+			"max_intensity": 100,
+			"cooldown": 190,
+			"intensity_delta": 3,
+			"sanity": -2.5,
+			"sfx": "whisper_1",
+			"caption": {
+				"en": "Someone has written a name in the steam on the bathroom mirror. It is not quite yours.",
+				"bn": "বাথরুমের কাচে ভাপের ওপর কেউ একটা নাম লিখেছে। নামটা পুরোপুরি তোমার নয়।"
+			},
+			"displace": "mirror",
+			"psych": 6
+		},
+		{
+			"id": "light_sequence",
+			"weight": 4,
+			"min_intensity": 30,
+			"max_intensity": 96,
+			"cooldown": 170,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "switch",
+			"caption": {
+				"en": "The lights come on in the order you visited the rooms tonight, then go out in the same order.",
+				"bn": "আজ রাতে তুমি যে ক্রমে ঘরগুলোতে গিয়েছিলে, ঠিক সেই ক্রমে আলো জ্বলে, তারপর সেই ক্রমেই নিভে যায়।"
+			},
+			"environment": {
+				"light": 0.26
+			},
+			"psych": 4
+		},
+		{
+			"id": "shadow_under_door",
+			"weight": 4,
+			"min_intensity": 28,
+			"max_intensity": 94,
+			"cooldown": 160,
+			"intensity_delta": 3,
+			"sanity": -2.0,
+			"sfx": "entity_breath",
+			"caption": {
+				"en": "There is a shadow under the door. It has not moved in four minutes, although you have.",
+				"bn": "দরজার নিচে একটা ছায়া। চার মিনিট ধরে সে নড়েনি, যদিও তুমি নড়েছ।"
+			},
+			"entity_stage": 2,
+			"behavior": "observing"
+		},
+		{
+			"id": "breath_fog",
+			"weight": 5,
+			"min_intensity": 22,
+			"max_intensity": 86,
+			"cooldown": 130,
+			"intensity_delta": 2,
+			"sanity": -1.0,
+			"sfx": "wind_loop",
+			"caption": {
+				"en": "Your breath fogs in the air. The heating has been off for a decade, and the windows are shut.",
+				"bn": "তোমার শ্বাস বাতাসে কুয়াশা করে। গরম করার ব্যবস্থা দশ বছর বন্ধ, আর জানালা সব বন্ধ।"
+			},
+			"psych": 2
+		},
+		{
+			"id": "every_door_open",
+			"weight": 3,
+			"min_intensity": 46,
+			"max_intensity": 100,
+			"cooldown": 220,
+			"intensity_delta": 5,
+			"sanity": -3.0,
+			"sfx": "door_creak",
+			"caption": {
+				"en": "Every door on the landing is open now. Every room behind them is the room you are standing in.",
+				"bn": "ল্যান্ডিংয়ের সব দরজা এখন খোলা। তাদের পেছনের প্রতিটা ঘর — তুমি যে ঘরে দাঁড়িয়ে, সেই ঘরটাই।"
+			},
+			"door": true,
+			"psych": 10
 		}
 	]
 }

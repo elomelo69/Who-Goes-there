@@ -707,6 +707,9 @@ func _open_tasks() -> void:
 	_tasks = TASKS_OVERLAY.new()
 	_tasks.configure(ShiftTasks.all_tasks(), ShiftTasks.completed())
 	overlay_layer.add_child(_tasks)
+	# Overlays are built in code, so they arrive without a size. Without this the
+	# whole panel lays out against a zero-sized rect in the corner.
+	UIKit.fill(_tasks)
 	HorrorDirector.set_context("task")
 	_tasks.closed.connect(func() -> void:
 		_tasks = null
@@ -720,6 +723,7 @@ func _open_evidence() -> void:
 	_evidence = EVIDENCE_OVERLAY.new()
 	_evidence.configure(EvidenceManager.collected_entries())
 	overlay_layer.add_child(_evidence)
+	UIKit.fill(_evidence)
 	HorrorDirector.set_context("task")
 	_evidence.closed.connect(func() -> void:
 		_evidence = null
@@ -732,6 +736,7 @@ func _open_cctv() -> void:
 		return
 	_cctv = CCTV_OVERLAY.new()
 	overlay_layer.add_child(_cctv)
+	UIKit.fill(_cctv)
 	HorrorDirector.set_context("cctv")
 	_cctv.closed.connect(func() -> void:
 		_cctv = null

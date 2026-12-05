@@ -24,6 +24,8 @@ const MONO_PATH := "res://assets/fonts/IBMPlexMono-Regular.ttf"
 const MONO_MEDIUM_PATH := "res://assets/fonts/IBMPlexMono-Medium.ttf"
 const TERMINAL_PATH := "res://assets/fonts/ShareTechMono-Regular.ttf"
 const BENGALI_PATH := "res://assets/fonts/NotoSansBengali-Variable.ttf"
+const SLIDER_GRAB := "res://assets/textures/ui/slider_grab.png"
+const SLIDER_GRAB_HOT := "res://assets/textures/ui/slider_grab_highlight.png"
 
 static var _serif_font: Font
 static var _mono_font: Font
@@ -147,8 +149,11 @@ static func theme() -> Theme:
 	t.set_stylebox("slider", "HSlider", box(Color(0.16, 0.16, 0.16, 1.0), Color(0, 0, 0, 0), 0))
 	t.set_stylebox("grabber_area", "HSlider", box(CRIMSON_DIM, Color(0, 0, 0, 0), 0))
 	t.set_stylebox("grabber_area_highlight", "HSlider", box(CRIMSON, Color(0, 0, 0, 0), 0))
-	t.set_icon("grabber", "HSlider", _square_texture(12, BONE))
-	t.set_icon("grabber_highlight", "HSlider", _square_texture(12, CRIMSON_GLOW))
+	# Imported textures rather than runtime ImageTextures: the theme is cached for
+	# the life of the process, and any GL texture created here would still be
+	# allocated when RenderingServer shuts down.
+	t.set_icon("grabber", "HSlider", _icon(SLIDER_GRAB))
+	t.set_icon("grabber_highlight", "HSlider", _icon(SLIDER_GRAB_HOT))
 
 	# Scrollbars ----------------------------------------------------------
 	t.set_stylebox("scroll", "VScrollBar", box(Color(0.03, 0.035, 0.04, 0.6), Color(0, 0, 0, 0), 0))
@@ -217,10 +222,10 @@ static func spacer(height: int = 16) -> Control:
 	return node
 
 
-static func _square_texture(size: int, color: Color) -> Texture2D:
-	var image := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
-	image.fill(color)
-	return ImageTexture.create_from_image(image)
+static func _icon(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path)
 
 
 static func apply_to(root: Control) -> void:

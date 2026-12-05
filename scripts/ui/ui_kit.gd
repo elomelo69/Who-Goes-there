@@ -86,7 +86,8 @@ static func crt() -> ColorRect:
 		var material := ShaderMaterial.new()
 		material.shader = load(CRT_SHADER)
 		material.set_shader_parameter("sanity", 1.0)
-		material.set_shader_parameter("scanline_strength", 0.05)
+		material.set_shader_parameter("scanline_strength", 0.038)
+		material.set_shader_parameter("vignette_strength", 0.18)
 		material.set_shader_parameter("flicker_strength",
 			0.0 if bool(Settings.get_value("reduce_motion")) else 0.012)
 		rect.material = material

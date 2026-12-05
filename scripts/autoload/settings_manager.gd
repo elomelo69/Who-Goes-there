@@ -32,6 +32,8 @@ const CURSOR_ARROW := "res://assets/textures/ui/cursor.png"
 const CURSOR_HAND := "res://assets/textures/ui/cursor_hover.png"
 
 var _values: Dictionary = {}
+var _cursor_arrow: Texture2D
+var _cursor_hand: Texture2D
 
 
 func _ready() -> void:
@@ -132,15 +134,34 @@ func _apply_cursor() -> void:
 	if _is_headless():
 		return
 	if not bool(get_value("custom_cursor")):
-		Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
-		Input.set_custom_mouse_cursor(null, Input.CURSOR_POINTING_HAND)
+		release_cursors()
 		return
-	var arrow: Texture2D = load(CURSOR_ARROW)
-	if arrow:
-		Input.set_custom_mouse_cursor(arrow, Input.CURSOR_ARROW, Vector2(24, 24))
-	var hand: Texture2D = load(CURSOR_HAND)
-	if hand:
-		Input.set_custom_mouse_cursor(hand, Input.CURSOR_POINTING_HAND, Vector2(24, 24))
+	if _cursor_arrow == null and ResourceLoader.exists(CURSOR_ARROW):
+		_cursor_arrow = load(CURSOR_ARROW)
+	if _cursor_hand == null and ResourceLoader.exists(CURSOR_HAND):
+		_cursor_hand = load(CURSOR_HAND)
+	if _cursor_arrow:
+		Input.set_custom_mouse_cursor(_cursor_arrow, Input.CURSOR_ARROW, Vector2(24, 24))
+	if _cursor_hand:
+		Input.set_custom_mouse_cursor(_cursor_hand, Input.CURSOR_POINTING_HAND, Vector2(24, 24))
+
+
+## The cursor textures live inside DisplayServer, not in the scene tree. If they
+## are still installed when RenderingServer tears down, the engine reports two
+## leaked GL texture allocations and frees the CompressedTexture2D too late.
+## Dropping the cursors before exit releases them in the right order.
+func release_cursors() -> void:
+	if _is_headless():
+		return
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_POINTING_HAND)
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_IBEAM)
+	_cursor_arrow = null
+	_cursor_hand = null
+
+
+func _exit_tree() -> void:
+	release_cursors()
 
 
 ## Clamp/convert values read from disk (or set by UI) into safe types.

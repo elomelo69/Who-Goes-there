@@ -15,6 +15,10 @@ signal entity_clicked(node_id: String)
 const ENTITY_PRESENCE := preload("res://scripts/game/entity_presence.gd")
 const ANOMALY_LAYER := preload("res://scripts/game/room_anomaly.gd")
 const FLASHLIGHT_SHADER := "res://assets/shaders/flashlight.gdshader"
+const ROOM_LIGHT_SHADER := "res://assets/shaders/room_light.gdshader"
+## Hotspots that actually emit light. The key pool is placed on one of these so
+## the bright part of the room is where a lamp or a monitor really is.
+const LIGHT_SOURCES := ["light", "bulb", "lamp", "floor_light", "monitors", "panel", "gauge", "console"]
 
 var room_id: String = ""
 
@@ -42,6 +46,14 @@ var _flashlight: ColorRect
 var _flashlight_material: ShaderMaterial
 var _flashlight_on: bool = false
 var _headless: bool = false
+var _light_material: ShaderMaterial
+var _key_anchor: Vector2 = Vector2(0.5, 0.26)
+var _key_radius: float = 0.44
+var _window_anchor: Vector2 = Vector2(0.22, 0.34)
+var _has_window: bool = false
+var _exposure: float = 1.0
+var _exposure_target: float = 1.0
+var _flicker_amount: float = 0.0
 
 
 func _ready() -> void:
@@ -90,9 +102,22 @@ func _ready() -> void:
 
 	_light = ColorRect.new()
 	_light.name = "EnvironmentalLight"
-	_light.color = Color(0.015, 0.02, 0.024, 0.0)
+	_light.color = Color(1, 1, 1, 1)
 	_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.fill(_light)
+	if ResourceLoader.exists(ROOM_LIGHT_SHADER):
+		# The shader declares blend_mul itself; a CanvasItem only carries one
+		# material, so the multiply blend has to live in render_mode.
+		_light_material = ShaderMaterial.new()
+		_light_material.shader = load(ROOM_LIGHT_SHADER)
+		_light.material = _light_material
+		_light_material.set_shader_parameter("ambient", 0.55)
+		_light_material.set_shader_parameter("light", 1.0)
+		_light_material.set_shader_parameter("key_pos", _key_anchor)
+		_light_material.set_shader_parameter("key_strength", 0.52)
+		_light_material.set_shader_parameter("key_color", Color(1.0, 0.74, 0.46))
+	else:
+		_light.color = Color(0.5, 0.5, 0.5, 1.0)
 	add_child(_light)
 
 	_flashlight = ColorRect.new()
@@ -164,8 +189,11 @@ func show_room(room: String, data: Dictionary) -> void:
 	hide_entity()
 	var weather := str(data.get("weather", ""))
 	_rain.modulate.a = 1.0 if weather == "rain" else 0.0
-	_fog.modulate.a = clampf(float(data.get("fog", 0.0)), 0.0, 1.0) if not _layers else 0.16
+	_fog.modulate.a = clampf(float(data.get("fog", 0.0)), 0.0, 1.0) if not _layers else 0.09
 	_rebuild_hotspots()
+	_place_lights()
+	# The eye arrives dark-adjusted from the corridor, not from a bright room.
+	_exposure = 0.86
 	set_sanity(GameState.sanity_ratio())
 	if EnvironmentController:
 		apply_environment(EnvironmentController.room_state(room))
@@ -228,7 +256,7 @@ func set_sanity(ratio: float) -> void:
 	if _material:
 		_material.set_shader_parameter("sanity", clampf(ratio, 0.0, 1.0))
 		_material.set_shader_parameter("grain_amount", 0.024 + (1.0 - ratio) * 0.025)
-		_material.set_shader_parameter("vignette_strength", 0.46 + (1.0 - ratio) * 0.3)
+		_material.set_shader_parameter("vignette_strength", 0.30 + (1.0 - ratio) * 0.26)
 
 
 func set_hotspot_visibility(on: bool) -> void:
@@ -258,14 +286,23 @@ func _process(delta: float) -> void:
 			var pointer := get_viewport().get_mouse_position() / vp
 			_flashlight_material.set_shader_parameter("center", Vector2(clampf(pointer.x, 0.0, 1.0), clampf(pointer.y, 0.0, 1.0)))
 	_flicker_time += delta
-	if _light and float(_environment.get("flicker", 0.0)) > 0.0:
-		var amount := float(_environment.get("flicker", 0.0))
-		var base := clampf(1.0 - float(_environment.get("light", 1.0)), 0.0, 1.0)
+	# Gradual darkness adaptation: the eye adjusts over a couple of seconds, so a
+	# deliberately dark room becomes navigable without ever becoming bright.
+	_exposure = move_toward(_exposure, _exposure_target, delta * 0.34)
+	if _light_material:
+		_light_material.set_shader_parameter("exposure", _exposure)
 		if bool(Settings.get_value("reduce_flashing")):
-			_light.color.a = base * 0.55
+			if _flicker_amount > 0.0 and _light_material.get_shader_parameter("flicker") != 0.0:
+				_light_material.set_shader_parameter("flicker", 0.0)
 		else:
-			var wobble := 0.5 + 0.5 * sin(_flicker_time * 9.3) * sin(_flicker_time * 1.7)
-			_light.color.a = clampf(base * (0.45 + wobble * 0.25 * amount), 0.0, 0.85)
+			var amount := clampf(_flicker_amount, 0.0, 1.0)
+			if amount > 0.0:
+				# Two out-of-phase sine terms give an unsteady ballast without the
+				# strobe that a square wave would produce.
+				var wobble := 0.55 + 0.45 * sin(_flicker_time * 2.3) * sin(_flicker_time * 7.1)
+				_light_material.set_shader_parameter("flicker", amount * wobble)
+			elif _light_material.get_shader_parameter("flicker") != 0.0:
+				_light_material.set_shader_parameter("flicker", 0.0)
 
 
 func _shift(rect: TextureRect, delta: Vector2) -> void:
@@ -281,26 +318,76 @@ func apply_environment(state: Dictionary) -> void:
 	_environment = state.duplicate(true)
 	var light := clampf(float(state.get("light", 1.0)), 0.0, 1.0)
 	var damp := clampf(float(state.get("damp", 0.0)), 0.0, 1.0)
-	var tint := Color(0.84 - damp * 0.16, 0.9 - damp * 0.06, 0.94, 1.0)
 	var emergency := clampf(float(state.get("emergency", 0.0)), 0.0, 1.0)
-	var brightness := 0.5 + light * 0.5
+	# The plate itself is only gently graded. Shaping the darkness is the light
+	# pass's job; darkening the texture as well was what crushed the room to
+	# black in the previous build.
+	var tint := Color(0.90 - damp * 0.10, 0.94 - damp * 0.04, 0.99, 1.0)
+	var brightness := 0.82 + light * 0.18
 	var base_tint := tint
 	if emergency > 0.5:
-		base_tint = Color(0.92, 0.42, 0.36)
-		brightness = maxf(brightness, 0.34)
+		base_tint = Color(0.98, 0.72, 0.66)
 	_bg.modulate = Color(base_tint.r * brightness, base_tint.g * brightness, base_tint.b * brightness, 1.0)
 	_mid.modulate = _bg.modulate
-	_fore.modulate = Color(base_tint.r * 0.9, base_tint.g * 0.92, base_tint.b * 0.94, 1.0)
+	_fore.modulate = Color(base_tint.r * 0.94, base_tint.g * 0.95, base_tint.b * 0.97, 1.0)
 	if _anomaly:
 		_anomaly.configure(state, _room_data)
 	if _rain:
 		_rain.modulate.a = clampf(float(_room_data.get("rain", 0.0)) if _room_data.has("rain") else (1.0 if str(_room_data.get("weather", "")) == "rain" else 0.0), 0.0, 1.0)
-	if _light:
-		_light.color.a = clampf((1.0 - light) * 0.58, 0.0, 0.82)
-		if emergency > 0.5:
-			_light.color = Color(0.22, 0.02, 0.02, maxf(_light.color.a, 0.26))
-		else:
-			_light.color = Color(0.012, 0.016, 0.02, _light.color.a)
+	_flicker_amount = clampf(float(state.get("flicker", 0.0)), 0.0, 1.0)
+	var ambient := 0.40 + light * 0.44
+	if emergency > 0.5:
+		ambient = 0.34
+	# Dark rooms adapt the eye towards a slightly higher exposure; bright rooms
+	# settle back so the practical still reads as the brightest thing.
+	_exposure_target = 1.0 + (1.0 - light) * 0.30
+	if _light_material:
+		_light_material.set_shader_parameter("light", light)
+		_light_material.set_shader_parameter("ambient", ambient)
+		_light_material.set_shader_parameter("emergency", 1.0 if emergency > 0.5 else 0.0)
+		_light_material.set_shader_parameter("key_pos", _key_anchor)
+		_light_material.set_shader_parameter("moon", _moon_level())
+		_light_material.set_shader_parameter("moon_pos", _window_anchor)
+	if _light and _light_material == null:
+		_light.color = Color(0.45, 0.45, 0.46, 1.0)
+
+
+func _moon_level() -> float:
+	if not _has_window:
+		return 0.0
+	if str(_room_data.get("weather", "")) == "rain":
+		return 0.55
+	return 0.30
+
+
+## Place the key light on a real fixture in the room, and the moon on a real
+## window, so the light pool and any shaft agree with the painted props.
+func _place_lights() -> void:
+	_key_anchor = Vector2(0.5, 0.24)
+	_window_anchor = Vector2(0.22, 0.34)
+	_has_window = false
+	_key_radius = 0.44
+	var raw: Variant = _room_data.get("hotspots", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return
+	for entry: Variant in raw:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var hotspot: Dictionary = entry
+		var ident := str(hotspot.get("id", ""))
+		var rect: Variant = hotspot.get("rect", [])
+		if typeof(rect) != TYPE_ARRAY or (rect as Array).size() < 4:
+			continue
+		var centre := Vector2(
+			float((rect as Array)[0]) + float((rect as Array)[2]) * 0.5,
+			float((rect as Array)[1]) + float((rect as Array)[3]) * 0.5
+		)
+		if ident == "window" or ident.ends_with("_window"):
+			_has_window = true
+			_window_anchor = centre
+		elif ident in LIGHT_SOURCES:
+			_key_anchor = centre
+			_key_radius = clampf(maxf(float((rect as Array)[2]), float((rect as Array)[3])) * 0.9, 0.24, 0.70)
 
 
 func set_flashlight(on: bool) -> void:
@@ -385,6 +472,8 @@ func _on_settings_applied() -> void:
 		_shift(_bg, Vector2.ZERO)
 		_shift(_mid, Vector2.ZERO)
 		_shift(_fore, Vector2.ZERO)
+	if bool(Settings.get_value("reduce_flashing")) and _light_material:
+		_light_material.set_shader_parameter("flicker", 0.0)
 
 
 func _on_hotspot_activated(hotspot_id: String) -> void:

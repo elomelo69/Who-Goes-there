@@ -2,7 +2,7 @@
 
 **WHO GOES THERE?**
 First-person, fixed-camera psychological and supernatural horror
-Studio Mire — v0.4.0 (Phases 1–4)
+Studio Mire — v0.5.0 (Phases 1–5)
 
 ---
 
@@ -313,3 +313,28 @@ Autoloads (Loc → Settings → Audio → GameState → Narrative → HorrorDire
 - [x] Full EN/BN key parity across 211 keys
 - [x] 1,009 automated checks pass in a headless environment
 - [ ] Human visual, audio and device review (see the testing guide)
+
+---
+
+## 12. Presentation direction — Phase 5
+
+The environment is the primary storytelling surface. Text explains only what the room cannot.
+
+### Visual language
+
+- **Near-black ink, bone text, one restrained crimson.** No second accent colour is introduced.
+- **Fixed camera, layered plates.** Rooms are composed as a back wall, a floor plane and a receding depth of props. The camera drifts a few pixels with the pointer; it never cuts.
+- **Light is the mood.** Each room has one practical key light placed on a fixture you can actually see, plus a cold window spill where a window exists. Darkness is shaped, not painted over: shadows fall away from the key, corners drop, and the floor stays readable.
+- **Aged, not ruined.** Plaster mottles, wood darkens, grout discolours, pipes rust at the joints. Nothing is decorative for its own sake.
+
+### Interaction truth
+
+A hotspot is drawn where its object is, because the art generator places the object from the hotspot rectangle itself. There are no permanent interaction markers; a faint dot and thin crimson corner brackets appear on hover. This keeps the frame clean and makes misalignment a rendering bug rather than an art ambiguity.
+
+### Restraint in horror
+
+The entity is a presence, not a mascot. Most paranormal events are environmental, quiet and self-clearing. Flicker is an unsteady ballast, never a strobe, and every rapid-light effect collapses to nothing under the reduced-flashing setting. No manifestation can block an exit, a duty or a puzzle.
+
+### CCTV as an object
+
+The console is equipment inside the building: a bezel, a blinking REC lamp, a signal meter, a timestamp that is not always right. The picture degrades the way a real feed degrades — grain, tearing, a rolling sync bar — and drops to black rather than to a frozen frame when the signal fails.

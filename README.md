@@ -7,7 +7,7 @@ A first-person, fixed-camera psychological and supernatural horror game for **Wi
 
 **Phases 1–4** deliver five complete, playable chapters — **Someone at the Door**, **The Stairwell**, **Night Shift**, **The Resident Who Never Left** and **Behind the Sealed Door** — on top of a data-driven narrative engine, layered fixed-camera rooms, a behaviour-driven entity, a hidden psychological layer, an interactive eight-camera CCTV console, an audio system, save/load with integrity checks, English/Bengali localization and a 1,532-check automated headless test suite.
 
-- **Version:** 0.4.0
+- **Version:** 0.5.0
 - **Engine:** Godot 4.4.x (GL Compatibility renderer)
 - **Studio:** Studio Mire
 - **Branch:** `phase-advanced/horror-production`
@@ -40,10 +40,10 @@ Five complete chapters are playable, not a tech demo:
 - **Chapter entry routing** — every prologue outcome opens Chapter 2 differently; every Chapter 2 outcome opens Night Shift; every Chapter 3 outcome opens The Resident Who Never Left; every Chapter 4 outcome opens Behind the Sealed Door, carrying its consequences.
 - **A story clock** that runs from 03:13 through 04:10, displayed in the HUD and serialized in saves.
 - **Night duties** — sign the log, cycle the CCTV, check the fuse board, patrol the fourth floor and log the anomaly. The shift report stays locked until all five required duties are complete; the full report also needs four pieces of evidence.
-- **Forty-three horror encounters** selected by a seeded director with intensity bands, per-event cooldowns, a history window, anti-repetition and a sanity floor. Most now have physical consequences: lights, doors, curtains, displaced objects, room numbers, entity behaviour and CCTV interference.
+- **Seventy-five horror encounters** selected by a seeded director with intensity bands, per-event cooldowns, a history window, anti-repetition and a sanity floor. Most have physical consequences: lights, doors, curtains, displaced objects, room numbers, entity behaviour and CCTV interference.
 - **Eight entity behaviours** — dormant, observing, stalking, mimicking, manipulating, manifesting, hunting and retreating — each with its own posture, audio cue and fairness timer.
 - **Hidden psychological pressure** that distorts ambient descriptions, clocks, sounds and observations. Hallucinations are explicitly marked and can never write evidence, set a progression flag, remove an item or corrupt a save.
-- **CCTV console** with eight selectable feeds, timestamps, delayed recordings, signal loss, static, motion and entity-only detection, contradictions and evidence capture; **evidence board** with nineteen documents and related links; **duty sheet** with required and optional tasks.
+- **CCTV console** presented as real equipment: a shader-driven feed whose grain and tearing rise as the signal falls, per-camera tube tint, a blinking REC lamp, a rolling sync bar, a motion box, a dropped-signal card, eight selectable feeds, timestamps, delayed recordings, contradictions and evidence capture; **evidence board** with nineteen documents and related links; **duty sheet** with required and optional tasks.
 - **Entity mimicry** across four guises and eight behaviours, with room-bound sighting nodes and a silhouette that can be clicked, approached or withdrawn before the story advances.
 - **Environmental interactions** for lights, curtains, doors, peepholes, mirrors, electrical panels, telephones, records, photographs, clocks and a flashlight with shader falloff and battery-free signal noise.
 - **Interactive phone**, inspectable objects and nine inventory items across all chapters.
@@ -57,7 +57,7 @@ The main menu exposes Chapter Selection and Continue with honest disabled states
 
 ## Requirements
 
-- **Godot 4.4.x** (standard build, not .NET). The project was built and tested with 4.4.1 stable.
+- **Godot 4.7.x** (standard build, not .NET). Phase 5 was built, rendered and exported with 4.7.2 stable on Windows 11 / Radeon RX 5500 XT (GL Compatibility).
 - No external plugins, no addons, no runtime downloads.
 - Python 3 with `pillow` and `numpy` **only** if you want to regenerate the procedural art/audio (see `tools/`).
 
@@ -172,6 +172,17 @@ tools/generate_audio.py        Reproducible procedural audio generator
 ---
 
 ## Systems overview
+
+### Cinematic presentation (`tools/generate_cinematic_art.py`, `scripts/game/room_view.gd`)
+
+Phase 5 replaced the flat vector room plates with layered, textured, lit renders:
+
+- **Environment plates** — perspective architecture, aged plaster, wood grain, tile grout, concrete form-work, contact shadows and edge light. Objects are drawn from the hotspot rectangles in `data/rooms/rooms.json`, so every clickable hotspot sits on a visible object at any resolution.
+- **Room lighting** (`assets/shaders/room_light.gdshader`) — a multiplicative pass with a practical key pool placed on a real fixture, cold window spill, emergency red spill, edge falloff and a hard ambient floor. Flicker is driven from GDScript and is frozen by the reduced-flashing setting.
+- **Darkness adaptation** — exposure eases towards a slightly higher value in dark rooms over a couple of seconds instead of jumping.
+- **CCTV feed** (`assets/shaders/cctv_feed.gdshader`) — signal-driven grain, tearing, scanlines, sync bar, per-camera tint and a hard cut to black on signal loss.
+
+Regenerate the art with `python tools/generate_cinematic_art.py` (about 90 seconds).
 
 ### Narrative engine (`scripts/autoload/narrative_engine.gd`)
 

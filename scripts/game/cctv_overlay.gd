@@ -5,7 +5,14 @@ extends Control
 signal closed
 signal anomaly_logged
 
+const FEED_SHADER := "res://assets/shaders/cctv_feed.gdshader"
+
 var _feed: TextureRect
+var _feed_material: ShaderMaterial
+var _rec: Label
+var _motion_box: Panel
+var _no_signal: Label
+var _signal_history: Array[float] = []
 var _camera_label: Label
 var _note: Label
 var _time: Label
@@ -73,7 +80,35 @@ func _build() -> void:
 	_feed.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.fill(_feed)
+	if ResourceLoader.exists(FEED_SHADER):
+		_feed_material = ShaderMaterial.new()
+		_feed_material.shader = load(FEED_SHADER)
+		_feed_material.set_shader_parameter("noise_amount", 0.14)
+		_feed_material.set_shader_parameter("scanlines", 0.10)
+		_feed_material.set_shader_parameter("tint", Color(0.84, 0.97, 0.88))
+		_feed.material = _feed_material
 	feed_stack.add_child(_feed)
+
+	# A hairline motion box and a dropped-signal card, both part of the monitor.
+	_motion_box = Panel.new()
+	_motion_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box_style := StyleBoxFlat.new()
+	box_style.bg_color = Color(0, 0, 0, 0)
+	box_style.border_color = Color(0.86, 0.28, 0.26, 0.85)
+	box_style.set_border_width_all(2)
+	_motion_box.add_theme_stylebox_override("panel", box_style)
+	_motion_box.visible = false
+	feed_stack.add_child(_motion_box)
+
+	_no_signal = UITheme.label(Loc.t("cctv.signal_lost"), 22, Color(0.72, 0.78, 0.72), UITheme.terminal())
+	_no_signal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_no_signal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_no_signal.modulate.a = 0.0
+	_no_signal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(_no_signal)
+	_no_signal.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_no_signal.grow_vertical = Control.GROW_DIRECTION_BOTH
+	feed_stack.add_child(_no_signal)
 
 	_static = ColorRect.new()
 	_static.color = Color(0.22, 0.26, 0.23, 0.05)
@@ -112,6 +147,15 @@ func _build() -> void:
 	_motion_label.offset_top = 38
 	_motion_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	feed_stack.add_child(_motion_label)
+
+	_rec = UITheme.label("REC", 11, Color(0.90, 0.24, 0.22), UITheme.terminal())
+	_rec.anchor_left = 1.0
+	_rec.anchor_right = 1.0
+	_rec.offset_left = -66
+	_rec.offset_right = -24
+	_rec.offset_top = 18
+	_rec.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	feed_stack.add_child(_rec)
 
 	_status_label = UITheme.label("", 10, Color(0.72, 0.70, 0.60), UITheme.terminal())
 	_status_label.anchor_top = 1.0
@@ -201,8 +245,59 @@ func _refresh() -> void:
 	_note.text = note
 	_log_button.visible = not note.is_empty()
 	_log_button.disabled = bool(status.get("logged", false))
-	_static.color.a = clampf(float(status.get("static", 0.0)) * 0.4, 0.03, 0.42)
+	_static.color.a = clampf(float(status.get("static", 0.0)) * 0.22, 0.02, 0.24)
+	var level := clampf(signal_value, 0.0, 1.0)
+	_signal_history.append(level)
+	while _signal_history.size() > 8:
+		_signal_history.pop_front()
+	if _feed_material:
+		_feed_material.set_shader_parameter("signal_level", level)
+		_feed_material.set_shader_parameter("noise_amount", 0.05 + (1.0 - level) * 0.55)
+		_feed_material.set_shader_parameter("interrupted", 1.0 if bool(status.get("signal_lost", false)) else 0.0)
+		_feed_material.set_shader_parameter("tint", _camera_tint(str(status.get("room", ""))))
+	var lost := bool(status.get("signal_lost", false))
+	_no_signal.modulate.a = 0.92 if lost else 0.0
+	var motion := bool(status.get("motion", false))
+	_motion_box.visible = motion
+	if motion:
+		_layout_motion_box(str(status.get("id", "")))
 	_update_camera_buttons()
+
+
+## Each camera has its own ageing tube: the lobby is warm, the plant room is
+## sickly green, everything else sits on a cold security green.
+func _camera_tint(room_id: String) -> Color:
+	match room_id:
+		"lobby":
+			return Color(0.90, 0.92, 0.82)
+		"plant_room", "basement_landing", "laundry":
+			return Color(0.76, 0.92, 0.78)
+		"security_office":
+			return Color(0.82, 0.90, 0.98)
+		"sealed_4a", "flat_4b":
+			return Color(0.92, 0.88, 0.86)
+		_:
+			return Color(0.84, 0.97, 0.88)
+
+
+func _layout_motion_box(camera_id: String) -> void:
+	# Deterministic per camera and half-second so the box tracks a figure rather
+	# than jittering randomly across the frame.
+	var h := 0
+	for i in camera_id.length():
+		h = (h * 31 + camera_id.unicode_at(i)) % 4096
+	var tick := int(Time.get_ticks_msec() / 500)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = h * 7919 + tick
+	var area := _feed.size
+	if area.x < 10.0 or area.y < 10.0:
+		return
+	var w := area.x * 0.16
+	var h_ := area.y * 0.30
+	var x := rng.randf_range(area.x * 0.12, area.x * 0.72)
+	var y := rng.randf_range(area.y * 0.22, area.y * 0.55)
+	_motion_box.position = Vector2(x, y)
+	_motion_box.size = Vector2(w, h_)
 
 
 func _process(delta: float) -> void:
@@ -212,6 +307,9 @@ func _process(delta: float) -> void:
 	if _static:
 		var flicker := 0.85 + sin(_noise_time * 43.0) * 0.08 + sin(_noise_time * 11.0) * 0.05
 		_static.modulate.a = flicker
+	if _rec:
+		# A real recorder blinks once a second, not smoothly.
+		_rec.modulate.a = 1.0 if fmod(_noise_time, 1.0) < 0.55 else 0.15
 	_refresh_accum += delta
 	if _refresh_accum >= 0.9:
 		_refresh_accum = 0.0

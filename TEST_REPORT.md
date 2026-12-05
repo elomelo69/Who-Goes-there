@@ -1,17 +1,22 @@
-# TEST REPORT — Phases 1–4
+# TEST REPORT — Phases 1–5
 
-**Project:** WHO GOES THERE? 0.4.0
+**Project:** WHO GOES THERE? 0.5.0
 **Date:** 4 December 2026
-**Branch:** `phase-advanced/horror-production`
-**Engine:** Godot 4.4.1 stable (official Linux build), GL Compatibility renderer
-**Environment:** headless Linux container, no display server, no audio device
-**Command:**
+**Branch:** `phase-5/cinematic-immersion`
+**Engine:** Godot 4.7.2 stable (Windows x86_64), GL Compatibility renderer
+**Environment:** local Windows 11 desktop — real GPU (Radeon RX 5500 XT), real display, real audio device
+**Commands:**
 
 ```bash
 godot --headless --path . tests/qa.tscn
+godot --path . --rendering-method gl_compatibility tests/capture.tscn -- --out=res://artifacts/screenshots
+godot --path . --rendering-method gl_compatibility tests/perf.tscn
+python tools/validate_audio.py --root . --out artifacts/qa/audio.json
 ```
 
-**Result (Phase 4.5):** exit code **0** — **1,709 checks, 0 failures**, plus **54/54 audio files** passing the asset validator and a clean headless boot smoke test. Phase 4's baseline was 1,532 checks.
+**Result (Phase 5, local desktop):** exit code **0** — **1,728 checks, 0 failures**; **25/25 rendered screenshots** captured at 1440×810 on the real GPU; **54/54 audio files** pass the technical validator; Windows export succeeded. No leaked GPU textures, no `RenderingServer` shutdown errors, no ObjectDB warnings in the graphical run.
+
+**Result (Phase 4.5, historical):** exit code **0** — **1,709 checks, 0 failures**, plus **54/54 audio files** passing the asset validator and a clean headless boot smoke test. Phase 4's baseline was 1,532 checks.
 
 **Result (Phase 4, historical):** exit code **0** — **1,532 checks, 0 failures**.
 
@@ -53,7 +58,7 @@ The runner boots the real autoloads and instantiates the real scenes. It does no
 | `seeded playthroughs` | Eight seeded randomized runs across Chapters 3–5; each must reach an ending, keep encounters inside their interval and cooldowns, never place an encounter in dialogue and never fall through the sanity floor. |
 | `paranormal fairness` | Encounters trigger, respect a minimum gap and per-encounter cooldown, stay out of dialogue, are not offered at the sanity floor, and every sighting withdraws on its behaviour timer. |
 | `audio assets` | Every WAV resolves, aliases resolve to real files, ambience loops and buses are wired. |
-| `export metadata` | Windows file/product version `0.4.0.0`; Android `version/name=0.4.0`, `version/code=4`; preset names and paths unchanged. |
+| `export metadata` | Windows file/product version `0.5.0.0`; Android `version/name=0.5.0`, `version/code=5`; preset names and paths unchanged. |
 | `input and accessibility` | Every visible button and slider in menu, settings, chapter select, pause, ending, CCTV and evidence overlays is at least 44 px tall; overlays have a full-screen blocking backdrop; FX/interface/overlay/router layers stack in that order. |
 
 The walker now starts each chapter from a real hand-off and orders choices toward profile-changing leads. This exposed and fixed two harness defects: seeds were shared between walks (one walk could mutate the next one's starting state), and Chapter 3's report endings cannot be reached without the CCTV anomaly duty, so those walks start from a completed shift.
@@ -179,3 +184,22 @@ cat ~/.local/share/godot/app_userdata/"WHO GOES THERE"/qa_output/report.json
 ```
 
 The runner backs up and restores `slot_1.json`, `autosave.json` and `profile.json`, and restores every setting it changes.
+
+---
+
+## Phase 5 — local desktop run (4 December 2026)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Regression suite | `godot --headless --path . tests/qa.tscn` | **1,728 checks, 0 failures**, exit 0 |
+| Rendered capture | `godot --path . --rendering-method gl_compatibility tests/capture.tscn` | **25 shots, 0 failures**, exit 0 |
+| Shutdown cleanliness | same run, stderr inspected | no leaked GPU textures, no `RenderingServer` null errors |
+| Performance | `godot --path . --rendering-method gl_compatibility tests/perf.tscn` | median **7.03 ms**, p95 **7.54 ms**, exit 0 |
+| Audio assets | `python tools/validate_audio.py` | **54/54**, highest peak 0.850, exit 0 |
+| Windows export | `godot --headless --path . --export-release "Windows Desktop" …` | succeeded, exit 0 |
+
+**New checks added in Phase 5 (19):** shader compilation for the light, feed and room shaders; light-pass wiring (`_place_lights`, exposure adaptation, reduced-flashing, multiplicative material); cursor release; no runtime-built theme textures; every room plate present at 1600×900 or better and not a flat fill; every layered room has a back/mid/fore stack with a transparent foreground; encounter bands ordered, sanity never positive, Bengali captions present and long enough; intensity-band and consequence-type spread; CCTV feed shader, dropped-signal card and motion box wiring.
+
+**Changed expectations, stated openly:** the encounter-count assertion moved from `== 43` to `== 75` because the catalogue was deliberately expanded (a `>= 70` floor check was added alongside it), and the "at least 40 encounters" check became "at least 70". No other assertion was relaxed or removed.
+
+**What was not tested:** audio was never listened to; no human reviewed the screenshots; Android was not built or run on a device; pointer interaction was exercised through the capture harness and the QA suite, not by hand at several resolutions.

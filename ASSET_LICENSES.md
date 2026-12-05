@@ -85,3 +85,15 @@ The CRT, fog, rain and room shaders are hand-written GLSL for Godot 4 and use no
 - No user data, telemetry or third-party SDKs.
 
 If a future phase introduces an external asset, it must be recorded here with its author, source URL, license and the date it was added, and its license file must be committed alongside it.
+
+---
+
+## 5. Phase 5 additions
+
+**New renderer:** `tools/generate_cinematic_art.py` regenerates all 21 room plates plus their `_back`/`_mid`/`_fore` layers, and now draws every prop from the hotspot rectangles in `data/rooms/rooms.json`. It supersedes the room-plate output of `generate_art.py`, `generate_caretaker_art.py` and `generate_chapter45_art.py`; those scripts remain in the repository for the item, CCTV, photo and UI textures they still produce. Same terms: original procedural work, no photographic or stock input, CC0 1.0 / project-owned.
+
+**New textures:** `assets/textures/ui/slider_grab.png` and `slider_grab_highlight.png` — 14×14 UI grabbers generated inline during this phase, original work, CC0 1.0. They exist so the theme no longer builds runtime `ImageTexture` resources that survive into `RenderingServer` teardown.
+
+**New shaders** (project code, not licensed assets): `assets/shaders/room_light.gdshader` (multiplicative room lighting), `assets/shaders/cctv_feed.gdshader` (feed degradation).
+
+**Audio:** unchanged — still 54 files, all synthesised by `tools/generate_audio.py`. No new external assets were used, purchased or downloaded in Phase 5.

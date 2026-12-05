@@ -18,9 +18,9 @@ git checkout phase-3/night-shift
 
 ## 2. Install Godot
 
-Download **Godot 4.4.x Standard** (not .NET) from <https://godotengine.org/download>.
+Download **Godot 4.7.x Standard** (not .NET) from <https://godotengine.org/download>.
 
-- Windows: unzip and run `Godot_v4.4.x-stable_win64.exe`.
+- Windows: unzip and run `Godot_v4.7.2-stable_win64.exe`.
 - Linux: unzip and run the binary.
 - macOS is not a target but the project runs there for testing.
 
@@ -252,3 +252,35 @@ Include:
 - whether the QA suite still reports 1290/0.
 
 Narrative or room data fixes usually live in `data/`, presentation fixes in `scripts/ui/` or `scripts/game/`, and engine behaviour in `scripts/autoload/`.
+
+---
+
+## 12. Phase 5: rendered capture and performance
+
+These two harnesses need a real display and a real GPU. They are excluded from exports.
+
+**Rendered screenshots** (25 shots: menus, chapter opens, twelve rooms, CCTV, evidence, journal, entity, ending):
+
+```bash
+godot --path . --rendering-method gl_compatibility tests/capture.tscn -- --out=res://artifacts/screenshots
+```
+
+The harness waits out the chapter title card before every room shot, forces the requested room, and rejects any frame that is undersized or blank.
+
+**Performance probe** (samples presented frames while cycling six rooms):
+
+```bash
+godot --path . --rendering-method gl_compatibility tests/perf.tscn
+```
+
+Reference result on a Radeon RX 5500 XT at 1440×810: median 7.03 ms, p95 7.54 ms. The probe exits non-zero if the median exceeds 20 ms.
+
+**Look at it.** Dark rooms are meant to be navigable, not invisible. If a room's required object is hard to find, that is a bug in the light pass, not an intended difficulty. Check the reduced-flashing setting actually stops the flicker, and check the CCTV feed still reads when its signal is low.
+
+**Regenerating the room art** (about 90 seconds, needs Pillow + NumPy):
+
+```bash
+python tools/generate_cinematic_art.py
+```
+
+The renderer reads `data/rooms/rooms.json`, so if you move a hotspot the object is redrawn to match. Re-import in Godot afterwards.

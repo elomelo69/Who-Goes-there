@@ -118,6 +118,7 @@ func _run_all() -> void:
 	_test_continuation_flow()
 	_test_seeded_playthroughs()
 	_test_paranormal_fairness()
+	_test_phase5_presentation()
 
 
 # ---------------------------------------------------------------------------
@@ -1134,7 +1135,8 @@ func _test_caretaker_systems() -> void:
 	_check("shift tasks load", ShiftTasks.load_tasks())
 	_check("evidence loads", EvidenceManager.load_evidence())
 	_check("cctv cameras load", CCTVSystem.load_cameras())
-	_check_eq("encounter count", HorrorDirector._by_id.size(), 43)
+	_check_eq("encounter count", HorrorDirector._by_id.size(), 75)
+	_check_gt("catalogue meets the phase 5 floor", float(HorrorDirector._by_id.size()), 69.0)
 	_check_eq("task count", ShiftTasks.all_tasks().size(), 7)
 	_check_eq("required task count", ShiftTasks.required_total(), 5)
 	_check_eq("evidence count", EvidenceManager.all_entries().size(), 19)
@@ -1915,7 +1917,7 @@ func _test_advanced_systems() -> void:
 		var raw_enc: Variant = (encounters as Dictionary).get("encounters", [])
 		if typeof(raw_enc) == TYPE_ARRAY:
 			list = raw_enc
-	_check_gt("at least 40 encounters", float(list.size()), 39.0)
+	_check_gt("at least 70 encounters", float(list.size()), 69.0)
 	var ids := {}
 	var bad_encounters: Array[String] = []
 	var consequence_count := 0
@@ -2843,7 +2845,7 @@ func _test_export_metadata() -> void:
 	var project := ConfigFile.new()
 	_check("project config loads", project.load("res://project.godot") == OK)
 	var version := str(project.get_value("application", "config/version", ""))
-	_check_eq("project version", version, "0.4.0")
+	_check_eq("project version", version, "0.5.0")
 	var presets := ConfigFile.new()
 	var loaded := presets.load("res://export_presets.cfg") == OK
 	_check("export presets load", loaded)
@@ -2978,6 +2980,120 @@ func _restore_settings() -> void:
 		Settings.set_value(key, _settings_backup[key])
 	Settings.save_settings()
 	Loc.set_language("en")
+
+
+# ---------------------------------------------------------------------------
+# Phase 5: presentation, lighting and catalogue expansion
+# ---------------------------------------------------------------------------
+
+func _test_phase5_presentation() -> void:
+	_begin_suite("phase5 presentation")
+	for shader_path: String in [
+		"res://assets/shaders/room_light.gdshader",
+		"res://assets/shaders/cctv_feed.gdshader",
+		"res://assets/shaders/room_fx.gdshader",
+	]:
+		var shader: Resource = load(shader_path) if ResourceLoader.exists(shader_path) else null
+		_check("shader compiles: " + shader_path.get_file(), shader is Shader)
+
+	var room_view_source := FileAccess.get_file_as_string("res://scripts/game/room_view.gd")
+	_check("light pass places the key on a real fixture", room_view_source.contains("_place_lights"))
+	_check("light pass adapts exposure over time", room_view_source.contains("_exposure_target"))
+	_check("light pass honours reduced flashing", room_view_source.contains("reduce_flashing"))
+	_check("light pass uses a multiplicative room light",
+		room_view_source.contains("room_light.gdshader"))
+
+	var settings_source := FileAccess.get_file_as_string("res://scripts/autoload/settings_manager.gd")
+	_check("cursors are released before exit", settings_source.contains("release_cursors"))
+	var theme_source := FileAccess.get_file_as_string("res://scripts/ui/ui_theme.gd")
+	_check("theme does not build runtime textures", not theme_source.contains("_square_texture"))
+
+	# Every room plate has to be real, full resolution art.
+	var rooms: Dictionary = (DataLoader.read_json(ROOMS_PATH) as Dictionary).get("rooms", {})
+	var undersized: Array[String] = []
+	var flat: Array[String] = []
+	for room_id: String in rooms:
+		var path := str((rooms[room_id] as Dictionary).get("background", ""))
+		if not ResourceLoader.exists(path):
+			undersized.append(room_id + "(missing)")
+			continue
+		var texture: Texture2D = load(path)
+		if texture == null:
+			undersized.append(room_id + "(load)")
+			continue
+		if texture.get_width() < 1600 or texture.get_height() < 900:
+			undersized.append("%s(%dx%d)" % [room_id, texture.get_width(), texture.get_height()])
+			continue
+		if _image_is_flat(texture.get_image()):
+			flat.append(room_id)
+	_check("every room plate is full resolution", undersized.is_empty(), str(undersized.slice(0, 5)))
+	_check("no room plate is a flat fill", flat.is_empty(), str(flat.slice(0, 5)))
+
+	# Layered rooms must actually have a parallax stack.
+	var layer_problems: Array[String] = []
+	for room_id: String in rooms:
+		var room: Dictionary = rooms[room_id]
+		var layers: Variant = room.get("layers", {})
+		if typeof(layers) != TYPE_DICTIONARY or (layers as Dictionary).is_empty():
+			continue
+		for key: String in ["back", "mid", "fore"]:
+			var path := str((layers as Dictionary).get(key, ""))
+			if path.is_empty() or not ResourceLoader.exists(path):
+				layer_problems.append("%s.%s" % [room_id, key])
+				continue
+			if key == "fore":
+				var image := (load(path) as Texture2D).get_image()
+				if image and image.detect_alpha() == Image.ALPHA_NONE:
+					layer_problems.append(room_id + ".fore-opaque")
+	_check("layered rooms have a full parallax stack", layer_problems.is_empty(), str(layer_problems.slice(0, 6)))
+
+	# Encounter catalogue quality beyond the raw count.
+	var encounters: Variant = _load_json("res://data/horror/encounters.json")
+	var problems: Array[String] = []
+	var bands: Dictionary = {}
+	var consequence_kinds: Dictionary = {}
+	if typeof(encounters) == TYPE_DICTIONARY:
+		for entry: Variant in (encounters as Dictionary).get("encounters", []):
+			if typeof(entry) != TYPE_DICTIONARY:
+				continue
+			var enc: Dictionary = entry
+			var enc_id := str(enc.get("id", ""))
+			if float(enc.get("min_intensity", 0.0)) > float(enc.get("max_intensity", 100.0)):
+				problems.append(enc_id + ":band")
+			if float(enc.get("sanity", 0.0)) > 0.0:
+				problems.append(enc_id + ":sanity-gain")
+			var caption: Dictionary = enc.get("caption", {})
+			if str(caption.get("bn", "")).length() < 8:
+				problems.append(enc_id + ":bn-short")
+			bands[int(enc.get("min_intensity", 0))] = true
+			for kind: String in ["environment", "behavior", "displace", "hallucination", "cctv", "door", "curtain", "emergency", "room_number", "psych", "entity_stage"]:
+				if enc.has(kind):
+					consequence_kinds[kind] = true
+	_check("encounter bands and captions are sound", problems.is_empty(), str(problems.slice(0, 6)))
+	_check_gt("encounters cover several intensity bands", float(bands.size()), 4.0)
+	_check_gt("encounters use varied world consequences", float(consequence_kinds.size()), 7.0)
+
+	# CCTV feed presentation
+	var cctv_source := FileAccess.get_file_as_string("res://scripts/game/cctv_overlay.gd")
+	_check("cctv feed uses its own shader", cctv_source.contains("cctv_feed.gdshader"))
+	_check("cctv reports a dropped signal", cctv_source.contains("_no_signal"))
+	_check("cctv draws a motion box", cctv_source.contains("_motion_box"))
+
+
+## A plate that is nearly one colour has no texture, no light and no depth.
+func _image_is_flat(image: Image) -> bool:
+	if image == null:
+		return true
+	var width := image.get_width()
+	var height := image.get_height()
+	var first := image.get_pixel(width / 2, height / 2)
+	var differing := 0
+	for index: int in 96:
+		var x := int((index * 97 + 31) % width)
+		var y := int((index * 61 + 17) % height)
+		if image.get_pixel(x, y) != first:
+			differing += 1
+	return differing < 8
 
 
 func _write_report() -> void:

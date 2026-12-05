@@ -102,16 +102,28 @@ Delivered on `phase-advanced/horror-production`:
 
 ---
 
-## Phase 5 — Polish and release
+## Phase 5 — "Cinematic Immersion" 🟡 (developed, pending human pass)
 
-- [ ] Human visual/audio pass; tune framing, light intensity and mix on real hardware
-- [ ] Animation pass for doors, monitors, entity entrance/withdrawal
-- [ ] Save migration tests across all five chapters
-- [ ] Accessibility pass: subtitle size, overlay focus order, colour-independent CCTV cues
+Branch `phase-5/cinematic-immersion`, cut from the verified Phase 4.5 commit.
+
+- [x] Full local audit on real hardware (branch, uncommitted state, engine, QA, graphical boot)
+- [x] Cinematic environment pass — all 21 room plates rebuilt with perspective, aged surfaces, contact shadows and practical light
+- [x] Hotspot-aligned prop generation, so interactive objects are the objects you can see
+- [x] Multiplicative room lighting: key pool on a real fixture, window spill, emergency spill, edge falloff
+- [x] Darkness adaptation, flicker with reduced-flashing compliance, light switches and room light state
+- [x] Paranormal catalogue expanded 43 → 75 with varied intensity bands and world consequences
+- [x] CCTV presentation rebuilt: signal-driven feed shader, per-camera tint, REC lamp, motion box, dropped-signal card
+- [x] Overlay layout defect fixed (CCTV, task sheet and evidence board were laid out at zero size)
+- [x] GPU texture leak and shutdown order fixed; graphical runs now exit clean
+- [x] Touch input enabled (`pointing/emulate_mouse_from_touch`)
+- [x] Regression suite expanded to 1,728 checks; rendered capture harness now waits out chapter cards
+- [x] Rendered performance probe added (median 7.03 ms at 1440×810)
+- [x] Windows export verified with 4.7.2 templates
+- [ ] Human visual and listening pass; final framing, light and mix tuning
+- [ ] Door / monitor / entity entrance animation pass
 - [ ] Native Bengali review and line-break tuning
-- [ ] Windows and Android signed builds, device matrix
+- [ ] Android signed build and device matrix
 - [ ] Store page, content warning and trailer capture
-- [ ] Optional: chapter recap cards and ending-gallery epilogues
 
 ---
 
