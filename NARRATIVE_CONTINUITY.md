@@ -151,3 +151,26 @@ accusation without proof), `shk_bargain` (the household keeps two wives).
 Each draft keeps its source, author, rights, themes, acts, locations, puzzle
 idea and planned endings in `data/episodes/drafts.json`. Nothing in a draft is
 presented in-game as playable.
+
+
+## Narrator persona (Phase R3)
+
+The narrator is not a god and not a ghost: an old rememberer who has watched the
+courtyard for decades and speaks to the player as a returning witness. Address
+is intimate, never jocular. The narrator knows more than the player but not
+everything; lines may be wrong about motive while accurate about detail.
+
+Authored behaviour:
+
+- Hesitation before naming the wife.
+- Repeats a warning once, then goes quiet rather than nagging.
+- Comments on a second look at an object ("You have looked at this before").
+- Never states the turmeric test or the wife's location before the player has
+  the matching clues.
+- Falls silent when `shk_wife_found` is set; the silence lasts through the
+  reveal and is broken only by the ending.
+- At `shk_test_done`, the narrator speaks once with plain relief, then stops.
+
+Voice status: text and subtitles only. No recorded or synthesized performance
+ships; do not describe the narration as voiced. Bengali and English narration
+tracks exist as settings but both are silent.

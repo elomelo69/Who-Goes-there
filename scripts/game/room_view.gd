@@ -14,6 +14,7 @@ signal entity_clicked(node_id: String)
 
 const ENTITY_PRESENCE := preload("res://scripts/game/entity_presence.gd")
 const ANOMALY_LAYER := preload("res://scripts/game/room_anomaly.gd")
+const VARIANT_FIGURE := preload("res://scripts/game/variant_figure.gd")
 const FLASHLIGHT_SHADER := "res://assets/shaders/flashlight.gdshader"
 const ROOM_LIGHT_SHADER := "res://assets/shaders/room_light.gdshader"
 ## Hotspots that actually emit light. The key pool is placed on one of these so
@@ -42,6 +43,9 @@ var _flicker_time: float = 0.0
 var _entity: EntityPresence
 var _dust: CPUParticles2D
 var _anomaly: RoomAnomalyLayer
+var _variant_layer: Control
+var _variant_figure: VariantFigure
+var _variant_tint: ColorRect
 var _flashlight: ColorRect
 var _flashlight_material: ShaderMaterial
 var _flashlight_on: bool = false
@@ -71,6 +75,19 @@ func _ready() -> void:
 	_anomaly.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.fill(_anomaly)
 	add_child(_anomaly)
+
+	_variant_tint = ColorRect.new()
+	_variant_tint.name = "VariantTint"
+	_variant_tint.color = Color(0, 0, 0, 0)
+	_variant_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(_variant_tint)
+	add_child(_variant_tint)
+
+	_variant_layer = Control.new()
+	_variant_layer.name = "VariantLayer"
+	_variant_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.fill(_variant_layer)
+	add_child(_variant_layer)
 
 	_rain = UIKit.rain_overlay(0.55)
 	_rain.modulate.a = 0.0
@@ -200,6 +217,44 @@ func show_room(room: String, data: Dictionary) -> void:
 	_material.set_shader_parameter("breathing", 0.0 if bool(Settings.get_value("reduce_motion")) else 0.3)
 	_parallax_target = Vector2.ZERO
 	_parallax_current = Vector2.ZERO
+
+
+## Apply an authored room variant (figure, glow, fog/tint). Hotspots are never
+## moved by this system: a player can always find the authored interaction.
+func apply_variant(variant: Dictionary) -> void:
+	if _variant_figure != null and is_instance_valid(_variant_figure):
+		_variant_figure.queue_free()
+		_variant_figure = null
+	var fog := clampf(float(variant.get("fog", _fog.modulate.a)), 0.0, 1.0)
+	if _fog and not _layers:
+		_fog.modulate.a = fog
+	var tint := Color(str(variant.get("tint", "#000000")))
+	_variant_tint.color = Color(tint.r, tint.g, tint.b, clampf(float(variant.get("tint_alpha", 0.0)), 0.0, 0.35))
+	if not variant.has("figure") and not variant.has("glow"):
+		return
+	_variant_figure = VARIANT_FIGURE.new()
+	_variant_figure.name = "VariantFigure"
+	_variant_figure.configure(variant)
+	UIKit.fill(_variant_figure)
+	_variant_layer.add_child(_variant_figure)
+
+
+func apply_tension(config: Dictionary) -> void:
+	if config.is_empty():
+		return
+	_flicker_amount = clampf(float(config.get("flicker", _flicker_amount)), 0.0, 1.0)
+	var tint := Color(str(config.get("tint", "#000000")))
+	var base_alpha := clampf(float(config.get("tint_alpha", 0.0)), 0.0, 0.30)
+	if _variant_tint:
+		_variant_tint.color = Color(tint.r, tint.g, tint.b, maxf(_variant_tint.color.a, base_alpha))
+
+
+func clear_variant() -> void:
+	if _variant_figure != null and is_instance_valid(_variant_figure):
+		_variant_figure.queue_free()
+		_variant_figure = null
+	if _variant_tint:
+		_variant_tint.color = Color(0, 0, 0, 0)
 
 
 func _texture_or_null(path: String) -> Texture2D:
@@ -482,7 +537,9 @@ func _on_hotspot_activated(hotspot_id: String) -> void:
 		return
 	for entry: Variant in raw:
 		if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == hotspot_id:
-			action_requested.emit((entry as Dictionary).get("action", {}))
+			var action: Dictionary = (entry as Dictionary).get("action", {}).duplicate(true)
+			action["hotspot_id"] = hotspot_id
+			action_requested.emit(action)
 			return
 	push_warning("RoomView: hotspot '%s' has no data" % hotspot_id)
 

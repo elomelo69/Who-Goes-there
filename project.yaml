@@ -13,7 +13,7 @@ framework:
 
 project:
   name: "লোককথা · LOK KOTHA"
-  version: "0.11.0"
+  version: "0.12.0"
   genre: "Folk Horror Anthology"
   kind: game
   stage: Production

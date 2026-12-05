@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "episode": "folk_01",
+  "title_key": "listen.title",
+  "intro_key": "listen.intro",
+  "rounds": [
+    {
+      "cue": "knock_left",
+      "answer": -1
+    },
+    {
+      "cue": "knock_right",
+      "answer": 1
+    },
+    {
+      "cue": "knock_left",
+      "answer": -1
+    }
+  ],
+  "success_flag": "shk_listened",
+  "narration": "shk_n_listen"
+}

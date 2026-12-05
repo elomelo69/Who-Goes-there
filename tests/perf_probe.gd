@@ -75,6 +75,11 @@ func _ready() -> void:
 		_samples.size(), total / _samples.size(), median, p95,
 		_samples[_samples.size() - 1], 1000.0 / maxf(median, 0.001),
 	])
+	print("PERF memory_static=%.1fMB objects=%d draw_calls=%d" % [
+		OS.get_static_memory_usage() / 1048576.0,
+		Performance.get_monitor(Performance.OBJECT_COUNT),
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+	])
 	Audio.shutdown()
 	for tween: Tween in get_tree().get_processed_tweens():
 		tween.kill()

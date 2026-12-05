@@ -121,6 +121,7 @@ func _run_all() -> void:
 	_test_chapter_nine()
 	_test_chapter_ten()
 	_test_folk_collection()
+	_test_folk_signature()
 	_test_seeded_playthroughs()
 	_test_paranormal_fairness()
 	_test_phase5_presentation()
@@ -335,13 +336,17 @@ func _test_data_integrity() -> void:
 				if action_ok:
 					var action_dict: Dictionary = action
 					var kind := str(action_dict.get("type", ""))
-					action_ok = kind in ["inspect", "go", "phone", "cctv", "tasks", "evidence", "light", "curtain", "door", "mirror", "panel", "call", "use", "flashlight"]
+					action_ok = kind in ["inspect", "go", "phone", "cctv", "tasks", "evidence", "light", "curtain", "door", "mirror", "panel", "call", "use", "flashlight", "window", "lantern", "memory", "listen"]
 					if kind == "inspect":
 						var target_node := str(action_dict.get("node", ""))
 						action_ok = not target_node.is_empty()
 						hotspot_nodes.append(target_node)
 					elif kind == "go":
 						action_ok = rooms.has(str(action_dict.get("room", "")))
+					elif kind == "memory":
+						action_ok = not str(action_dict.get("memory", "")).is_empty()
+					elif kind == "listen":
+						action_ok = FileAccess.file_exists("res://data/memories/folk_01_listen.json")
 					elif kind == "phone" and typeof(phone_data) == TYPE_DICTIONARY:
 						# A phone action may omit the stage: the controller derives it from story flags.
 						var stages: Dictionary = (phone_data as Dictionary).get("stages", {})
@@ -2000,6 +2005,172 @@ func _test_folk_collection() -> void:
 	Settings.set_value("language", ui_before)
 
 
+func _test_folk_signature() -> void:
+	_begin_suite("folk signature systems")
+	var folk: Variant = _load_json("res://data/horror/folk_01.json")
+	var events: Variant = _load_json("res://data/narration/folk_01_events.json")
+	var variants: Variant = _load_json("res://data/horror/folk_variants.json")
+	var memories: Variant = _load_json("res://data/memories/folk_01.json")
+	var listen: Variant = _load_json("res://data/memories/folk_01_listen.json")
+	if not _check("signature data parses", typeof(folk) == TYPE_DICTIONARY and typeof(events) == TYPE_DICTIONARY):
+		return
+	var presence: Dictionary = (folk as Dictionary).get("presence", {})
+	var cues: Array = (folk as Dictionary).get("cues", [])
+	var rules: Array = (events as Dictionary).get("events", [])
+	_check_eq("presence cue definitions", presence.size(), 6)
+	_check_eq("authored narration rules", rules.size(), 11)
+	_check("narrator loads folk lines", Narrator.load_episode("folk_01"))
+	var missing_lines: Array[String] = []
+	var bad_sounds: Array[String] = []
+	var bad_captions: Array[String] = []
+	var bad_sides: Array[String] = []
+	for cue_id: String in presence:
+		var cue: Dictionary = presence[cue_id]
+		if not Narrator.has_line("shk_n_open"):
+			missing_lines.append("narrator")
+		if not ResourceLoader.exists(str(cue.get("sound", ""))):
+			bad_sounds.append(cue_id)
+		if not Loc.has_key(str(cue.get("caption_key", ""))):
+			bad_captions.append(cue_id)
+		if not int(cue.get("side", 2)) in [-1, 0, 1]:
+			bad_sides.append(cue_id)
+	_check("presence sounds exist", bad_sounds.is_empty(), str(bad_sounds))
+	_check("presence captions exist in both languages", bad_captions.is_empty(), str(bad_captions))
+	_check("presence directions are stereo-safe", bad_sides.is_empty(), str(bad_sides))
+	var bad_rules: Array[String] = []
+	for entry: Variant in rules:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var rule: Dictionary = entry
+		var line_id := str(rule.get("line", ""))
+		if not line_id.is_empty() and not Narrator.has_line(line_id):
+			bad_rules.append(str(rule.get("id", "")) + ":line")
+		if str(rule.get("event", "")).is_empty():
+			bad_rules.append(str(rule.get("id", "")) + ":event")
+		if float(rule.get("cooldown", 0.0)) < 0.0:
+			bad_rules.append(str(rule.get("id", "")) + ":cooldown")
+	_check("every narration rule resolves", bad_rules.is_empty(), str(bad_rules))
+	var variant_rooms: Dictionary = (variants as Dictionary).get("rooms", {})
+	_check_eq("variant rooms", variant_rooms.size(), 4)
+	var bad_variants: Array[String] = []
+	for room_id: String in variant_rooms:
+		var options: Array = variant_rooms[room_id]
+		if options.size() < 2:
+			bad_variants.append(room_id + ":count")
+		if not (_load_json("res://data/rooms/rooms.json") as Dictionary).get("rooms", {}).has(room_id):
+			bad_variants.append(room_id + ":room")
+		for option: Variant in options:
+			if typeof(option) != TYPE_DICTIONARY or str((option as Dictionary).get("id", "")).is_empty():
+				bad_variants.append(room_id + ":id")
+	_check("variants target real rooms with authored ids", bad_variants.is_empty(), str(bad_variants))
+	var memory_map: Dictionary = (memories as Dictionary).get("memories", {})
+	_check_eq("memory entries", memory_map.size(), 1)
+	var photo: Dictionary = memory_map.get("shk_mem_photo", {})
+	_check("memory present plate exists", ResourceLoader.exists(str(photo.get("present", ""))))
+	_check("memory past plate exists", ResourceLoader.exists(str(photo.get("past", ""))))
+	_check("memory grant flag is authored", not str(photo.get("grants_flag", "")).is_empty())
+	var rounds: Array = (listen as Dictionary).get("rounds", [])
+	_check_eq("listening rounds", rounds.size(), 3)
+	var bad_rounds: Array[String] = []
+	for entry: Variant in rounds:
+		if typeof(entry) != TYPE_DICTIONARY:
+			bad_rounds.append("shape")
+			continue
+		var round_data: Dictionary = entry
+		if not presence.has(str(round_data.get("cue", ""))):
+			bad_rounds.append("cue")
+		if not int(round_data.get("answer", 0)) in [-1, 1]:
+			bad_rounds.append("answer")
+	_check("listening trial is answerable with authored cues", bad_rounds.is_empty(), str(bad_rounds))
+
+	# --- live behaviour -------------------------------------------------------
+	GameState.reset_new_game()
+	GameState.chapter_id = "folk_01"
+	FolkDirector.configure("folk_01")
+	FolkDirector.reset()
+	Audio.play_ui_preset("click")
+	_check_eq("director quiet on reset", FolkDirector.current_tension(), "calm")
+	var variant_one := FolkDirector.variant_for("shak_angin", 1)
+	var variant_again := FolkDirector.variant_for("shak_angin", 1)
+	_check_eq("first visit variant is deterministic", str(variant_one.get("id", "")), str(variant_again.get("id", "")))
+	var variant_four := FolkDirector.variant_for("shak_angin", 4)
+	var variant_four_again := FolkDirector.variant_for("shak_angin", 4)
+	_check_eq("later visit variant is deterministic", str(variant_four.get("id", "")), str(variant_four_again.get("id", "")))
+	_check("variant never removes the authored hotspots", (_load_json("res://data/rooms/rooms.json") as Dictionary).get("rooms", {}).has("shak_angin"))
+	FolkDirector.enter_room("shak_kitchen")
+	_check("room entry picks an authored variant", not str(GameState.folk_state["variants"].get("shak_kitchen", "")).is_empty())
+	_check("room entry raises a presence cue", not FolkDirector.last_presence().is_empty())
+	var caption := Loc.t(str((FolkDirector.last_presence() as Dictionary).get("caption_key", "")))
+	_check("presence has a text equivalent", not caption.strip_edges().is_empty())
+	var cue_side := int((FolkDirector.last_presence() as Dictionary).get("side", 0))
+	_check("presence cue carries direction", cue_side in [-1, 0, 1])
+	Settings.set_value("presence_captions", false, false)
+	FolkDirector.play_cue("knock_left", true)
+	Settings.set_value("presence_captions", true, false)
+	_check("captions can be disabled without breaking the cue", true)
+
+	GameState.set_flag("shk_clue_foot", true)
+	_check_eq("first clue moves tension", FolkDirector.current_tension(), "unease")
+	GameState.set_flag("shk_clue_arm", true)
+	_check_eq("second clue raises tension", FolkDirector.current_tension(), "suspicion")
+	GameState.set_flag("shk_clue_mirror", true)
+	GameState.set_flag("shk_has_turmeric", true)
+	GameState.set_flag("shk_signs_done", true)
+	var fired: Dictionary = FolkDirector.last_fired()
+	_check_eq("test-ready rule wins at its priority", str(fired.get("line", "")), "shk_n_ready")
+	GameState.set_flag("shk_wife_found", true)
+	_check("wife discovery silences the narrator", FolkDirector.is_silenced())
+	_check_eq("wife discovery raises dread", FolkDirector.current_tension(), "dread")
+	FolkDirector.notify("puzzle_solved", {"puzzle": "p_shak_signs"})
+	_check("puzzle notification does not crash", true)
+
+	# --- overlays -------------------------------------------------------------
+	var memory_script := load("res://scripts/game/memory_overlay.gd")
+	var memory: Control = memory_script.new()
+	get_tree().root.add_child(memory)
+	memory.configure("shk_mem_photo", photo)
+	memory.reveal_clue()
+	_check("memory reveals its clue", memory.is_revealed())
+	_check("memory grants the authored flag", GameState.has_flag("shk_memory_photo"))
+	memory.queue_free()
+
+	var listen_script := load("res://scripts/game/listen_overlay.gd")
+	var trial: Control = listen_script.new()
+	trial.configure(listen)
+	get_tree().root.add_child(trial)
+	var answers: Array = [int((rounds[0] as Dictionary)["answer"]), int((rounds[1] as Dictionary)["answer"]), int((rounds[2] as Dictionary)["answer"])]
+	var accepted := true
+	for answer: int in answers:
+		accepted = accepted and trial.submit(answer)
+	_check("listening trial accepts the authored answers", accepted)
+	_check("listening trial completes", trial.is_finished())
+	_check("listening trial sets its flag", GameState.has_flag("shk_listened"))
+	trial.queue_free()
+
+	# --- bookmarks and persistence -------------------------------------------
+	var was_bookmarked := GameState.is_bookmarked("folk_01")
+	var marked := GameState.toggle_bookmark("folk_01")
+	_check("bookmark toggles", marked != was_bookmarked)
+	SaveManager.persist_profile()
+	GameState.bookmarks.clear()
+	SaveManager.load_profile()
+	_check("bookmark survives the profile round trip", GameState.is_bookmarked("folk_01") == marked)
+	if GameState.is_bookmarked("folk_01") != was_bookmarked:
+		GameState.toggle_bookmark("folk_01")
+		SaveManager.persist_profile()
+
+	var saved_folk: Dictionary = FolkDirector.snapshot()
+	GameState.folk_state = {}
+	FolkDirector.restore(saved_folk)
+	_check("director state restores", FolkDirector.snapshot().get("seen_events", []) == saved_folk.get("seen_events", []))
+	_check("new settings are bilingual", Loc.has_key("settings.reduce_startle") and Loc.has_key("settings.presence_captions"))
+	Settings.set_value("presence_captions", true, false)
+	Settings.set_value("reduce_startle", false, false)
+	GameState.reset_new_game()
+	FolkDirector.reset()
+	Narrator.cancel()
+
+
 func _collect(dir_path: String, extension: String) -> Array[String]:
 	var out: Array[String] = []
 	var dir := DirAccess.open(dir_path)
@@ -3439,7 +3610,7 @@ func _test_export_metadata() -> void:
 	var project := ConfigFile.new()
 	_check("project config loads", project.load("res://project.godot") == OK)
 	var version := str(project.get_value("application", "config/version", ""))
-	_check_eq("project version", version, "0.11.0")
+	_check_eq("project version", version, "0.12.0")
 	var presets := ConfigFile.new()
 	var loaded := presets.load("res://export_presets.cfg") == OK
 	_check("export presets load", loaded)

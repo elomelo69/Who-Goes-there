@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "episode": "folk_01",
+  "presence": {
+    "knock_left": {
+      "side": -1,
+      "caption_key": "presence.knock_left",
+      "sound": "res://assets/audio/sfx/knock_single.wav",
+      "volume_db": -13.0
+    },
+    "knock_right": {
+      "side": 1,
+      "caption_key": "presence.knock_right",
+      "sound": "res://assets/audio/sfx/knock_triple.wav",
+      "volume_db": -14.0
+    },
+    "steps_far": {
+      "side": 0,
+      "caption_key": "presence.steps_far",
+      "sound": "res://assets/audio/sfx/distant_footsteps.wav",
+      "volume_db": -18.0
+    },
+    "whisper_left": {
+      "side": -1,
+      "caption_key": "presence.whisper_left",
+      "sound": "res://assets/audio/sfx/whisper_1.wav",
+      "volume_db": -22.0
+    },
+    "bamboo_right": {
+      "side": 1,
+      "caption_key": "presence.bamboo_right",
+      "sound": "res://assets/audio/sfx/bamboo_creak.wav",
+      "volume_db": -15.0
+    },
+    "door_behind": {
+      "side": 0,
+      "caption_key": "presence.door_behind",
+      "sound": "res://assets/audio/sfx/door_creak.wav",
+      "volume_db": -17.0
+    }
+  },
+  "cues": [
+    {
+      "id": "kitchen_knock",
+      "rooms": [
+        "shak_kitchen"
+      ],
+      "cue": "knock_left",
+      "cooldown": 40.0,
+      "once": true
+    },
+    {
+      "id": "kitchen_steps",
+      "rooms": [
+        "shak_kitchen"
+      ],
+      "cue": "steps_far",
+      "cooldown": 55.0,
+      "once": true,
+      "flags_none": [
+        "shk_wife_found"
+      ]
+    },
+    {
+      "id": "ghar_whisper",
+      "rooms": [
+        "shak_ghar"
+      ],
+      "cue": "whisper_left",
+      "cooldown": 70.0,
+      "once": true
+    },
+    {
+      "id": "ghat_bamboo",
+      "rooms": [
+        "shak_ghat"
+      ],
+      "cue": "bamboo_right",
+      "cooldown": 45.0,
+      "once": true
+    },
+    {
+      "id": "angin_door",
+      "rooms": [
+        "shak_angin"
+      ],
+      "cue": "door_behind",
+      "cooldown": 60.0,
+      "once": true,
+      "flags_all": [
+        "shk_clue_foot"
+      ]
+    }
+  ],
+  "tension": [
+    {
+      "id": "calm",
+      "clues_min": 0,
+      "light": 1.0,
+      "tint": "#000000",
+      "tint_alpha": 0.0,
+      "flicker": 0.0
+    },
+    {
+      "id": "unease",
+      "clues_min": 1,
+      "light": 0.94,
+      "tint": "#1a120e",
+      "tint_alpha": 0.05,
+      "flicker": 0.08
+    },
+    {
+      "id": "suspicion",
+      "clues_min": 2,
+      "light": 0.86,
+      "tint": "#241411",
+      "tint_alpha": 0.09,
+      "flicker": 0.16
+    },
+    {
+      "id": "escalation",
+      "flags_all": [
+        "shk_has_turmeric",
+        "shk_signs_done"
+      ],
+      "light": 0.66,
+      "tint": "#381714",
+      "tint_alpha": 0.18,
+      "flicker": 0.36
+    },
+    {
+      "id": "dread",
+      "flags_all": [
+        "shk_wife_found"
+      ],
+      "light": 0.74,
+      "tint": "#2c1512",
+      "tint_alpha": 0.14,
+      "flicker": 0.28
+    },
+    {
+      "id": "revelation",
+      "flags_all": [
+        "shk_test_done"
+      ],
+      "light": 0.52,
+      "tint": "#4a1b17",
+      "tint_alpha": 0.22,
+      "flicker": 0.42
+    },
+    {
+      "id": "recovery",
+      "flags_all": [
+        "shk_ended"
+      ],
+      "light": 0.9,
+      "tint": "#120f0c",
+      "tint_alpha": 0.04,
+      "flicker": 0.0
+    }
+  ]
+}

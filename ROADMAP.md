@@ -241,8 +241,34 @@ without touching `main` or the archived campaign.
 - Four independent language tracks and a bilingual folklore glossary.
 - Story-import tool, validators, Windows export as `LokKotha.exe`.
 
-## Phase R3 — proposed
+## Phase R3 — signature experience ✅ (complete, voice/realism gates open)
 
-Owner-supplied Episode 02 story, recorded Bengali narration, and a longer
-Episode 01 with the remaining mechanics (directional voice listening,
-witness-statement comparison, real close-up camera views).
+Delivered on `phase-reimagined/folk-horror` without altering `main` or the
+archived campaign.
+
+- [x] `FolkDirector`: 11 conditional narration rules with priorities,
+      cooldowns, once-only lines, flag/puzzle/room triggers and deliberate
+      silence; replay and skip by key or touch.
+- [x] Narration state saved with the run; independent subtitle and narration
+      languages retained.
+- [x] Six directional presence cues with stereo placement and localized
+      captions for silent play.
+- [x] Four deterministic room variants (figure, remembered prop, tint, fog,
+      lamp and an extra discoverable object).
+- [x] Interactive memory (sepia past plate, three narration lines, clickable
+      clue) and a three-round listening trial.
+- [x] Seven-state tension ladder with lighting/tint/flicker, reduced-startle
+      and reduced-flashing support.
+- [x] Storybook page-turn, per-tale read progress, persistent bookmarks,
+      hidden commentary page and glossary link.
+- [x] 2,849 headless checks, 0 failures.
+
+Still open: recorded Bengali/English voices, Blender/photoreal environment
+plates, native-speaker review, human playtesting and a measured 20–35 minute
+first play.
+
+## Next milestone — Chapter 1 depth and voices
+
+Record or license narration, replace the procedural plates for the four
+courtyard rooms with layered realistic renders, run a native-speaker script
+review, and measure a human first-play session before expanding Chapters 2–8.

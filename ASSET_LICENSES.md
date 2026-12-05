@@ -13,10 +13,18 @@
 - `photos/` — three polaroids
 - `items/` — phone, crowbar, key, pills, polaroid, photograph, note, candle, cassette, floor_plan
 - `ui/` — two cursors, grain/noise tile, dust mote, boot texture
+- `memories/shak_angin_past.png` — sepia historical derivative of the original
+  courtyard plate, made by `tools/generate_folk_signature_assets.py` (Pillow).
 
-**Source:** `tools/generate_art.py`, `tools/generate_caretaker_art.py` and `tools/generate_chapter45_art.py` (Pillow + NumPy).
+**Source:** `tools/generate_art.py`, `tools/generate_caretaker_art.py`,
+`tools/generate_chapter45_art.py` and `tools/generate_folk_signature_assets.py`
+(Pillow + NumPy).
 **Note:** the Chapter 4–5 generator preserves alpha in the `_mid`/`_fore` plates; flattening them to RGB hides the room behind a black foreground.
 **Origin:** Original procedural work created for this project. No photographs, textures, scans or stock imagery were used as input.
+`assets/audio/sfx/bamboo_creak.wav` is synthesized by
+`tools/generate_folk_signature_assets.py` through the existing
+`tools/generate_audio.py` DSP; it is original project audio, CC0.
+
 **License:** CC0 1.0 / project-owned, as stated in the generator header. You may use, modify and redistribute them with the project without attribution.
 
 ---

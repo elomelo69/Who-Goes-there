@@ -339,4 +339,27 @@ The same table exists for 6→7 (`ch6_outcome_*`) and 7→8 (`ch7_outcome_*`).
 
 In game: **Start a Tale** opens Episode 01. Settings exposes four language
 tracks and a subtitles toggle. Narration is text-only in 0.10.0, so the
-subtitle band is the narration; there is no audio to hear.
+subtitle band is the narration; there is no audio to hear. Press `V` to replay
+the last line and `X` to skip it, or use the two buttons above the subtitle on
+touch. The `presence_captions` setting prints a direction caption for every
+presence cue; turning sound off never blocks progress.
+
+
+## Phase R3 signature checks
+
+```bash
+godot --headless --path . tests/qa.tscn
+godot --path . --rendering-method gl_compatibility tests/capture.tscn -- --out=res://artifacts/screenshots
+```
+
+The suite now includes the `folk signature systems` group: data resolution,
+stereo sides, caption parity, deterministic variants, tension transitions,
+silence, memory flag, listening trial, bookmark persistence and narrator state
+round-trip. New screenshots are `40_variant_courtyard`, `41_memory_photo`,
+`42_listen_trial` and `43_storybook_marks`.
+
+Manual pass: inspect the courtyard photograph (memory), the window, the kitchen
+wall bowls and the ghat (listening), then confirm the courtyard figure changes
+on a later visit. Use `V`/`X` during a line and check the subtitle disappears
+cleanly. Save, quit and resume: the same narrator line and variant should
+return.

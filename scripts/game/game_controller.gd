@@ -15,6 +15,8 @@ const CCTV_OVERLAY := preload("res://scripts/game/cctv_overlay.gd")
 const EVIDENCE_OVERLAY := preload("res://scripts/game/evidence_overlay.gd")
 const PUZZLE_OVERLAY := preload("res://scripts/game/puzzle_overlay.gd")
 const SEQUENCE_OVERLAY := preload("res://scripts/game/sequence_overlay.gd")
+const MEMORY_OVERLAY := preload("res://scripts/game/memory_overlay.gd")
+const LISTEN_OVERLAY := preload("res://scripts/game/listen_overlay.gd")
 
 @onready var room_view: RoomView = $RoomView
 @onready var hud: GameHUD = $Interface/HUD
@@ -36,6 +38,9 @@ var _cctv: Control
 var _evidence: Control
 var _puzzle: Control
 var _sequence: Control
+var _memory: Control
+var _listen: Control
+var _presence_flash: ColorRect
 var _dark_time: float = 0.0
 var _ignore_timer: Timer
 var _last_encounter: float = -100.0
@@ -47,6 +52,7 @@ var _headless: bool = false
 var _flashlight: bool = false
 var _subtitle: Label
 var _subtitle_rule: ColorRect
+var _narration_tools: HBoxContainer
 
 
 func _ready() -> void:
@@ -66,6 +72,11 @@ func _begin() -> void:
 	# restores the same narrator book.
 	if Episodes.has_episode(GameState.chapter_id):
 		Narrator.load_episode(GameState.chapter_id)
+	if GameState.chapter_id == "folk_01":
+		FolkDirector.configure("folk_01")
+		FolkDirector.restore(GameState.folk_state)
+	if not GameState.narration_state.is_empty():
+		Narrator.restore(GameState.narration_state)
 	if GameState.node_id.is_empty():
 		# Only the archived campaign is reset from an empty inventory. Anthology
 		# chapters start with no items on purpose.
@@ -161,10 +172,37 @@ func _build_fx() -> void:
 	_subtitle.visible = false
 	add_child(_subtitle)
 
+	_narration_tools = HBoxContainer.new()
+	_narration_tools.name = "NarrationTools"
+	_narration_tools.add_theme_constant_override("separation", 10)
+	_narration_tools.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_narration_tools.offset_left = -190
+	_narration_tools.offset_right = 190
+	_narration_tools.offset_top = -414
+	_narration_tools.offset_bottom = -370
+	_narration_tools.visible = false
+	add_child(_narration_tools)
+	for entry: Array in [["narration.replay", Callable(Narrator, "replay_last")], ["narration.skip", Callable(Narrator, "skip")]]:
+		var button := UITheme.button("", 44)
+		button.custom_minimum_size = Vector2(170, 44)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(entry[1])
+		_narration_tools.add_child(button)
+		button.set_meta("loc_key", entry[0])
+
 	_auto_timer = Timer.new()
 	_auto_timer.one_shot = true
 	add_child(_auto_timer)
 	_auto_timer.timeout.connect(_advance)
+
+	_presence_flash = ColorRect.new()
+	_presence_flash.name = "PresenceEdge"
+	_presence_flash.color = Color(0.10, 0.02, 0.015, 0.0)
+	_presence_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_presence_flash.custom_minimum_size = Vector2(130, 0)
+	_presence_flash.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	_presence_flash.offset_right = 130
+	add_child(_presence_flash)
 
 	_whisper_timer = Timer.new()
 	_whisper_timer.one_shot = true
@@ -196,6 +234,11 @@ func _connect_signals() -> void:
 	GameState.clock_changed.connect(_on_clock_changed)
 	Narrator.line_started.connect(_on_narration_started)
 	Narrator.line_finished.connect(_on_narration_finished)
+	FolkDirector.event_fired.connect(_on_folk_event)
+	FolkDirector.presence_cued.connect(_on_presence_cued)
+	FolkDirector.variant_changed.connect(_on_variant_changed)
+	FolkDirector.tension_changed.connect(_on_tension_changed)
+	FolkDirector.silence_started.connect(_on_folk_silence)
 	hud.tasks_pressed.connect(_open_tasks)
 	hud.cctv_pressed.connect(_open_cctv)
 	hud.evidence_pressed.connect(_open_evidence)
@@ -224,6 +267,7 @@ func _display_room(room_id: String) -> void:
 		return
 	_current_room = room_id
 	GameState.mark_room(room_id)
+	room_view.clear_variant()
 	room_view.show_room(room_id, data)
 	var ambience := str(data.get("ambience", ""))
 	if not ambience.is_empty():
@@ -246,6 +290,9 @@ func _display_room(room_id: String) -> void:
 		if EntityController.is_active() and EntityController.active_room() == room_id:
 			room_view.show_entity(EntityController.guise_name(), EntityController.active_node())
 	_apply_sanity()
+	if FolkDirector.is_configured():
+		FolkDirector.enter_room(room_id)
+		room_view.apply_tension(FolkDirector.tension_config())
 
 
 func _is_caretaker_chapter() -> bool:
@@ -347,6 +394,7 @@ func _on_node_entered(view: Dictionary) -> void:
 		return
 	HorrorDirector.set_context("dialogue")
 	room_view.hide_entity()
+	FolkDirector.observe_node(str(view.get("node_id", "")))
 	var view_room := str(view.get("room", _current_room))
 	if view_room != _current_room and _rooms.has(view_room):
 		_display_room(view_room)
@@ -401,6 +449,7 @@ func _on_action_requested(action: Dictionary) -> void:
 	match kind:
 		"inspect":
 			var node_id := str(action.get("node", ""))
+			FolkDirector.record_inspect(str(action.get("hotspot_id", "")))
 			# A physical mechanism in front of the text. If one is authored and
 			# not yet solved, the object is worked first; the narrative still
 			# follows either way so a puzzle can never bury the story.
@@ -443,6 +492,14 @@ func _on_action_requested(action: Dictionary) -> void:
 			_toggle_power()
 		"call":
 			_hallucinated_call()
+		"window":
+			_toggle_folk_window()
+		"lantern":
+			_toggle_folk_lantern()
+		"memory":
+			_open_memory(str(action.get("memory", "")))
+		"listen":
+			_open_listen()
 		"use":
 			_use_on_hotspot(action)
 		_:
@@ -550,6 +607,7 @@ func _on_ending_reached(_ending: Dictionary) -> void:
 	if _ending_started:
 		return
 	_ending_started = true
+	FolkDirector.finish()
 	Audio.stop_ambience(1.2)
 	await get_tree().create_timer(0.9).timeout
 	Router.goto_ending(1.1)
@@ -731,6 +789,108 @@ func _on_whisper_timer() -> void:
 
 
 # ---------------------------------------------------------------------------
+# Signature interactions
+# ---------------------------------------------------------------------------
+
+func _toggle_folk_window() -> void:
+	var open := float(EnvironmentController.get_value(_current_room, "window", 0.0)) > 0.5
+	EnvironmentController.set_value(_current_room, "window", 0.0 if open else 1.0)
+	Audio.play_sfx("res://assets/audio/ambience/wind_loop.wav", -20.0, 0.0, false)
+	hud.show_ambient(Loc.t("interaction.window_close" if open else "interaction.window_open"))
+	Narrator.say("shk_n_window", 12)
+	if _rooms.has(_current_room):
+		room_view.apply_environment(EnvironmentController.room_state(_current_room))
+
+
+func _toggle_folk_lantern() -> void:
+	var light := float(EnvironmentController.get_value(_current_room, "light", 1.0))
+	var next := 0.42 if light > 0.5 else 0.95
+	EnvironmentController.set_value(_current_room, "light", next)
+	EnvironmentController.set_value(_current_room, "lantern", 1.0 if next > 0.5 else 0.0)
+	Audio.play_sfx("res://assets/audio/sfx/switch.wav", -15.0, 0.0, false)
+	hud.show_ambient(Loc.t("interaction.lantern_on" if next > 0.5 else "interaction.lantern_off"))
+	Narrator.say("shk_n_lantern", 12)
+
+
+func _open_memory(memory_id: String) -> void:
+	if memory_id.is_empty() or (_memory and is_instance_valid(_memory)):
+		return
+	var data := FolkDirector.get_memory(memory_id)
+	if data.is_empty():
+		Audio.play_ui_preset("error")
+		return
+	_memory = MEMORY_OVERLAY.new()
+	_memory.configure(memory_id, data)
+	overlay_layer.add_child(_memory)
+	UIKit.fill(_memory)
+	_memory.clue_found.connect(func(id: String, _flag: String) -> void:
+		FolkDirector.notify_memory(id)
+		SaveManager.checkpoint()
+	)
+	_memory.closed.connect(func() -> void:
+		_memory = null
+	)
+
+
+func _open_listen() -> void:
+	if _listen and is_instance_valid(_listen):
+		return
+	var data := FolkDirector.listen_data()
+	if data.is_empty():
+		Audio.play_ui_preset("error")
+		return
+	_listen = LISTEN_OVERLAY.new()
+	_listen.configure(data)
+	overlay_layer.add_child(_listen)
+	UIKit.fill(_listen)
+	_listen.solved_trial.connect(func(_flag: String) -> void:
+		FolkDirector.notify_listen()
+		SaveManager.checkpoint()
+	)
+	_listen.closed.connect(func() -> void:
+		_listen = null
+	)
+
+
+func _on_folk_event(_rule_id: String, _line_id: String) -> void:
+	pass
+
+
+func _on_folk_silence(_seconds: float) -> void:
+	# Deliberate silence: no subtitle, no stinger, no explanation.
+	pass
+
+
+func _on_presence_cued(_cue_id: String, caption: String, side: int) -> void:
+	if not caption.is_empty():
+		hud.show_ambient(caption)
+	if bool(Settings.get_value("reduce_flashing")) or bool(Settings.get_value("reduce_startle")):
+		return
+	if _presence_flash == null:
+		return
+	_presence_flash.color.a = 0.0
+	if side >= 0:
+		_presence_flash.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+		_presence_flash.offset_left = -130.0
+		_presence_flash.offset_right = 0.0
+	else:
+		_presence_flash.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		_presence_flash.offset_right = 130.0
+	var tween := create_tween()
+	tween.tween_property(_presence_flash, "color:a", 0.20 if side != 0 else 0.10, 0.18)
+	tween.tween_property(_presence_flash, "color:a", 0.0, 0.8)
+
+
+func _on_variant_changed(room_id: String, variant: Dictionary) -> void:
+	if room_id == _current_room:
+		room_view.apply_variant(variant)
+
+
+func _on_tension_changed(_state: String, config: Dictionary) -> void:
+	room_view.apply_tension(config)
+
+
+# ---------------------------------------------------------------------------
 # Overlays
 # ---------------------------------------------------------------------------
 
@@ -833,6 +993,7 @@ func _open_puzzle(puzzle_id: String, node_id: String = "") -> void:
 		var title := Loc.resolve(PuzzleEngine.get_puzzle(id).get("title", ""), id)
 		hud.show_toast(Loc.t("sys.puzzle_solved") % title)
 		Audio.play_sfx("res://assets/audio/sfx/task_chime.wav", -13.0, 0.0, false)
+		FolkDirector.notify_puzzle_solved(id)
 		if _rooms.has(_current_room):
 			room_view.apply_environment(EnvironmentController.room_state(_current_room))
 	)
@@ -902,17 +1063,23 @@ func _open_item(item_id: String) -> void:
 
 
 func _on_narration_started(_line_id: String, text: String, _language: String) -> void:
+	GameState.narration_state = Narrator.snapshot()
 	if _subtitle == null or not bool(Settings.get_value("subtitles")):
 		return
 	_subtitle.text = text
 	_subtitle.visible = not text.strip_edges().is_empty()
 	_subtitle_rule.visible = _subtitle.visible
+	if _narration_tools:
+		for button: Node in _narration_tools.get_children():
+			(button as Button).text = Loc.t(str(button.get_meta("loc_key", ""))).to_upper()
+		_narration_tools.visible = _subtitle.visible
 	_subtitle.modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(_subtitle, "modulate:a", 1.0, 0.4)
 
 
 func _on_narration_finished(_line_id: String) -> void:
+	GameState.narration_state = Narrator.snapshot()
 	if _subtitle == null:
 		return
 	var tween := create_tween()
@@ -921,6 +1088,8 @@ func _on_narration_finished(_line_id: String) -> void:
 		if _subtitle != null:
 			_subtitle.visible = false
 			_subtitle_rule.visible = false
+		if _narration_tools != null:
+			_narration_tools.visible = false
 	)
 
 
@@ -977,12 +1146,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif (event as InputEventKey).keycode == KEY_F:
 			_toggle_flashlight()
 			get_viewport().set_input_as_handled()
+		elif (event as InputEventKey).keycode == KEY_V:
+			Narrator.replay_last()
+			get_viewport().set_input_as_handled()
+		elif (event as InputEventKey).keycode == KEY_X:
+			Narrator.skip()
+			get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	GameState.playtime += delta
+	if FolkDirector.is_configured() and not _headless:
+		FolkDirector.tick(delta)
 	if _is_caretaker_chapter() and HorrorDirector.is_active():
 		_track_darkness(delta)
 		HorrorDirector.simulate(delta)

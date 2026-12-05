@@ -489,3 +489,27 @@ Branch `phase-reimagined/folk-horror`, commit `e5723a9`.
   (silence ending had no entrance).
 
 Known: no voice recordings, stylized (not photoreal) art, no human playtest.
+
+
+---
+
+## Phase R3 — signature experience (2026-12-05)
+
+Branch `phase-reimagined/folk-horror`, version 0.12.0.
+
+- Added `FolkDirector` (11 rules, priorities, cooldowns, once flags, silence,
+  tension ladder, deterministic variants, stereo presence cues, state
+  snapshot/restore).
+- Added `MemoryOverlay`, `ListenOverlay`, `VariantFigure`; room view can apply
+  variant/tension layers without moving hotspots or exits.
+- Extended `GameState` with `folk_state`, `bookmarks` and `narration_state`;
+  the unlock profile now persists bookmarks.
+- Added 47 bilingual narration/glossary/settings keys; QA now runs 2,849 checks.
+- New authored assets: sepia memory plate and `bamboo_creak.wav`, both
+  generated in-repo.
+- Storybook: page-turn entrance, read percentage, bookmark toggle, hidden
+  commentary page, glossary link.
+- Narration replay/skip on `V`/`X` and touch buttons; the automated graphical
+  playthrough still reaches `shk_wrong`.
+- Known: no voice performance, procedural (not photoreal) art, native-speaker
+  review and human playtest still pending.

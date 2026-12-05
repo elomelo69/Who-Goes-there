@@ -264,6 +264,11 @@
           "type": "narrate",
           "line": "shk_n_test",
           "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_test_done",
+          "value": true
         }
       ],
       "next": "shk_test_2"
@@ -399,6 +404,11 @@
           "type": "narrate",
           "line": "shk_n_exposed",
           "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_ended",
+          "value": true
         }
       ],
       "ending": {
@@ -426,6 +436,11 @@
           "type": "narrate",
           "line": "shk_n_wrong",
           "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_ended",
+          "value": true
         }
       ],
       "ending": {
@@ -453,6 +468,11 @@
           "type": "narrate",
           "line": "shk_n_bargain_end",
           "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_ended",
+          "value": true
         }
       ],
       "ending": {

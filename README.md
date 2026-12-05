@@ -6,11 +6,11 @@ A first-person Bengali folk-horror anthology for **Windows PC** and **Android**,
 
 **Phase R3** establishes the official first collection: eight chapters adapted from public-domain Bengali literature and collected folklore, beginning with the fully playable **শাকচুন্নি / The Ghostly Wife** (Lal Behari Day). Seven further chapters are structured development drafts. The ten-chapter WHO GOES THERE? campaign remains playable from the collection screen and its data, art and tests are untouched.
 
-- **Version:** 0.11.0
+- **Version:** 0.12.0
 - **Engine:** Godot 4.7.2 (GL Compatibility renderer)
 - **Studio:** Studio Mire
 - **Branch:** `phase-reimagined/folk-horror`
-- **QA:** 2,793 headless checks, 0 failures
+- **QA:** 2,849 headless checks, 0 failures
 
 ---
 
@@ -25,9 +25,19 @@ A first-person Bengali folk-horror anthology for **Windows PC** and **Android**,
 | Rights | `docs/research/RIGHTS_REGISTER.md`; no published translation, audiobook or film material is used |
 | Covers | 8 original procedural cover plates, `assets/textures/covers/folk_01..08.png` |
 | Art | 51 procedural painted plates, including 4 village/marsh rooms and Bengali village props |
-| Narration | 16 bilingual lines for Chapter 1; **text-only** — no voice recordings ship yet |
+| Narration | 29 bilingual lines for Chapter 1, driven by 11 conditional rules; **text-only** — no voice recordings ship yet |
 
-The collection screen lists the eight adaptations first with cover, author, source, year and either **TRADITIONAL FOLKLORE** or **LITERARY ADAPTATION**, marks drafts **IN DEVELOPMENT**, and keeps the archived campaign in a separate section below.
+The collection screen lists the eight adaptations first with cover, author, source, year and either **TRADITIONAL FOLKLORE** or **LITERARY ADAPTATION**, marks drafts **IN DEVELOPMENT**, and keeps the archived campaign in a separate section below. Phase R3 adds a page-turn entrance, per-tale read progress, bookmarks that persist in the profile, and a hidden commentary page that appears when every playable ending has been found.
+
+### Signature systems (Phase R3)
+
+| System | What is in the game now |
+| --- | --- |
+| Living narrator | `FolkDirector` evaluates 11 authored rules on flags, discoveries, repeated inspections, room entries and puzzles. Priorities, per-line cooldowns, once-only lines, deliberate silence, replay (`V`) and skip (`X`). Narration state is saved with the run. |
+| Unseen presence | Six stereo cues (left/right/centre knock, step, whisper, bamboo, door) use attenuated `AudioStreamPlayer2D` placement plus a vision-edge pulse. Every cue also prints a localized caption when `presence_captions` is on, so mandatory listening is never the only clue. |
+| Changing world | Four courtyard/kitchen/threshold variants chosen deterministically from visit count: figure anchor, remembered prop, tint, fog, light and one extra clickable object each. Authored interactions are never removed. |
+| Echoes of the past | The courtyard photograph opens a sepia historical plate, narrates three lines, gives a clickable clue and grants `shk_memory_photo`. A listening trial challenges the player to identify which side a knock came from. |
+| Tension director | Seven authored states (calm → unease → suspicion → escalation → dread → revelation → recovery) driven by flags, with light, tint and flicker applied to the room. `reduce_startle` and `reduce_flashing` are honoured. |
 
 ---
 
@@ -138,6 +148,8 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the latest executed results and [LOCAL_
 | Journal | `J` | Journal button (top right) |
 | Pause menu | `Esc` | Menu button (top right) |
 | Fullscreen | Settings → Display | Settings → Display |
+| Replay narration | `V` | Replay button in the subtitle bar |
+| Skip narration | `X` | Skip button in the subtitle bar |
 
 Custom cursor, fullscreen/windowed, V-Sync, reduced motion, hotspot highlighting and interface scaling are all handled from **Settings**. Touch input is enabled through Godot's `emulate_mouse_from_touch`, and layouts reflow below 1000 px width.
 
@@ -340,7 +352,10 @@ No signing material, credentials or local paths are stored in the repository. Ou
 - Chapters 4–5 were authored through `tools/generate_chapters_45.py`, which validates reachability, rooms, bilingual text and effect types before writing JSON. Re-run it after content edits.
 - Bengali coverage is complete for UI and narrative strings, but the Bengali text has not been reviewed by a native speaker.
 - Automated QA runs headless; it can boot the caretaker scene, validate chapter graphs and exercise systems, but it cannot judge framing, lighting, timing, mix balance or how the horror actually feels.
-- **Graphical testing is blocked in this cloud container**, not skipped: there is no `DISPLAY`, no Xvfb/Wayland compositor, no GL/EGL/DRI library and no privilege to install one (the sandbox runs with `no_new_privs` and a non-root uid). `godot --rendering-driver opengl3` fails with “Can't create the Wayland display server”; `--headless` uses the dummy renderer, so no honest in-game screenshot can be captured here. The Chapter 4–5 room plates were reviewed as composited source art, not as a running game.
+- Graphical capture runs on the owner's Windows host with a Radeon RX 5500 XT (GL Compatibility). The screenshots in `artifacts/screenshots/` are real framebuffer captures, not source-art mockups.
+- **All art remains stylized and procedural**, not Blender-rendered photorealism: there are no realistic photographic plates or 3D assets in the repository, and that quality gate is still open.
+- **No voice acting ships.** Narration is text and subtitles only; the `audio` maps in `data/narration/folk_01.json` are intentionally empty. Bengali and English narration languages are separate settings, but both are silent. Do not describe the narrator as voiced.
+- The Bengali narrator persona and all new lines still need native-speaker review.
 - No Windows/Android binaries are committed, and no device export was produced in the build environment.
 - Bengali text is complete but has not been reviewed by a native speaker; the new chapters need the same review as earlier content.
 - The exit-time ObjectDB warning in headless runs comes from cached theme resources being released at shutdown; it does not affect gameplay.

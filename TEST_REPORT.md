@@ -1,8 +1,8 @@
 # TEST REPORT — Phases 1–7
 
-**Project:** WHO GOES THERE? 0.7.0
+**Project:** লোককথা / LOK KOTHA 0.12.0
 **Date:** 5 December 2026
-**Branch:** `phase-7/descent-into-madness`
+**Branch:** `phase-reimagined/folk-horror`
 **Engine:** Godot 4.7.2 stable (Windows x86_64), GL Compatibility renderer
 **Environment:** local Windows 11 desktop — real GPU (Radeon RX 5500 XT), real display, real audio device
 **Commands:**
@@ -25,6 +25,71 @@ python tools/validate_audio.py --root . --out artifacts/qa/audio.json
 **Result (Phase 4, historical):** exit code **0** — **1,532 checks, 0 failures**.
 
 The suite is committed at `tests/qa.tscn` / `tests/qa_runner.gd` and can be re-run by anyone with a Godot 4.4 binary. A JSON report is written to `user://qa_output/report.json`.
+
+---
+
+
+## Phase R3 — signature experience (5 December 2026)
+
+**Result: PASS — 2,849 checks, 0 failures** (`--headless`, exit 0).
+
+New suite: `folk signature systems` (40 checks). It validates the authored
+horror/narration/memory data, every presence sound and caption in both
+languages, stereo side ranges, deterministic room variants, the tension ladder
+(calm → unease → suspicion → escalation → dread), the once-only test-ready
+line, deliberate silence, the memory clue flag, all three listening answers,
+bookmark persistence through the profile, and director snapshot/restore.
+
+Existing suites were re-run without weakening assertions. The hotspot action
+allowlist gained the four new action kinds (`window`, `lantern`, `memory`,
+`listen`) and validates that a memory entry and the listening data exist. The
+project version assertion was raised from 0.11.0 to 0.12.0 when the version was
+bumped. No checks were removed or skipped.
+
+### Graphical checks (real GPU)
+
+- `tests/playthrough.tscn --chapter=folk_01`: exit 0, ended at `shk_wrong`,
+  11 nodes, 2 rooms, 28 clicks, 29 steps. This driver always takes the first
+  enabled choice; it does not exercise `shk_exposed` or `shk_bargain` in the
+  rendered build (those endings are covered by the state-space end-to-end
+  suite).
+- Full rendered capture: **80 shots, 0 failures** at 1440×810 on a Radeon
+  RX 5500 XT, Godot 4.7.2 GL Compatibility.
+- Signature shots re-captured after the final contrast/figure fixes:
+  `40_variant_courtyard.png`, `41_memory_photo.png`, `42_listen_trial.png`,
+  `43_storybook_marks.png`. They show the courtyard figure, the sepia past
+  plate and its clue, the left/right listening trial with assist, and the
+  storybook with a bookmark and 3/3 endings.
+- I visually inspected those four frames. The room art is still flat,
+  stylized procedural painting, not realistic 3D or photographic art.
+
+### Performance (measured, same desktop)
+
+`tests/perf.tscn` cycles six rooms for an 8-second sample window:
+
+```
+PERF frames=426 mean=7.06ms median=6.97ms p95=7.50ms max=34.93ms (143.5 fps median)
+PERF memory_static=55.1MB objects=1879 draw_calls=41
+```
+
+The 16.67 ms / 60 fps budget is met at 1440×810. This is one machine, not a
+minimum-spec benchmark, and it does not include the new overlay screens (they
+are static UI over a paused room).
+
+### Windows export
+
+`builds/windows/LokKotha.exe`, 283 MB, exported with exit 0 after the 0.12.0
+version bump. Headless boot smoke test (`--headless --quit`) exited 0.
+
+### Not verified
+
+- No human playtest and no native-speaker Bengali review.
+- No voice performance exists; narration is text/subtitles only.
+- No Blender/photoreal environment plates; the art gate is open.
+- Audio was not listened to on speakers or headphones; captions and cue
+  routing were tested, not perceived mix quality.
+- Mobile/touch was checked by layout and 44 px assertions, not on a device.
+- CI is verified after the push; see the final delivery note.
 
 ---
 

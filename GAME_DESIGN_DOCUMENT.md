@@ -443,3 +443,50 @@ darkness and the possibility that the voice is a neighbour's are the pressure.
 - Folk terms keep their names and are explained in the glossary.
 - The supernatural is never proven; the epilogue stays ambiguous.
 - No real village, family or death is presented as documented.
+
+
+---
+
+# Signature systems (Phase R3)
+
+## The narrator is a character, not a UI feature
+
+The narrator in লোককথা is an unnamed village rememberer: patient, often
+addressing the player as someone who has come back to a house they should not
+know. Lines are short, concrete and Bengali-first. The director may withhold a
+line entirely; silence is an authored event, not a missing one.
+
+Rules live in `data/narration/folk_01_events.json`: event type, priority,
+cooldown, once flag, flag/room/puzzle conditions. The director never chooses a
+line whose puzzle prerequisite is unmet, so it cannot spoil the turmeric test or
+the wife's location.
+
+## Presence without a monster
+
+`data/horror/folk_01.json` defines six cues. Each has a room set, stereo side,
+distance attenuation, cooldown, localized caption and an optional tension
+state. A cue fires on room entry, repeated inspection or a story flag. Visual
+equivalent: a soft vision-edge pulse on the cued side, suppressed by
+reduce-startle/reduce-flashing.
+
+## Rooms remember
+
+`data/horror/folk_variants.json` gives each room a list of variants. Visit count
+selects the variant deterministically; variant data only moves or adds props and
+changes fog/tint/light, never removes an authored hotspot or exit. The courtyard
+gains the remembered figure and the gramophone; the kitchen gains the turned
+bowl; the ghat gains the folded sari.
+
+## Memory and listening
+
+The photograph opens `shk_mem_photo`: a sepia historical plate of the same
+courtyard, three narrator lines, a clickable detail and the `shk_memory_photo`
+flag. The listening trial plays a knock on one side and asks the player to
+choose; correct answers set `shk_listened`, which the tension ladder reads.
+
+## Tension ladder
+
+calm → unease (one clue) → suspicion (two clues) → escalation (turmeric and
+signs) → dread (the wife is found) → revelation (the test is done) → recovery
+(after an ending). Each state carries light energy, tint and flicker values;
+the room view blends them without touching clickable geometry.

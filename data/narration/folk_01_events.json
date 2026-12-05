@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "episode": "folk_01",
+  "events": [
+    {
+      "id": "hesitate_angin",
+      "event": "tick",
+      "room": "shak_angin",
+      "idle_min": 24.0,
+      "line": "shk_n_hesitate",
+      "priority": 10,
+      "cooldown": 120.0,
+      "once": true
+    },
+    {
+      "id": "hesitate_ghar",
+      "event": "tick",
+      "room": "shak_ghar",
+      "idle_min": 30.0,
+      "line": "shk_n_ghar_wait",
+      "priority": 10,
+      "cooldown": 150.0,
+      "once": true
+    },
+    {
+      "id": "revisit_angin",
+      "event": "room_entered",
+      "room": "shak_angin",
+      "revisits_min": 2,
+      "line": "shk_n_return",
+      "priority": 12,
+      "once": true
+    },
+    {
+      "id": "repeat_pot",
+      "event": "inspect",
+      "hotspot": "pot",
+      "repeats_min": 2,
+      "line": "shk_n_repeat",
+      "priority": 14,
+      "once": true
+    },
+    {
+      "id": "after_signs",
+      "event": "puzzle_solved",
+      "puzzle": "p_shak_signs",
+      "line": "shk_n_signs",
+      "priority": 18,
+      "once": true
+    },
+    {
+      "id": "memory_photo",
+      "event": "memory_done",
+      "memory": "shk_mem_photo",
+      "line": "shk_n_memory",
+      "priority": 18,
+      "once": true
+    },
+    {
+      "id": "listen_done",
+      "event": "listen_done",
+      "line": "shk_n_listen",
+      "priority": 18,
+      "once": true
+    },
+    {
+      "id": "wife_found",
+      "event": "flag",
+      "flag": "shk_wife_found",
+      "line": "shk_n_wife_found",
+      "priority": 24,
+      "once": true
+    },
+    {
+      "id": "test_ready",
+      "event": "flag",
+      "flag": "shk_signs_done",
+      "flags_all": [
+        "shk_clue_foot",
+        "shk_clue_arm",
+        "shk_clue_mirror",
+        "shk_signs_done",
+        "shk_has_turmeric"
+      ],
+      "line": "shk_n_ready",
+      "priority": 20,
+      "once": true
+    },
+    {
+      "id": "ignored_warning",
+      "event": "tick",
+      "room": "shak_angin",
+      "idle_min": 38.0,
+      "flags_all": [
+        "shk_hollow_known"
+      ],
+      "line": "shk_n_ignore",
+      "priority": 16,
+      "once": true,
+      "unreliable": true
+    },
+    {
+      "id": "silence_wife",
+      "event": "flag",
+      "flag": "shk_wife_found",
+      "action": "silence",
+      "seconds": 4.0,
+      "priority": 99,
+      "once": true
+    }
+  ]
+}

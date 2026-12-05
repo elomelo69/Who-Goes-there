@@ -15,6 +15,7 @@ const SETTINGS_SCENE := "res://scenes/ui/settings_screen.tscn"
 const ENDING_SCENE := "res://scenes/ui/ending_screen.tscn"
 
 var _out := "res://artifacts/screenshots"
+var _only := ""
 var _failures := 0
 var _shots := 0
 
@@ -23,6 +24,8 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
+		elif argument.begins_with("--only="):
+			_only = argument.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
 	if DisplayServer.get_name() == "headless":
 		push_error("capture: needs a rendering display (run under Xvfb or a desktop session)")
@@ -34,11 +37,19 @@ func _ready() -> void:
 		RenderingServer.get_video_adapter_name(),
 		RenderingServer.get_video_adapter_api_version(),
 	])
+	if _only == "signature":
+		# A real UI scene first: the first game draw after startup is black on GL.
+		await _capture_menus()
+		await _capture_folk_signature()
+		print("CAPTURE SUMMARY: %d shots, %d failures" % [_shots, _failures])
+		get_tree().quit(1 if _failures > 0 else 0)
+		return
 	await _capture_menus()
 	await _capture_chapters()
 	await _capture_rooms()
 	await _capture_episode_narration()
 	await _capture_overlays()
+	await _capture_folk_signature()
 	await _capture_interactive_horror()
 	await _capture_ending()
 	Audio.shutdown()
@@ -165,6 +176,36 @@ func _capture_overlays() -> void:
 		EntityController.withdraw()
 		entity_game.queue_free()
 		await get_tree().process_frame
+
+
+func _capture_folk_signature() -> void:
+	var game := await _spawn_game("folk_01", "shak_angin")
+	if game != null:
+		game.call("_display_room", "shak_angin")
+		await get_tree().create_timer(1.2).timeout
+		await _shot("40_variant_courtyard", 0.0)
+		game.call("_open_memory", "shk_mem_photo")
+		await get_tree().create_timer(1.4).timeout
+		await _shot("41_memory_photo", 0.0)
+		game.queue_free()
+		await get_tree().process_frame
+
+	var listen_game := await _spawn_game("folk_01", "shak_angin")
+	if listen_game != null:
+		listen_game.call("_open_listen")
+		await get_tree().create_timer(1.1).timeout
+		await _shot("42_listen_trial", 0.0)
+		listen_game.queue_free()
+		await get_tree().process_frame
+
+	GameState.reset_new_game()
+	for chapter: Dictionary in Narrative.get_chapters():
+		GameState.unlock_chapter(str(chapter.get("id", "")))
+	for ending_id: String in ["shk_exposed", "shk_wrong", "shk_bargain"]:
+		GameState.unlock_ending(ending_id)
+	GameState.toggle_bookmark("folk_01")
+	await _capture_scene(CHAPTERS_SCENE, "43_storybook_marks", 1.0)
+	GameState.toggle_bookmark("folk_01")
 
 
 func _capture_interactive_horror() -> void:

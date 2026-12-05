@@ -169,6 +169,123 @@
         "bn": "",
         "en": ""
       }
+    },
+    "shk_n_hesitate": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "এই উঠোন অনেক কিছু দেখেছে। আমার দাঁড়িয়ে থাকাটাও সে গুনছে।",
+        "en": "This courtyard has seen a great deal. It is counting my standing here too."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_ghar_wait": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "ঘরটা আমার উত্তরের অপেক্ষায় আছে, যেন প্রশ্নটা সে-ই করেছে।",
+        "en": "The room is waiting for my answer, as if it asked the question."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_repeat": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "জলের কলসটা আবার ছুঁলাম। কেন? ওটা তো কিছু বলে না।",
+        "en": "I touched the water jar again. Why? It says nothing."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_return": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "ফিরে এলাম। উঠোনটা এখন আগের মতো নেই; কেউ যেন জায়গা বদলে গেছে।",
+        "en": "I came back. The courtyard is not as it was; something has changed places."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_signs": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "পাতাগুলো একসঙ্গে বাঁধা। সংসারটা এখন অন্তত নিজেকে স্বীকার করে, সে কাকে ঢুকতে দিয়েছে।",
+        "en": "The leaves are bound together. The household now admits, at least to itself, what it let in."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_memory": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "ছবির ওই নারী আমার বয়সি। আমার মুখটা তার মতোই, শুধু ভয়টা বাদ দিলে।",
+        "en": "The woman in the photograph is my age. Her face is like mine, minus the fear."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_listen": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "শব্দটা দেওয়ালের বাঁ দিক থেকে এসেছিল। ওখানে কিছু একটা দাঁড়িয়ে ছিল।",
+        "en": "The sound came from the left side of the wall. Something stood there."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_wife_found": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "গাছের ভেতরে শ্বাস নিচ্ছে আমার বউমা। বাইরে ওই মুখটা হাসছে।",
+        "en": "My daughter-in-law is breathing inside the tree. Outside, that face is smiling."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_ready": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "হলুদ, ছাই, আয়না, আর গাছের সাক্ষী। এবার প্রশ্ন করলে উত্তর চাইব।",
+        "en": "Turmeric, ash, mirror, and the tree's witness. Now I will ask and expect an answer."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_ignore": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "দরজাটা খোলা ছিল। আমি খুলিনি। তাহলে এখন কে খুলল?",
+        "en": "The door was open. I did not open it. Then who opened it now?"
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_window": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "জানালার বাইরে বৃষ্টি নেই, অথচ শব্দ হচ্ছে। বাড়িটা নিজের আবহাওয়া বানিয়ে নিয়েছে।",
+        "en": "There is no rain outside the window, yet it sounds. The house has made its own weather."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_lantern": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "প্রদীপ জ্বালালাম। আলো যত বাড়ে, ছায়া তত লম্বা হয়।",
+        "en": "I lit the lantern. The brighter the light, the longer the shadow."
+      },
+      "audio": {},
+      "priority": 10
+    },
+    "shk_n_knock_help": {
+      "speaker": "storyteller",
+      "text": {
+        "bn": "দেওয়ালে তিনবার ঠোকা। ডাইনে, বাঁয়ে, আবার ডাইনে। কে গুনছে, আমি না সে?",
+        "en": "Three knocks in the wall. Right, left, then right again. Who is counting, me or it?"
+      },
+      "audio": {},
+      "priority": 10
     }
   }
 }

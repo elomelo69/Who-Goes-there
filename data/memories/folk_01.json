@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "episode": "folk_01",
+  "memories": {
+    "shk_mem_photo": {
+      "title_key": "memory.shk_photo.title",
+      "body_key": "memory.shk_photo.body",
+      "clue_key": "memory.shk_photo.clue",
+      "present": "res://assets/textures/rooms/shak_angin.png",
+      "past": "res://assets/textures/memories/shak_angin_past.png",
+      "grants_flag": "shk_memory_photo",
+      "narration": "shk_n_memory"
+    }
+  }
+}

@@ -14,6 +14,12 @@ const TERMS := [
 	["শাঁখচুন্নি", "SHAKCHUNNI"],
 	["আলেয়া", "ALEYA"],
 	["ব্রহ্মদৈত্য", "BRAHMADAITYA"],
+	["কঙ্কাল", "KANKAL"],
+	["ক্ষুধিত পাষাণ", "KSHUDITA PASHAN"],
+	["ছদ্মবেশী", "CHHADMABESHI"],
+	["জীবিত ও মৃত", "JIBITO O MRITO"],
+	["হাড়ের প্রান্তর", "HARER PRANTAR"],
+	["সিঁদুর", "SINDUR"],
 ]
 
 var _margin: MarginContainer

@@ -175,12 +175,20 @@ func load_profile() -> void:
 		GameState.unlock_chapter(str(chapter_id))
 	for ending_id: Variant in profile.get("endings", []):
 		GameState.unlock_ending(str(ending_id))
+	var marks: Variant = profile.get("bookmarks", {})
+	if typeof(marks) == TYPE_DICTIONARY:
+		GameState.bookmarks = (marks as Dictionary).duplicate(true)
+
+
+func persist_profile() -> void:
+	_save_profile()
 
 
 func _save_profile() -> void:
 	var profile := {
 		"unlocked_chapters": GameState.unlocked_chapters.duplicate(),
 		"endings": GameState.endings.duplicate(),
+		"bookmarks": GameState.bookmarks.duplicate(),
 	}
 	var file := FileAccess.open(PROFILE_PATH, FileAccess.WRITE)
 	if file == null:

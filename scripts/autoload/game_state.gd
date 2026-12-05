@@ -53,6 +53,13 @@ var puzzle_state: Dictionary = {}
 var electrical_state: Dictionary = {}
 var mimic_state: Dictionary = {}
 var sequence_state: Dictionary = {}
+# Phase R3 signature systems: narrated events already heard, tension, room
+# variants and the listening/memory discoveries made in the anthology.
+var folk_state: Dictionary = {}
+# Last narrator line and counters, so resuming a save restores the same book.
+var narration_state: Dictionary = {}
+# Collection bookmarks persist in the profile, not in a single run's save.
+var bookmarks: Dictionary = {}
 var flashlight_on: bool = false
 var pending_ending: Dictionary = {}
 var last_room_name: String = ""
@@ -76,6 +83,8 @@ func reset_new_game() -> void:
 	playtime = 0.0
 	pending_ending = {}
 	last_room_name = ""
+	folk_state = {}
+	narration_state = {}
 	run_seed = 0
 	horror_intensity = 0.0
 	director_state = {}
@@ -248,6 +257,25 @@ func unlock_ending(ending_id: String) -> void:
 
 
 # ---------------------------------------------------------------------------
+# Collection bookmarks
+# ---------------------------------------------------------------------------
+
+func is_bookmarked(chapter_id: String) -> bool:
+	return bool(bookmarks.get(chapter_id, false))
+
+
+func toggle_bookmark(chapter_id: String) -> bool:
+	if chapter_id.is_empty():
+		return false
+	var next := not is_bookmarked(chapter_id)
+	if next:
+		bookmarks[chapter_id] = true
+	else:
+		bookmarks.erase(chapter_id)
+	return next
+
+
+# ---------------------------------------------------------------------------
 # Serialization
 # ---------------------------------------------------------------------------
 
@@ -282,6 +310,8 @@ func serialize() -> Dictionary:
 		"electrical_state": electrical_state.duplicate(true),
 		"mimic_state": mimic_state.duplicate(true),
 		"sequence_state": sequence_state.duplicate(true),
+		"folk_state": folk_state.duplicate(true),
+		"narration_state": narration_state.duplicate(true),
 		"flashlight_on": flashlight_on,
 	}
 
@@ -318,6 +348,8 @@ func deserialize(data: Dictionary) -> void:
 	electrical_state = _safe_dict(data.get("electrical_state"))
 	mimic_state = _safe_dict(data.get("mimic_state"))
 	sequence_state = _safe_dict(data.get("sequence_state"))
+	folk_state = _safe_dict(data.get("folk_state"))
+	narration_state = _safe_dict(data.get("narration_state"))
 	flashlight_on = bool(data.get("flashlight_on", false))
 	pending_ending = {}
 	inventory_changed.emit(inventory.duplicate())

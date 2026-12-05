@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "rooms": {
+    "shak_angin": [
+      {
+        "id": "quiet",
+        "fog": 0.04,
+        "tint": "#000000",
+        "tint_alpha": 0.0
+      },
+      {
+        "id": "figure_at_gate",
+        "fog": 0.07,
+        "tint": "#120c08",
+        "tint_alpha": 0.05,
+        "figure": {
+          "x": 0.71,
+          "y": 0.5,
+          "w": 0.06,
+          "h": 0.26,
+          "alpha": 0.46
+        }
+      },
+      {
+        "id": "door_ajar",
+        "fog": 0.06,
+        "tint": "#160d09",
+        "tint_alpha": 0.06,
+        "glow": {
+          "x": 0.94,
+          "y": 0.44,
+          "w": 0.16,
+          "h": 0.42,
+          "color": "#8a5a34",
+          "alpha": 0.18
+        }
+      }
+    ],
+    "shak_kitchen": [
+      {
+        "id": "quiet",
+        "fog": 0.02,
+        "tint": "#000000",
+        "tint_alpha": 0.0
+      },
+      {
+        "id": "hearth_low",
+        "fog": 0.05,
+        "tint": "#1c0e08",
+        "tint_alpha": 0.06,
+        "glow": {
+          "x": 0.22,
+          "y": 0.78,
+          "w": 0.34,
+          "h": 0.3,
+          "color": "#b4541e",
+          "alpha": 0.2
+        }
+      },
+      {
+        "id": "someone_at_the_shelf",
+        "fog": 0.06,
+        "tint": "#150d09",
+        "tint_alpha": 0.07,
+        "figure": {
+          "x": 0.52,
+          "y": 0.3,
+          "w": 0.05,
+          "h": 0.22,
+          "alpha": 0.32
+        }
+      }
+    ],
+    "shak_ghar": [
+      {
+        "id": "quiet",
+        "fog": 0.02,
+        "tint": "#000000",
+        "tint_alpha": 0.0
+      },
+      {
+        "id": "mirror_glow",
+        "fog": 0.04,
+        "tint": "#150d0c",
+        "tint_alpha": 0.05,
+        "glow": {
+          "x": 0.705,
+          "y": 0.265,
+          "w": 0.115,
+          "h": 0.185,
+          "color": "#c9c3a8",
+          "alpha": 0.2
+        }
+      },
+      {
+        "id": "figure_by_bed",
+        "fog": 0.07,
+        "tint": "#1c100d",
+        "tint_alpha": 0.08,
+        "figure": {
+          "x": 0.63,
+          "y": 0.46,
+          "w": 0.055,
+          "h": 0.26,
+          "alpha": 0.36
+        }
+      }
+    ],
+    "shak_ghat": [
+      {
+        "id": "quiet",
+        "fog": 0.1,
+        "tint": "#000000",
+        "tint_alpha": 0.0
+      },
+      {
+        "id": "figure_by_water",
+        "fog": 0.14,
+        "tint": "#0c1210",
+        "tint_alpha": 0.06,
+        "figure": {
+          "x": 0.455,
+          "y": 0.5,
+          "w": 0.05,
+          "h": 0.24,
+          "alpha": 0.34
+        }
+      },
+      {
+        "id": "moon_on_water",
+        "fog": 0.12,
+        "tint": "#101410",
+        "tint_alpha": 0.03,
+        "glow": {
+          "x": 0.5,
+          "y": 0.7,
+          "w": 0.34,
+          "h": 0.24,
+          "color": "#a8b8a0",
+          "alpha": 0.16
+        }
+      }
+    ]
+  }
+}

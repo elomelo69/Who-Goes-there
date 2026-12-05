@@ -29,6 +29,8 @@ const DEFAULTS := {
 	"subtitles": true,
 	"reduce_motion": false,
 	"reduce_flashing": false,
+	"reduce_startle": false,
+	"presence_captions": true,
 	"horror_intensity": 0.7,
 	"show_hotspots": true,
 	"puzzle_hints": true,
