@@ -460,7 +460,7 @@
 		},
 		{
 			"id": "episode_01",
-			"order": 11,
+			"order": 12,
 			"episode": "episode_01",
 			"title_key": "chapter.ep1.title",
 			"subtitle_key": "chapter.ep1.subtitle",
@@ -473,6 +473,24 @@
 				"nishir_ghar",
 				"nishir_uthon",
 				"nishir_pukur"
+			]
+		},
+		{
+			"id": "folk_01",
+			"order": 11,
+			"episode": "folk_01",
+			"title_key": "chapter.folk_01.title",
+			"subtitle_key": "chapter.folk_01.subtitle",
+			"file": "res://data/narrative/folk_01.json",
+			"start": "shk_open",
+			"start_room": "shak_angin",
+			"clock": "19:20",
+			"unlocked": true,
+			"rooms": [
+				"shak_angin",
+				"shak_kitchen",
+				"shak_ghar",
+				"shak_ghat"
 			]
 		}
 	]

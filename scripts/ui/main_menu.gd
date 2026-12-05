@@ -407,16 +407,20 @@ func _on_menu_pressed(key: String) -> void:
 func _start_new_game() -> void:
 	GameState.reset_new_game()
 	SaveManager.delete_all()
-	# The anthology opens on its playable episode; the archived ten-chapter
-	# story remains reachable from the collection screen.
-	if Episodes.is_playable("episode_01"):
-		var episode := Episodes.get_episode("episode_01")
-		GameState.chapter_id = "episode_01"
-		GameState.room_id = "nishir_ghar"
-		GameState.node_id = ""
-		Narrator.load_episode("episode_01")
-		Narrator.say("ep1_n_open")
-		print("MainMenu: starting episode %s" % str(episode.get("id", "")))
+	# The collection opens on its first playable tale; the archived ten-chapter
+	# campaign remains reachable from the collection screen.
+	var playable := Episodes.playable()
+	if not playable.is_empty():
+		var episode: Dictionary = playable[0]
+		var chapter_id := str(episode.get("chapter", ""))
+		if not chapter_id.is_empty():
+			var chapter := Narrative.get_chapter(chapter_id)
+			GameState.chapter_id = chapter_id
+			GameState.room_id = str(chapter.get("start_room", "shak_angin"))
+			GameState.node_id = ""
+			GameState.inventory.clear()
+			Narrator.load_episode(str(episode.get("id", "")))
+			print("MainMenu: starting tale %s" % chapter_id)
 	Audio.play_ui_preset("page")
 	Router.goto_game(0.9)
 

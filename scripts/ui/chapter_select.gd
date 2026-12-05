@@ -1,6 +1,10 @@
 extends Control
-## Chapter selection. Only finished chapters are playable; unavailable ones are
-## shown as disabled cards rather than dead buttons.
+## Collection of Tales.
+##
+## The anthology (eight public-domain adaptations) comes first, with author,
+## source and rights shown on every card; drafts are visible but cannot be
+## entered. The preserved WHO GOES THERE? campaign follows in an archive
+## section so nothing from the earlier phases is lost.
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const BG_PATH := "res://assets/textures/rooms/title.png"
@@ -33,15 +37,15 @@ func _ready() -> void:
 
 func _build() -> void:
 	add_child(UIKit.background(BG_PATH, 0.7))
-	add_child(UIKit.dim_background(Color(0.006, 0.008, 0.010, 0.84)))
+	add_child(UIKit.dim_background(Color(0.006, 0.008, 0.010, 0.86)))
 	add_child(UIKit.fog(0.10))
 
-	_margin = UIKit.margin(140, 56, 140, 44)
+	_margin = UIKit.margin(120, 52, 120, 40)
 	UIKit.fill(_margin)
 	add_child(_margin)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("separation", 12)
 	_margin.add_child(root)
 
 	var header := HBoxContainer.new()
@@ -128,45 +132,119 @@ func _build_confirm() -> void:
 func _populate() -> void:
 	for child in _list.get_children():
 		child.queue_free()
+	_list.add_child(_section_heading(Loc.t("collection.anthology_heading"), Loc.t("collection.subtitle")))
+	for episode: Dictionary in Episodes.all():
+		_list.add_child(_episode_card(episode))
+
+	_list.add_child(_spacer(12))
+	_list.add_child(_section_heading(Loc.t("collection.archive"), Loc.t("collection.archive_note")))
 	for chapter: Dictionary in Narrative.get_chapters():
-		_list.add_child(_chapter_card(chapter))
+		var chapter_id := str(chapter.get("id", ""))
+		if chapter_id.is_empty() or (not chapter_id.begins_with("chapter_") and chapter_id != "prologue"):
+			continue
+		_list.add_child(_archive_card(chapter))
 
 
-func _chapter_card(chapter: Dictionary) -> Control:
+func _section_heading(title_text: String, note: String) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	var heading := UITheme.label(title_text.to_upper(), 20, UITheme.BONE_BRIGHT, UITheme.serif())
+	box.add_child(heading)
+	var line := UITheme.label(note, 12, UITheme.MUTED_DIM)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(line)
+	return box
+
+
+func _spacer(height: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, height)
+	return c
+
+
+func _cover(path: String) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.custom_minimum_size = Vector2(236, 133)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	rect.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if ResourceLoader.exists(path):
+		rect.texture = load(path)
+	return rect
+
+
+func _title_text(key: String) -> String:
+	return Loc.t(key)
+
+
+## One anthology entry: cover, bilingual title, author/source/rights and either
+## an entry button or an explicit in-development state.
+func _episode_card(episode: Dictionary) -> Control:
 	var card := PanelContainer.new()
-	var playable := bool(chapter.get("unlocked", false)) and not bool(chapter.get("coming_soon", false)) and chapter.has("file")
+	var playable := str(episode.get("status", "draft")) == "playable"
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 22)
+	row.add_theme_constant_override("separation", 18)
 	card.add_child(row)
 
-	var number := UITheme.label("%02d" % int(chapter.get("order", 0)), 34, UITheme.MUTED_DIM, UITheme.serif())
-	number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(number)
+	row.add_child(_cover(str(episode.get("cover", ""))))
 
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 4)
 	row.add_child(info)
 
-	var title := UITheme.label(Loc.t(str(chapter.get("title_key", ""))).to_upper(), 24,
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	info.add_child(top)
+
+	var number := UITheme.label("%02d" % int(episode.get("order", 0)), 22, UITheme.MUTED_DIM, UITheme.serif())
+	number.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(number)
+
+	var title := UITheme.label(_title_text(str(episode.get("title_key", ""))).to_upper(), 23,
 		UITheme.BONE_BRIGHT if playable else UITheme.MUTED, UITheme.serif())
-	info.add_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
 
-	var subtitle := UITheme.label(Loc.t(str(chapter.get("subtitle_key", ""))).to_upper(), 11, UITheme.MUTED_DIM)
-	info.add_child(subtitle)
+	var kind_key := "collection.kind." + str(episode.get("classification", "literary_adaptation"))
+	var kind := UITheme.label(Loc.t(kind_key).to_upper(), 10,
+		UITheme.CRIMSON_GLOW if playable else UITheme.MUTED_DIM)
+	kind.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(kind)
 
-	var status := "chapters.coming_soon" if bool(chapter.get("coming_soon", false)) else "chapters.locked"
+	var author := _author_line(episode)
+	info.add_child(author)
+
+	var synopsis := UITheme.label(Loc.t(str(episode.get("synopsis_key", ""))), 13, UITheme.MUTED)
+	synopsis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(synopsis)
+
 	if playable:
-		var button := UITheme.button(Loc.t("chapters.play").to_upper(), 46)
-		button.custom_minimum_size = Vector2(150, 46)
+		var meta := HBoxContainer.new()
+		meta.add_theme_constant_override("separation", 16)
+		info.add_child(meta)
+		var duration := UITheme.label(Loc.t(str(episode.get("duration_key", ""))).to_upper(), 10, UITheme.MUTED_DIM)
+		meta.add_child(duration)
+		var chapter_id := str(episode.get("chapter", ""))
+		var endings := Narrative.ending_ids(chapter_id)
+		var found := 0
+		for ending_id: String in endings:
+			if GameState.endings.has(ending_id):
+				found += 1
+		var endings_label := UITheme.label(
+			"%s %d / %d" % [Loc.t("collection.endings"), found, endings.size()], 10, UITheme.MUTED_DIM)
+		meta.add_child(endings_label)
+
+		var button := UITheme.button(Loc.t("collection.play").to_upper(), 46)
+		button.custom_minimum_size = Vector2(170, 46)
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var chapter_id := str(chapter.get("id", "prologue"))
-		button.pressed.connect(_on_play.bind(chapter_id))
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.pressed.connect(_on_play.bind(chapter_id, str(episode.get("id", ""))))
 		row.add_child(button)
 	else:
-		var state := UITheme.label(Loc.t(status).to_upper(), 11, UITheme.MUTED_DIM)
-		state.custom_minimum_size = Vector2(150, 0)
+		var state := UITheme.label(Loc.t("collection.in_development").to_upper(), 10, UITheme.MUTED_DIM)
+		state.custom_minimum_size = Vector2(170, 0)
 		state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(state)
@@ -174,47 +252,106 @@ func _chapter_card(chapter: Dictionary) -> Control:
 	return card
 
 
+func _author_line(episode: Dictionary) -> Control:
+	var author: Dictionary = episode.get("author", {}) if typeof(episode.get("author")) == TYPE_DICTIONARY else {}
+	var source: Dictionary = episode.get("source_title", {}) if typeof(episode.get("source_title")) == TYPE_DICTIONARY else {}
+	var book: Dictionary = episode.get("source_book", {}) if typeof(episode.get("source_book")) == TYPE_DICTIONARY else {}
+	var author_name := Loc.resolve(author)
+	var source_name := Loc.resolve(source)
+	var book_name := Loc.resolve(book)
+	var text := "%s: %s  ·  %s: %s, %s, %d  ·  %s" % [
+		Loc.t("collection.author"), author_name,
+		Loc.t("collection.source"), book_name, source_name, int(episode.get("source_year", 0)),
+		Loc.t("collection.rights.public_domain"),
+	]
+	var label := UITheme.label(text, 11, UITheme.MUTED_DIM)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.tooltip_text = str(episode.get("source_url", ""))
+	return label
+
+
+## Preserved original campaign: unchanged data, shown after the anthology.
+func _archive_card(chapter: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	var playable := bool(chapter.get("unlocked", false)) and not bool(chapter.get("coming_soon", false)) and chapter.has("file")
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	card.add_child(row)
+
+	var number := UITheme.label("%02d" % int(chapter.get("order", 0)), 22, UITheme.MUTED_DIM, UITheme.serif())
+	number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(number)
+
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 3)
+	row.add_child(info)
+
+	var title := UITheme.label(Loc.t(str(chapter.get("title_key", ""))).to_upper(), 19,
+		UITheme.BONE if playable else UITheme.MUTED, UITheme.serif())
+	info.add_child(title)
+
+	var subtitle := UITheme.label(Loc.t(str(chapter.get("subtitle_key", ""))).to_upper(), 10, UITheme.MUTED_DIM)
+	info.add_child(subtitle)
+
+	if playable:
+		var button := UITheme.button(Loc.t("chapters.play").to_upper(), 46)
+		button.custom_minimum_size = Vector2(150, 46)
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.pressed.connect(_on_play.bind(str(chapter.get("id", "prologue")), ""))
+		row.add_child(button)
+
+	return card
+
+
 func _refresh() -> void:
-	_title.text = Loc.t("chapters.title").to_upper()
-	_subtitle.text = Loc.t("chapters.subtitle").to_upper()
+	_title.text = Loc.t("collection.heading").to_upper()
+	_subtitle.text = Loc.t("collection.subtitle").to_upper()
 	_back.text = Loc.t("chapters.back").to_upper()
 	_confirm_title.text = Loc.t("menu.overwrite_title")
 	_confirm_body.text = Loc.t("menu.overwrite_body")
 	_confirm_yes.text = Loc.t("menu.replace").to_upper()
 	_confirm_no.text = Loc.t("menu.cancel").to_upper()
 
-	var ids: Array[String] = []
-	for chapter: Dictionary in Narrative.get_chapters():
-		if chapter.has("file"):
-			for ending_id: String in Narrative.ending_ids(str(chapter.get("id", ""))):
-				if not ids.has(ending_id):
-					ids.append(ending_id)
 	var found := 0
-	for ending_id: String in ids:
-		if GameState.endings.has(ending_id):
-			found += 1
-	_progress.text = Loc.t("chapters.endings", {"found": found, "total": ids.size()})
+	var total := 0
+	for episode: Dictionary in Episodes.playable():
+		var chapter_id := str(episode.get("chapter", ""))
+		for ending_id: String in Narrative.ending_ids(chapter_id):
+			total += 1
+			if GameState.endings.has(ending_id):
+				found += 1
+	_progress.text = "%s  ·  %s" % [
+		Loc.t("collection.credits_note"),
+		Loc.t("chapters.endings", {"found": found, "total": total}),
+	]
 
 
 func _apply_responsive() -> void:
 	if _margin == null:
 		return
 	var compact := size.x < 1000
-	_margin.add_theme_constant_override("margin_left", 40 if compact else 140)
-	_margin.add_theme_constant_override("margin_right", 40 if compact else 140)
+	_margin.add_theme_constant_override("margin_left", 36 if compact else 120)
+	_margin.add_theme_constant_override("margin_right", 36 if compact else 120)
 
 
-func _on_play(chapter_id: String) -> void:
+func _on_play(chapter_id: String, episode_id: String) -> void:
 	if SaveManager.has_save():
 		_pending_chapter = chapter_id
 		_confirm.visible = true
 		return
-	_begin(chapter_id)
+	_begin(chapter_id, episode_id)
 
 
-func _begin(chapter_id: String) -> void:
+func _begin(chapter_id: String, episode_id: String) -> void:
 	GameState.reset_new_game()
 	GameState.chapter_id = chapter_id
+	# The anthology is not the phone story: no phone, no inherited inventory.
+	if not episode_id.is_empty():
+		GameState.inventory.clear()
+		Narrator.load_episode(episode_id)
 	SaveManager.delete_all()
 	Audio.play_ui_preset("page")
 	Router.goto_game(0.9)
@@ -227,7 +364,11 @@ func _hide_confirm() -> void:
 
 func _on_confirm_yes() -> void:
 	_confirm.visible = false
-	_begin(_pending_chapter)
+	var episode_id := ""
+	for episode: Dictionary in Episodes.all():
+		if str(episode.get("chapter", "")) == _pending_chapter:
+			episode_id = str(episode.get("id", ""))
+	_begin(_pending_chapter, episode_id)
 
 
 func _on_language_changed(_lang: String) -> void:

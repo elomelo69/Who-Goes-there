@@ -2217,6 +2217,71 @@
 				"flag": "ep1_lamps_done",
 				"sanity": 1.0
 			}
+		},
+		{
+			"id": "p_shak_signs",
+			"kind": "toggles",
+			"room": "shak_kitchen",
+			"hotspot": "niche",
+			"difficulty": 2,
+			"title": {
+				"bn": "তিনটে চিহ্ন",
+				"en": "Three Signs"
+			},
+			"prompt": {
+				"bn": "ওঝার কুলুঙ্গির সামনে বসে ভাবো: ঘরের মেয়েটার মধ্যে কোন তিনটে জিনিস মানুষের নয়?",
+				"en": "Sit before the ojha's niche and decide: which three things in the woman of this house are not human?"
+			},
+			"clue": {
+				"bn": "উনুনের ছাইয়ে পোড়া পায়ের ছাপ, উঁচু তাক থেকে নামানো বাটি, আর আয়নায় দেরিতে নড়া হাত।",
+				"en": "A scorched footprint in the hearth ash, a bowl taken from a high shelf, and a hand that moves late in the mirror."
+			},
+			"hint": {
+				"bn": "তিনটে বেছে নাও। ভেজা শাড়ি আর শাঁখা মানুষেরও হতে পারে।",
+				"en": "Choose three. A wet sari and conch bangles can belong to a human too."
+			},
+			"fail": {
+				"bn": "কুলুঙ্গির প্রদীপ নিভে গেল। ভুল চিহ্ন বেছেছ।",
+				"en": "The niche lamp gutters out. You chose the wrong signs."
+			},
+			"solved_log": {
+				"bn": "তিনটে চিহ্ন মিলল: পোড়া পা, লম্বা হাত, দেরিতে নড়া প্রতিবিম্ব।",
+				"en": "Three signs agree: a burnt foot, a long arm, a late reflection."
+			},
+			"config": {
+				"count": 5,
+				"labels": [
+					{
+						"bn": "ছাইয়ে পোড়া পায়ের ছাপ",
+						"en": "A scorched footprint in the ash"
+					},
+					{
+						"bn": "উঁচু তাক থেকে নামানো বাটি",
+						"en": "A bowl taken from a high shelf"
+					},
+					{
+						"bn": "আয়নায় দেরিতে নড়া হাত",
+						"en": "A hand that moves late in the mirror"
+					},
+					{
+						"bn": "ভেজা শাড়ি",
+						"en": "A wet sari"
+					},
+					{
+						"bn": "খোলা শাঁখা",
+						"en": "Conch bangles set aside"
+					}
+				],
+				"solution": [
+					0,
+					1,
+					2
+				]
+			},
+			"reward": {
+				"flag": "shk_signs_done",
+				"sanity": 1.0
+			}
 		}
 	]
 }

@@ -75,6 +75,8 @@ const ROOM_SHOTS := [
 	["chapter_8", "anomaly_chamber"],
 	["episode_01", "nishir_ghar"], ["episode_01", "nishir_uthon"],
 	["episode_01", "nishir_pukur"],
+	["folk_01", "shak_angin"], ["folk_01", "shak_kitchen"],
+	["folk_01", "shak_ghar"], ["folk_01", "shak_ghat"],
 ]
 
 
@@ -96,10 +98,10 @@ func _capture_chapters() -> void:
 ## text-only fallback (no voice recordings exist yet).
 func _capture_episode_narration() -> void:
 	Settings.set_value("subtitles", true)
-	var game := await _spawn_game("episode_01", "nishir_ghar")
+	var game := await _spawn_game("folk_01", "shak_angin")
 	if game == null:
 		return
-	Narrator.say("ep1_n_open")
+	Narrator.say("shk_n_open")
 	await _shot("13_episode_narration", 1.4)
 	Narrator.cancel()
 	game.queue_free()

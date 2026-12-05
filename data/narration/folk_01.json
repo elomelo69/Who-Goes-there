@@ -1,0 +1,174 @@
+{
+  "episode": "folk_01",
+  "source": {
+    "author": "Lal Behari Day",
+    "work": "Folk-Tales of Bengal",
+    "tale": "A Ghostly Wife",
+    "year": 1883,
+    "url": "https://www.gutenberg.org/ebooks/38488",
+    "adaptation": "original interactive adaptation; no source text reproduced"
+  },
+  "voice_status": "unvoiced",
+  "lines": {
+    "shk_n_open": {
+      "text": {
+        "bn": "গ্রামের বাড়িতে অতিথি এলে দরজায় দাঁড়ায়। বিপদ ভেতরে ঢুকে বসে যায়, চুপচাপ, যেন সে-ই ঘরের লোক।",
+        "en": "A guest in a village house waits at the door. Danger walks in and sits down quietly, as if it belonged here."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_pot": {
+      "text": {
+        "bn": "ভরা কলসি, শুকনো মুখ, ভেজা হাতের ছাপ নেই। ছোট ছোট জিনিসে ঘর বদলে যায়।",
+        "en": "A full jar, a dry mouth, no wet handprint. A house changes in small things."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_tulsi": {
+      "text": {
+        "bn": "তুলসী জল পেয়েছে, অথচ আজ কেউ উঠোনে আসেনি বলে সে বলেছিল।",
+        "en": "The tulsi has been watered, though she told me she had not crossed the courtyard today."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_hearth": {
+      "text": {
+        "bn": "কাঠ নেই, উনুন জ্বলে আছে। ছাইয়ে একটা পোড়া পায়ের ছাপ।",
+        "en": "No wood, yet the hearth burns. In the ash, a scorched footprint."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_vessels": {
+      "text": {
+        "bn": "উঁচু তাকের বাটি নিচে, অথচ মেঝেতে কারও দাঁড়ানোর দাগ নেই।",
+        "en": "The high shelf's bowl is down, yet no one stood on the floor."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_mirror": {
+      "text": {
+        "bn": "আয়নায় তার হাত একটু দেরিতে নড়ে।",
+        "en": "In the mirror her hand moves a moment late."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_shankha": {
+      "text": {
+        "bn": "শাঁখা খোলা পড়ে আছে। সধবা মেয়ে শাঁখা খোলে না।",
+        "en": "The conch bangles lie off her wrist. A married woman does not take them off."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_wife": {
+      "text": {
+        "bn": "সে শাঁখা পরার ভান করছে, অথচ তার আঙুল শাঁখার ভেতর দিয়ে চলে যাচ্ছে।",
+        "en": "She pretends to fasten her bangles, but her fingers pass through them."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_watch": {
+      "text": {
+        "bn": "সে উঠোনের দিকে তাকিয়ে হাসল। ভদ্রা কখনো ওভাবে হাসেনি।",
+        "en": "She smiled toward the courtyard. Bhadra never smiled like that."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_ghat": {
+      "text": {
+        "bn": "পুকুরে ঢেউ নেই। গাছের গর্তটা কালো, আর ভেতর থেকে কেউ শ্বাস নিচ্ছে।",
+        "en": "No ripple on the tank. The hollow in the tree is black, and something inside is breathing."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_tree": {
+      "text": {
+        "bn": "গাছটা বাড়ির চেয়ে পুরোনো। হয়তো সে-ই আগে জানত, ঘরে কে ঢুকেছে।",
+        "en": "The tree is older than the house. Perhaps it knew first who had walked in."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_rescue": {
+      "text": {
+        "bn": "তাকে টেনে বের করলাম। সে কাঁদল, কিন্তু গলা দিয়ে শব্দ এল না।",
+        "en": "I pulled her out. She wept, but no sound came from her throat."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_test": {
+      "text": {
+        "bn": "গ্রামে কেউ কখনো বলেনি, সেই রাতে জবাব দিয়েছিল কে।",
+        "en": "No one in the village ever said who answered that night."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_exposed": {
+      "text": {
+        "bn": "কিছু দরজা হলুদ দিয়ে বন্ধ হয়। রাত হলে তবু খোলে।",
+        "en": "Some doors are sealed with turmeric. At night they still open."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_wrong": {
+      "text": {
+        "bn": "সংসার ভূত সইতে পারে। সইতে পারে না আগেভাগে ঠিক বলা।",
+        "en": "A household can survive a ghost. It cannot survive being right too early."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    },
+    "shk_n_bargain_end": {
+      "text": {
+        "bn": "গ্রাম আজও বলে, ওই বাড়িতে দুজন বউ ছিল।",
+        "en": "The village still says there were two wives in that house."
+      },
+      "audio": {
+        "bn": "",
+        "en": ""
+      }
+    }
+  }
+}

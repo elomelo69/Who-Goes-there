@@ -141,3 +141,26 @@ original and project-owned. Glossary terms are folk vocabulary, not copied text.
 
 **Research sources** are cited in `docs/research/RESEARCH_INDEX.md`; asset
 provenance is detailed in `docs/provenance/ASSET_REGISTER.md`.
+
+---
+
+## 9. First collection additions (লোককথা 0.11.0)
+
+**New room art:** `shak_angin`, `shak_kitchen`, `shak_ghar`, `shak_ghat` —
+rendered by `tools/generate_cinematic_art.py` from the chapter's authored
+hotspots, using the existing `village` and `marsh` palettes. Original
+procedural work, no photographic or stock input, CC0 1.0 / project-owned.
+Total room plates: 51.
+
+**New covers:** `assets/textures/covers/folk_01..08.png` — procedurally drawn
+800×450 mood plates by `tools/generate_episode_covers.py` (Pillow). Textless,
+original, CC0 1.0 / project-owned. Titles and author credits are drawn by the
+UI so they remain translatable.
+
+**Source literature:** the eight chapters adapt public-domain works by Lal
+Behari Day (d. 1894) and Rabindranath Tagore (d. 1941). No source text,
+published translation, audiobook or film material is stored in the repository.
+See `docs/research/RIGHTS_REGISTER.md`.
+
+**Narration:** still no audio. `data/narration/folk_01.json` has 16 written
+lines with empty audio maps.

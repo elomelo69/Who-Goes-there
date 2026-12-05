@@ -118,3 +118,36 @@ retconned and no archived character appears in Episode 01.
   `ep1_name` (named it; requires all three clues).
 - **Narration:** the narrator speaks in past tense, as memory, and never
   confirms what the caller was.
+
+---
+
+# First collection canon (0.11.0)
+
+The anthology is now a fixed first collection of eight adaptations from
+public-domain Bengali literature and collected folklore. Chapter order is
+canonical; the archived WHO GOES THERE? campaign sits outside it as an archive,
+not as chapter nine.
+
+## Chapter 1 — শাকচুন্নি / The Ghostly Wife (playable)
+
+Adapted from Lal Behari Day, *Folk-Tales of Bengal* (1883), "A Ghostly Wife".
+The player is the Brahmin's mother. Bhadra returns from the tank with dry feet;
+a shakchunni has taken her place and hidden the real wife in a tree hollow.
+Three signs (a scorched footprint, a bowl taken from a high shelf, a late
+reflection) plus turmeric and the ojha's test expose it. Endings:
+`shk_exposed` (restored, with a door that still opens), `shk_wrong` (the
+accusation without proof), `shk_bargain` (the household keeps two wives).
+
+## Chapters 2–8 (structured drafts)
+
+2. মণিহারা — the merchant, the strongroom and the river.
+3. ব্রহ্মদৈত্য — the banyan, the funeral rite and the poor Brahmin.
+4. কঙ্কাল — the medical student and the bones that remember.
+5. ছদ্মবেশী ভূত — two identical Brahmins and a court that must choose.
+6. ক্ষুধিত পাষাণ — one night in the marble palace.
+7. জীবিত ও মৃত — the widow who wakes on her pyre.
+8. হাড়ের প্রান্তর — four watches and a skeleton assembled bone by bone.
+
+Each draft keeps its source, author, rights, themes, acts, locations, puzzle
+idea and planned endings in `data/episodes/drafts.json`. Nothing in a draft is
+presented in-game as playable.

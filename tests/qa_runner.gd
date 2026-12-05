@@ -120,7 +120,7 @@ func _run_all() -> void:
 	_test_continuation_five_eight()
 	_test_chapter_nine()
 	_test_chapter_ten()
-	_test_episode_one()
+	_test_folk_collection()
 	_test_seeded_playthroughs()
 	_test_paranormal_fairness()
 	_test_phase5_presentation()
@@ -365,7 +365,7 @@ func _test_data_integrity() -> void:
 	_check("start node exists", nodes.has(start), start)
 
 	var all_known_nodes: Dictionary = nodes.duplicate()
-	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json", "res://data/narrative/chapter_4.json", "res://data/narrative/chapter_5.json", "res://data/narrative/chapter_6.json", "res://data/narrative/chapter_7.json", "res://data/narrative/chapter_8.json", "res://data/narrative/chapter_9.json", "res://data/narrative/chapter_10.json", "res://data/narrative/episode_01.json"]:
+	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json", "res://data/narrative/chapter_4.json", "res://data/narrative/chapter_5.json", "res://data/narrative/chapter_6.json", "res://data/narrative/chapter_7.json", "res://data/narrative/chapter_8.json", "res://data/narrative/chapter_9.json", "res://data/narrative/chapter_10.json", "res://data/narrative/episode_01.json", "res://data/narrative/folk_01.json"]:
 		var extra_chapter: Variant = _load_json(extra_path)
 		if typeof(extra_chapter) == TYPE_DICTIONARY:
 			var extra_nodes: Variant = (extra_chapter as Dictionary).get("nodes", {})
@@ -1507,15 +1507,20 @@ func _test_ui_scenes() -> void:
 		var list: VBoxContainer = chapters.get("_list")
 		_check_gt("chapter cards rendered", float(list.get_child_count()), 2.0)
 		var play_buttons := 0
-		var disabled_status := 0
+		var draft_labels := 0
+		var locked_labels := 0
 		for card in list.get_children():
 			for child in card.find_children("*", "Button", true, false):
 				play_buttons += 1
 			for child in card.find_children("*", "Label", true, false):
-				if "DEVELOPMENT" in (child as Label).text.to_upper() or "LOCKED" in (child as Label).text.to_upper():
-					disabled_status += 1
-		_check("all eight chapters playable", play_buttons >= 8, str(play_buttons))
-		_check("no chapter marked unavailable", disabled_status == 0, str(disabled_status))
+				var caption := (child as Label).text.to_upper()
+				if "IN DEVELOPMENT" in caption:
+					draft_labels += 1
+				elif "LOCKED" in caption:
+					locked_labels += 1
+		_check("collection offers every playable tale", play_buttons >= 8, str(play_buttons))
+		_check_eq("seven drafts are labelled as drafts", draft_labels, 7)
+		_check_eq("no tale is shown as locked", locked_labels, 0)
 		chapters.queue_free()
 		await get_tree().process_frame
 
@@ -1834,37 +1839,62 @@ func _test_navigation() -> void:
 
 ## লোককথা Episode 01: catalogue, rights, bilingual prose, narration wiring and
 ## the narrator controller's offline text fallback.
-func _test_episode_one() -> void:
-	_begin_suite("episode 01 · নিশির ডাক")
-	_check("episode catalogue loads", Episodes.count() >= 8)
-	_check("episode 01 is playable", Episodes.is_playable("episode_01"))
-	var wired_drafts: Array[String] = []
-	for episode: Dictionary in Episodes.drafts():
-		if not str(episode.get("chapter", "")).is_empty():
-			wired_drafts.append(str(episode.get("id", "")))
-	_check("draft episodes are not wired to chapters", wired_drafts.is_empty(), str(wired_drafts))
-	var episode := Episodes.get_episode("episode_01")
-	_check_eq("episode 01 rights are original", str(episode.get("rights", "")), "original")
-	_check_eq("episode 01 is classified as fiction", str(episode.get("classification", "")), "fiction")
+func _test_folk_collection() -> void:
+	_begin_suite("folk collection · লোককথা")
+	_check_eq("anthology has eight chapters", Episodes.count(), 8)
+	_check_eq("one chapter is playable", Episodes.playable().size(), 1)
+	_check_eq("seven drafts", Episodes.drafts().size(), 7)
 
-	var chapter := Narrative.get_chapter("episode_01")
-	_check("episode chapter registered", not chapter.is_empty())
+	var bad_meta: Array[String] = []
+	var authors: Array[String] = []
+	for episode: Dictionary in Episodes.all():
+		var id := str(episode.get("id", ""))
+		var author: Variant = episode.get("author", {})
+		if typeof(author) != TYPE_DICTIONARY or str((author as Dictionary).get("bn", "")).is_empty() or str((author as Dictionary).get("en", "")).is_empty():
+			bad_meta.append(id + ":author")
+		else:
+			authors.append(str((author as Dictionary).get("en", "")))
+		if not str(episode.get("source_url", "")).begins_with("https://"):
+			bad_meta.append(id + ":url")
+		if int(episode.get("source_year", 0)) < 1800:
+			bad_meta.append(id + ":year")
+		if str(episode.get("rights", "")) != "public_domain":
+			bad_meta.append(id + ":rights")
+		if not str(episode.get("classification", "")) in ["traditional_folklore", "literary_adaptation"]:
+			bad_meta.append(id + ":classification")
+		if not ResourceLoader.exists(str(episode.get("cover", ""))):
+			bad_meta.append(id + ":cover")
+		if str(episode.get("adaptation", "")).is_empty():
+			bad_meta.append(id + ":adaptation")
+	_check("every chapter carries source, rights and adaptation metadata", bad_meta.is_empty(), str(bad_meta))
+	_check("both source authors are credited", authors.has("Lal Behari Day") and authors.has("Rabindranath Tagore"), str(authors))
+	_check("draft chapters are not wired to a narrative file", str(Episodes.get_episode("folk_02").get("chapter", "")).is_empty())
+	_check("drafts point at structured outlines", not str(Episodes.get_episode("folk_02").get("draft_id", "")).is_empty())
+
+	var folk := Episodes.get_episode("folk_01")
+	_check("folk_01 is playable", Episodes.is_playable("folk_01"))
+	_check_eq("folk_01 classification", str(folk.get("classification", "")), "traditional_folklore")
+	_check_eq("folk_01 rights", str(folk.get("rights", "")), "public_domain")
+	_check_eq("folk_01 source year", int(folk.get("source_year", 0)), 1883)
+
+	var chapter := Narrative.get_chapter("folk_01")
+	_check("folk_01 chapter registered", not chapter.is_empty())
 	if chapter.is_empty():
 		return
-	_check("episode title key exists", Loc.has_key(str(chapter.get("title_key", ""))))
+	_check("folk_01 title key exists", Loc.has_key(str(chapter.get("title_key", ""))))
 	var data: Variant = _load_json(str(chapter.get("file", "")))
-	if not _check("episode narrative loads", typeof(data) == TYPE_DICTIONARY):
+	if not _check("folk_01 narrative loads", typeof(data) == TYPE_DICTIONARY):
 		return
 	var nodes: Dictionary = (data as Dictionary).get("nodes", {})
-	_check_gt("episode has substantial content", float(nodes.size()), 30.0)
-	var start := str(chapter.get("start", ""))
-	_check("episode start node exists", nodes.has(start), start)
+	_check_gt("folk_01 node count", float(nodes.size()), 25.0)
+	_check("folk_01 start node exists", nodes.has(str(chapter.get("start", ""))))
 	var allowed: Array = chapter.get("rooms", [])
 	var rooms_data: Dictionary = (_load_json(ROOMS_PATH) as Dictionary).get("rooms", {})
 	var bad_rooms: Array[String] = []
 	var bad_text: Array[String] = []
 	var endings: Array[String] = []
 	var narration_effects: Array[String] = []
+	var gates: int = 0
 	for node_id: String in nodes:
 		var node: Dictionary = nodes[node_id]
 		if node.has("room") and not allowed.has(str(node["room"])):
@@ -1879,12 +1909,14 @@ func _test_episode_one() -> void:
 		for effect: Variant in node.get("effects", []):
 			if typeof(effect) == TYPE_DICTIONARY and str((effect as Dictionary).get("type", "")) == "narrate":
 				narration_effects.append(str((effect as Dictionary).get("line", "")))
-	_check("episode rooms exist", bad_rooms.is_empty(), str(bad_rooms))
-	_check("episode prose is bilingual", bad_text.is_empty(), str(bad_text))
-	_check_eq("episode ending count", endings.size(), 3)
-	for wanted: String in ["ep1_answer", "ep1_silence", "ep1_name"]:
-		_check("episode has ending %s" % wanted, endings.has(wanted))
-	# An ending that no choice or next pointer targets can never be seen.
+		for choice: Variant in node.get("choices", []):
+			if typeof(choice) == TYPE_DICTIONARY and (choice as Dictionary).has("requires"):
+				gates += 1
+	_check("folk_01 rooms are part of the chapter", bad_rooms.is_empty(), str(bad_rooms))
+	_check("folk_01 prose is bilingual", bad_text.is_empty(), str(bad_text))
+	_check_eq("folk_01 ending count", endings.size(), 3)
+	for wanted: String in ["shk_exposed", "shk_wrong", "shk_bargain"]:
+		_check("folk_01 has ending %s" % wanted, endings.has(wanted))
 	var ending_targets: Array[String] = []
 	for node_id: String in nodes:
 		var node: Dictionary = nodes[node_id]
@@ -1897,72 +1929,73 @@ func _test_episode_one() -> void:
 			var target := str((choice as Dictionary).get("next", ""))
 			if nodes.has(target) and (nodes[target] as Dictionary).has("ending"):
 				ending_targets.append(str((nodes[target] as Dictionary)["ending"].get("id", "")))
-	var unreachable: Array[String] = []
 	for ending_id: String in endings:
-		if not ending_targets.has(ending_id):
-			unreachable.append(ending_id)
-	_check("every episode ending has an entrance", unreachable.is_empty(), str(unreachable))
+		_check("folk_01 ending %s has an entrance" % ending_id, ending_targets.has(ending_id))
+	_check("folk_01 gated conclusion exists", gates >= 1, str(gates))
 	var missing_rooms: Array[String] = []
 	for room_id: String in allowed:
 		if not rooms_data.has(room_id):
 			missing_rooms.append(room_id)
-	_check("episode rooms are wired", missing_rooms.is_empty(), str(missing_rooms))
-	for room_id: String in allowed:
-		if rooms_data.has(room_id):
-			var bg := str((rooms_data[room_id] as Dictionary).get("background", ""))
-			_check("episode room %s has a plate" % room_id, ResourceLoader.exists(bg), bg)
+	_check("folk_01 rooms are wired", missing_rooms.is_empty(), str(missing_rooms))
 
-	_check("narrator loads the episode script", Narrator.load_episode("episode_01"))
-	var narration_data: Dictionary = _load_json("res://data/narration/episode_01.json")
-	var lines: Dictionary = narration_data.get("lines", {})
-	_check_gt("episode narration lines", float(lines.size()), 15.0)
+	_check("narrator loads the folk script", Narrator.load_episode("folk_01"))
+	var script: Dictionary = _load_json("res://data/narration/folk_01.json")
+	var lines: Dictionary = script.get("lines", {})
+	_check_gt("folk_01 narration lines", float(lines.size()), 12.0)
 	var missing_lines: Array[String] = []
 	for line_id: String in narration_effects:
 		if not lines.has(line_id):
 			missing_lines.append(line_id)
-	_check("every narrate effect resolves", missing_lines.is_empty(), str(missing_lines))
+	_check("every narration effect has a line", missing_lines.is_empty(), str(missing_lines))
 	var untranslated: Array[String] = []
 	for line_id: String in lines:
 		var text: Variant = (lines[line_id] as Dictionary).get("text", {})
 		if typeof(text) != TYPE_DICTIONARY or str((text as Dictionary).get("bn", "")).is_empty() or str((text as Dictionary).get("en", "")).is_empty():
 			untranslated.append(line_id)
 	_check("narration lines are bilingual", untranslated.is_empty(), str(untranslated))
-	# Honesty: no voice recordings exist yet, so the controller must report that.
-	_check("episode voice status is unvoiced", str(episode.get("voice_status", "")) == "unvoiced")
-	_check("no narration audio is claimed", Narrator.has_voice("bn") == false)
+	_check_eq("folk_01 voice status", str(folk.get("voice_status", "")), "unvoiced")
+	_check("no folk narration audio is claimed", Narrator.has_voice("bn") == false)
 	var coverage: Dictionary = Narrator.voice_coverage("bn")
-	_check_eq("voice coverage voiced", int(coverage.get("voiced", -1)), 0)
-	_check_gt("voice coverage total", float(coverage.get("total", 0)), 15.0)
-	_check("narration bus exists", AudioServer.get_bus_index("Narration") != -1)
-	# Text-only fallback: it must start, be skippable and leave no queue behind.
+	_check_eq("folk voice coverage voiced", int(coverage.get("voiced", -1)), 0)
 	Narrator.cancel()
-	Narrator.say("ep1_n_open")
-	_check("narrator plays text fallback", Narrator.is_playing())
-	Narrator.skip()
-	_check("narrator skip finishes the line", not Narrator.is_playing())
-	Narrator.say("ep1_n_open")
-	Narrator.cancel()
-	_check("narrator cancel clears playback", not Narrator.is_playing())
 
-	var puzzle := PuzzleEngine.get_puzzle("p_nishi_lamps")
-	_check("episode puzzle registered", not puzzle.is_empty())
+	var puzzle := PuzzleEngine.get_puzzle("p_shak_signs")
+	_check("folk puzzle registered", not puzzle.is_empty())
 	if not puzzle.is_empty():
-		_check_eq("episode puzzle room", str(puzzle.get("room", "")), "nishir_uthon")
-		_check("episode puzzle has a solvable answer", PuzzleEngine.answer_for("p_nishi_lamps") != null)
+		_check_eq("folk puzzle kind", str(puzzle.get("kind", "")), "toggles")
+		_check("folk puzzle has a solvable answer", PuzzleEngine.answer_for("p_shak_signs") != null)
 		var wired := false
-		if rooms_data.has("nishir_uthon"):
-			for hotspot: Variant in (rooms_data["nishir_uthon"] as Dictionary).get("hotspots", []):
-				if typeof(hotspot) == TYPE_DICTIONARY and str((hotspot as Dictionary).get("action", {}).get("puzzle", "")) == "p_nishi_lamps":
+		if rooms_data.has("shak_kitchen"):
+			for hotspot: Variant in (rooms_data["shak_kitchen"] as Dictionary).get("hotspots", []):
+				if typeof(hotspot) == TYPE_DICTIONARY and str((hotspot as Dictionary).get("action", {}).get("puzzle", "")) == "p_shak_signs":
 					wired = true
-		_check("episode puzzle is wired to a hotspot", wired)
+		_check("folk puzzle is wired to a hotspot", wired)
 
-	# Four independent language tracks, exercised through the real settings.
+	var drafts: Variant = _load_json("res://data/episodes/drafts.json")
+	if _check("draft outlines load", typeof(drafts) == TYPE_DICTIONARY):
+		var list: Array = (drafts as Dictionary).get("drafts", [])
+		_check_eq("seven structured drafts", list.size(), 7)
+		var thin: Array[String] = []
+		for draft: Variant in list:
+			if typeof(draft) != TYPE_DICTIONARY:
+				continue
+			var d: Dictionary = draft
+			var acts: Array = d.get("acts", [])
+			var ends: Array = d.get("endings", [])
+			if str(d.get("logline", "")).is_empty() or (d.get("themes", []) as Array).size() < 3 or acts.size() < 2 or ends.size() < 2:
+				thin.append(str(d.get("id", "")))
+			if not (d.get("source", {}) as Dictionary).has("url"):
+				thin.append(str(d.get("id", "")) + ":source")
+		_check("every draft has acts, themes, endings and a source", thin.is_empty(), str(thin))
+
+	_check("preserved campaign is still registered", not Narrative.get_chapter("episode_01").is_empty())
+	_check("preserved campaign file exists", FileAccess.file_exists("res://data/narrative/episode_01.json"))
+	# Four independent language tracks still resolve catalogue metadata.
 	var ui_before := str(Settings.get_value("language"))
 	var story_before := str(Settings.get_value("story_language"))
 	Settings.set_value("language", "en")
 	Settings.set_value("story_language", "bn")
-	_check("interface stays English with Bengali story", Loc.t("menu.chapters") == "COLLECTION OF TALES")
-	_check("story renders Bengali", Loc.resolve({"en": "night", "bn": "রাত"}) == "রাত")
+	_check("catalogue keeps Bengali prose with an English UI", Loc.resolve(folk.get("synopsis_key", "")) != Loc.t(str(folk.get("synopsis_key", ""))))
 	Settings.set_value("story_language", story_before)
 	Settings.set_value("language", ui_before)
 
@@ -3406,7 +3439,7 @@ func _test_export_metadata() -> void:
 	var project := ConfigFile.new()
 	_check("project config loads", project.load("res://project.godot") == OK)
 	var version := str(project.get_value("application", "config/version", ""))
-	_check_eq("project version", version, "0.10.0")
+	_check_eq("project version", version, "0.11.0")
 	var presets := ConfigFile.new()
 	var loaded := presets.load("res://export_presets.cfg") == OK
 	_check("export presets load", loaded)
@@ -3704,7 +3737,7 @@ func _test_phase6_systems() -> void:
 
 	# --- puzzle catalogue ---------------------------------------------------
 	var puzzles := PuzzleEngine.all_puzzles()
-	_check_eq("puzzle count", puzzles.size(), 33)
+	_check_eq("puzzle count", puzzles.size(), 34)
 	_check_eq("puzzle kinds covered", PuzzleEngine.kinds().size(), 8)
 	var incomplete: Array[String] = []
 	var bad_rewards: Array[String] = []

@@ -143,6 +143,8 @@ ROOM_PALETTE = {
     "final_threshold": "sealed",
     "witness_origin": "sealed",
     "nishir_ghar": "village", "nishir_uthon": "village", "nishir_pukur": "marsh",
+    "shak_angin": "village", "shak_kitchen": "village",
+    "shak_ghar": "village", "shak_ghat": "marsh",
 }
 
 # Architectural family per room. Changes the shell, not the props.
@@ -180,6 +182,10 @@ ROOM_FORM = {
     "nishir_ghar": "interior",
     "nishir_uthon": "doorway",
     "nishir_pukur": "corridor",
+    "shak_angin": "interior",
+    "shak_kitchen": "interior",
+    "shak_ghar": "interior",
+    "shak_ghat": "corridor",
 }
 
 
@@ -1077,6 +1083,9 @@ def draw_object(cv: Canvas, hotspot: dict, pal: dict, rng) -> None:
         draw_lamp(cv, rect, pal, floor_lamp=True)
     elif ident in ("wardrobe",):
         draw_cabinet(cv, rect, pal, 2)
+    elif ident in ("pot", "vessels", "turmeric", "hearth", "tulsi", "niche",
+                   "shankha", "tree", "water", "signs"):
+        draw_folk_prop(cv, rect, pal, rng, ident)
     else:
         # Anything without a bespoke painter still becomes a believable fixture:
         # wall-mounted if it sits high, standing furniture if it sits low.
@@ -1084,6 +1093,125 @@ def draw_object(cv: Canvas, hotspot: dict, pal: dict, rng) -> None:
             draw_generic_furniture(cv, rect, pal)
         else:
             draw_generic_fixture(cv, rect, pal)
+
+
+def draw_folk_prop(cv: Canvas, rect, pal, rng, ident: str) -> None:
+    """Bengali village props: matkas, a chulha, tulsi, a banyan, the tank."""
+    x0, y0, x1, y1 = [int(v) for v in rect]
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return
+    w, h = x1 - x0, y1 - y0
+    cx = (x0 + x1) // 2
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    if ident == "pot":
+        cv.shadow((x0 - 4, y1 - h * 0.18, x1 + 6, y1 + 18), 0.5, 16.0)
+        draw.ellipse([x0 + w * 0.10, y0 + h * 0.16, x1 - w * 0.10, y1], fill=(86, 48, 32, 255))
+        draw.ellipse([x0 + w * 0.24, y0, x1 - w * 0.24, y0 + h * 0.30], fill=(108, 62, 40, 255))
+        draw.ellipse([x0 + w * 0.29, y0 + h * 0.04, x1 - w * 0.29, y0 + h * 0.22], fill=(34, 22, 16, 255))
+        draw.arc([x0 + w * 0.16, y0 + h * 0.28, x1 - w * 0.16, y1 - h * 0.06], 200, 330,
+                 fill=(198, 132, 84, 64), width=3)
+        cv.pool(cx / W, (y0 + h * 0.45) / H, w / W * 0.55, h / H * 0.6,
+                rgb(pal["warm"]), 0.07, 2.4)
+    elif ident == "vessels":
+        cv.shadow((x0 - 4, y1 - 14, x1 + 8, y1 + 18), 0.5, 18.0)
+        for i, (fx, fy, fw, fh) in enumerate(((0.00, 0.34, 0.46, 0.66), (0.52, 0.10, 0.44, 0.90), (0.22, 0.02, 0.34, 0.40))):
+            px0 = x0 + w * fx
+            py0 = y0 + h * fy
+            pw = w * fw
+            ph = h * fh
+            draw.ellipse([px0, py0 + ph * 0.18, px0 + pw, py0 + ph], fill=(96, 58, 36, 255))
+            draw.ellipse([px0 + pw * 0.16, py0, px0 + pw * 0.84, py0 + ph * 0.34], fill=(118, 72, 46, 255))
+            draw.ellipse([px0 + pw * 0.22, py0 + ph * 0.04, px0 + pw * 0.78, py0 + ph * 0.24], fill=(30, 20, 15, 255))
+    elif ident == "turmeric":
+        cv.shadow((x0 - 6, y1 - 12, x1 + 8, y1 + 14), 0.5, 14.0)
+        draw.ellipse([x0, y0 + h * 0.28, x1, y1], fill=(120, 104, 78, 255))
+        draw.ellipse([x0 + 4, y0 + h * 0.34, x1 - 4, y1 - 4], fill=(46, 38, 28, 255))
+        draw.ellipse([x0 + w * 0.18, y0 + h * 0.38, x1 - w * 0.18, y1 - h * 0.16], fill=(212, 158, 40, 255))
+        draw.ellipse([x0 + w * 0.30, y0 + h * 0.42, x1 - w * 0.30, y0 + h * 0.64], fill=(238, 190, 82, 180))
+        cv.pool(cx / W, (y0 + h * 0.6) / H, w / W * 0.8, h / H * 0.9,
+                rgb("#e0a83c"), 0.16, 2.0)
+    elif ident == "hearth":
+        cv.shadow((x0 - 8, y1 - 20, x1 + 10, y1 + 18), 0.55, 20.0)
+        draw.rectangle([x0, y0 + h * 0.24, x1, y1], fill=(64, 44, 34, 255))
+        for row in range(3):
+            for col in range(3):
+                bx = x0 + 4 + col * (w - 8) / 3
+                by = y0 + h * 0.26 + row * h * 0.22
+                draw.rectangle([bx, by, bx + (w - 8) / 3 - 3, by + h * 0.18 - 3], fill=(88, 58, 42, 255))
+        draw.ellipse([x0 + w * 0.18, y0 + h * 0.34, x1 - w * 0.18, y1 - h * 0.06], fill=(16, 10, 8, 255))
+        draw.ellipse([x0 + w * 0.30, y1 - h * 0.22, x1 - w * 0.30, y1 - h * 0.04], fill=(198, 84, 30, 235))
+        draw.ellipse([x0 + w * 0.40, y1 - h * 0.16, x1 - w * 0.40, y1 - h * 0.07], fill=(248, 176, 70, 255))
+        cv.pool(cx / W, (y0 + h * 0.55) / H, w / W * 0.9, h / H * 0.8,
+                rgb(pal["warm"]), 0.18, 1.6)
+    elif ident == "tulsi":
+        cv.shadow((x0 - 6, y1 - 16, x1 + 8, y1 + 16), 0.5, 18.0)
+        draw.rectangle([x0, y1 - h * 0.30, x1, y1], fill=(96, 68, 44, 255))
+        draw.rectangle([x0 + 4, y1 - h * 0.26, x1 - 4, y1 - 6], fill=(58, 40, 26, 255))
+        draw.line([(cx, y1 - h * 0.28), (cx, y0 + h * 0.18)], fill=(74, 58, 34, 255), width=5)
+        for i in range(7):
+            a = i * 0.9
+            lx = cx + math.cos(a) * w * 0.26
+            ly = y0 + h * 0.22 + math.sin(a) * h * 0.14
+            draw.ellipse([lx - w * 0.13, ly - h * 0.07, lx + w * 0.13, ly + h * 0.07], fill=(54, 74, 40, 255))
+        draw.ellipse([cx - w * 0.10, y0 + h * 0.04, cx + w * 0.10, y0 + h * 0.18], fill=(70, 92, 48, 255))
+        cv.pool(cx / W, (y0 + h * 0.35) / H, w / W * 0.8, h / H * 0.9,
+                rgb("#8ea06a"), 0.10, 2.2)
+    elif ident == "niche":
+        cv.shadow((x0 - 4, y0 - 4, x1 + 6, y1 + 8), 0.45, 14.0)
+        draw.rectangle([x0, y0, x1, y1], fill=(48, 34, 26, 255))
+        draw.pieslice([x0 + 4, y0 + 4, x1 - 4, y0 + (y1 - y0) * 0.7], 180, 360, fill=(22, 16, 13, 255))
+        draw.rectangle([x0 + 4, y0 + (y1 - y0) * 0.35, x1 - 4, y1 - 4], fill=(22, 16, 13, 255))
+        draw.rectangle([x0 + 2, y1 - 12, x1 - 2, y1 - 4], fill=(92, 70, 50, 255))
+        draw.ellipse([cx - 5, y0 + (y1 - y0) * 0.58, cx + 5, y0 + (y1 - y0) * 0.66], fill=(214, 160, 70, 255))
+        cv.pool(cx / W, (y0 + h * 0.6) / H, w / W * 0.7, h / H * 0.8,
+                rgb(pal["warm"]), 0.12, 2.0)
+    elif ident == "shankha":
+        draw.ellipse([x0, y0 + h * 0.15, x1, y1 - h * 0.10], fill=(214, 204, 182, 255))
+        draw.ellipse([x0 + w * 0.18, y0 + h * 0.26, x1 - w * 0.18, y1 - h * 0.22], fill=(232, 224, 204, 255))
+        for i in range(3):
+            draw.arc([x0 + w * 0.28 + i * 3, y0 + h * 0.32 + i * 4, x1 - w * 0.26 - i * 3, y1 - h * 0.28 - i * 4],
+                     200, 120, fill=(150, 140, 122, 150), width=2)
+        draw.line([(x1 - w * 0.22, y0 + h * 0.18), (x1 - 2, y1 - h * 0.06)], fill=(178, 166, 142, 255), width=6)
+        cv.pool(cx / W, (y0 + h * 0.5) / H, w / W * 0.7, h / H * 0.7,
+                rgb("#d8d0b8"), 0.08, 2.4)
+    elif ident == "tree":
+        cv.shadow((x0 - 10, y1 - 26, x1 + 12, y1 + 20), 0.5, 26.0)
+        draw.polygon([(cx - w * 0.16, y1), (cx - w * 0.07, y0 + h * 0.18),
+                      (cx + w * 0.05, y0 + h * 0.16), (cx + w * 0.18, y1)], fill=(64, 48, 34, 255))
+        # Solid crown under the blobs so the trunk's cut top never shows through.
+        draw.ellipse([cx - w * 0.34, y0 + h * 0.02, cx + w * 0.34, y0 + h * 0.50], fill=(30, 48, 34, 255))
+        for i in range(11):
+            a = i * 0.62
+            bx = cx + math.cos(a) * w * 0.30
+            by = y0 + h * 0.18 + math.sin(a) * h * 0.16
+            r = w * (0.18 + 0.04 * (i % 3))
+            draw.ellipse([bx - r, by - r * 0.7, bx + r, by + r * 0.7], fill=(30, 48, 34, 255))
+        for i in range(9):
+            rx = cx - w * 0.24 + i * w * 0.06
+            draw.line([(rx, y0 + h * 0.22), (rx + math.sin(i) * 6, y0 + h * 0.22 + h * 0.28)],
+                      fill=(52, 58, 40, 170), width=2)
+        cv.pool(cx / W, (y0 + h * 0.22) / H, w / W * 0.8, h / H * 0.45,
+                rgb("#7f9466"), 0.10, 2.0)
+    elif ident == "water":
+        cv.vgrad((x0, y0, x1, y1), np.array(rgb("#2c4038")), np.array(rgb("#101c18")))
+        ripples = 15
+        for i in range(ripples):
+            ry = y0 + (y1 - y0) * (i + 0.5) / ripples
+            alpha = 26 + (i % 4) * 10
+            draw.line([(x0 + w * 0.06, ry), (x1 - w * 0.06, ry + (i % 2) * 4)], fill=(168, 190, 172, alpha), width=2)
+        draw.line([(x0 + w * 0.55, y0 + h * 0.2), (x0 + w * 0.5, y1 - h * 0.2)], fill=(212, 220, 196, 30), width=8)
+        cv.pool((x0 + w * 0.55) / W, (y0 + h * 0.6) / H, w / W * 0.3, h / H * 0.5,
+                rgb("#a8b8a0"), 0.10, 2.0)
+    else:  # signs: a rope with hanging leaf bundles
+        draw.line([(x0, y0 + h * 0.18), (x1, y0 + h * 0.26)], fill=(88, 70, 48, 255), width=3)
+        for i in range(3):
+            bx = x0 + w * (0.15 + i * 0.32)
+            by = y0 + h * 0.24
+            draw.line([(bx, by), (bx, by + h * 0.22)], fill=(88, 70, 48, 230), width=2)
+            draw.ellipse([bx - w * 0.09, by + h * 0.16, bx + w * 0.09, by + h * 0.50], fill=(46, 62, 38, 255))
+            draw.ellipse([bx - w * 0.05, by + h * 0.24, bx + w * 0.05, by + h * 0.44], fill=(66, 84, 48, 220))
+    cv.over(layer)
 
 
 def draw_generic_fixture(cv: Canvas, rect, pal) -> None:

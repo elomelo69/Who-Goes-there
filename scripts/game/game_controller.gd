@@ -67,7 +67,9 @@ func _begin() -> void:
 	if Episodes.has_episode(GameState.chapter_id):
 		Narrator.load_episode(GameState.chapter_id)
 	if GameState.node_id.is_empty():
-		if GameState.inventory.is_empty():
+		# Only the archived campaign is reset from an empty inventory. Anthology
+		# chapters start with no items on purpose.
+		if GameState.inventory.is_empty() and GameState.chapter_id == GameState.START_CHAPTER:
 			GameState.reset_new_game()
 		var chapter: Dictionary = Narrative.get_chapter(GameState.chapter_id)
 		var start_room := str(chapter.get("start_room", GameState.room_id))

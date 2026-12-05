@@ -332,3 +332,18 @@ independence from the interface language.
 - No human playtesting.
 - No audio playback verification for narration (there is no narration audio).
 - GitHub Actions has not been observed running for this branch.
+
+---
+
+# Phase R3 — first public-domain collection (0.11.0)
+
+- Headless suite: see the delivery report; the new suite covers eight catalogue
+  entries, source/rights metadata, author credits, draft structure, Chapter 1
+  graph, endings and entrances, narration-effect resolution, unvoiced status,
+  the signs puzzle, and preservation of the archived campaign.
+- Graphical: `--chapter=folk_01` reaches an ending through real clicks.
+- Screenshots: collection screen, four new plates, cover art and a narration
+  frame are captured into `artifacts/screenshots/`.
+- Not tested: human playtesting; the automated driver takes the first enabled
+  choice at the confrontation, so its run reaches `shk_wrong` rather than the
+  gated `shk_exposed` route.

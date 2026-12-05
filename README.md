@@ -4,28 +4,30 @@ A first-person Bengali folk-horror anthology for **Windows PC** and **Android**,
 
 > The village is asleep. Someone outside is calling your name in a voice you know.
 
-**Phase R2** rebuilds the project as লোককথা: an anthology of eight tales, one playable episode (**নিশির ডাক / The Midnight Caller**), a dedicated Bengali/English narrator system with four independent language tracks, a reusable story-production pipeline and an automated validator suite. The ten-chapter WHO GOES THERE? campaign remains playable from the collection screen and its data, art and tests are untouched.
+**Phase R3** establishes the official first collection: eight chapters adapted from public-domain Bengali literature and collected folklore, beginning with the fully playable **শাকচুন্নি / The Ghostly Wife** (Lal Behari Day). Seven further chapters are structured development drafts. The ten-chapter WHO GOES THERE? campaign remains playable from the collection screen and its data, art and tests are untouched.
 
-- **Version:** 0.10.0
+- **Version:** 0.11.0
 - **Engine:** Godot 4.7.2 (GL Compatibility renderer)
 - **Studio:** Studio Mire
 - **Branch:** `phase-reimagined/folk-horror`
-- **QA:** 2,682 headless checks, 0 failures
+- **QA:** 2,793 headless checks, 0 failures
 
 ---
 
-## লোককথা status (Phase R2)
+## প্রথম গল্পসমগ্র · first collection (Phase R3)
 
 | Area | State |
 | --- | --- |
-| Episodes | 8 catalogued (`data/episodes/catalog.json`); Episode 01 playable, 7 structured drafts |
-| Episode 01 | 3 rooms, 26 narrative nodes, 3 endings, 1 lantern puzzle, 18 bilingual narration lines |
-| Narration | Full queue/priority/ducking/subtitle/restore system; **text-only** — no voice recordings ship yet |
-| Languages | UI, story prose, narrator and subtitles are independent (four combinations) |
-| Art | 47 procedural painted plates, including 3 new village/marsh rooms |
-| Tests | 2,682 headless checks; graphical playthrough reaches `ep1_answer` |
+| Chapters | 8 catalogued (`data/episodes/catalog.json`), each with author, source, year, rights and adaptation label |
+| Playable | Chapter 1 **শাকচুন্নি** — 4 rooms, 34 narrative nodes, 3 endings, 3 clues, 1 evidence puzzle |
+| Drafts | Chapters 2–8 in `data/episodes/drafts.json`: acts, scenes, locations, mechanics, planned endings |
+| Sources | Lal Behari Day, *Folk-Tales of Bengal* (1883); Rabindranath Tagore, *Galpaguchchha* — all public domain in Bangladesh and the USA |
+| Rights | `docs/research/RIGHTS_REGISTER.md`; no published translation, audiobook or film material is used |
+| Covers | 8 original procedural cover plates, `assets/textures/covers/folk_01..08.png` |
+| Art | 51 procedural painted plates, including 4 village/marsh rooms and Bengali village props |
+| Narration | 16 bilingual lines for Chapter 1; **text-only** — no voice recordings ship yet |
 
-Narration audio is deliberately absent rather than simulated: see `docs/provenance/ASSET_REGISTER.md` and `docs/architecture/phase-r2-folk-horror.md`.
+The collection screen lists the eight adaptations first with cover, author, source, year and either **TRADITIONAL FOLKLORE** or **LITERARY ADAPTATION**, marks drafts **IN DEVELOPMENT**, and keeps the archived campaign in a separate section below.
 
 ---
 
