@@ -5,59 +5,187 @@
 			"id": "sign_in",
 			"room": "lobby",
 			"required": true,
-			"title": {"en": "Sign the night log", "bn": "রাতের খাতায় সই করো"},
-			"description": {"en": "The ledger is open on the front desk. Every shift begins with a signature.", "bn": "রিসেপশনে খাতা খোলা। প্রতিটা শিফট শুরু হয় স্বাক্ষর দিয়ে।"},
-			"log": {"en": "Signed in at 23:00. The page above mine is dated tomorrow.", "bn": "২৩:০০-এ সই করেছি। আমার উপরের পাতার তারিখ কাল।"}
+			"title": {
+				"en": "Sign the night log",
+				"bn": "রাতের খাতায় সই করো"
+			},
+			"description": {
+				"en": "The ledger is open on the front desk. Every shift begins with a signature.",
+				"bn": "রিসেপশনে খাতা খোলা। প্রতিটা শিফট শুরু হয় স্বাক্ষর দিয়ে।"
+			},
+			"log": {
+				"en": "Signed in at 23:00. The page above mine is dated tomorrow.",
+				"bn": "২৩:০০-এ সই করেছি। আমার উপরের পাতার তারিখ কাল।"
+			}
 		},
 		{
 			"id": "check_cctv",
 			"room": "security_office",
 			"required": true,
-			"title": {"en": "Check all four cameras", "bn": "চারটা ক্যামেরা দেখো"},
-			"description": {"en": "Cycle the monitor through lobby, office, fourth floor and plant room.", "bn": "মনিটরে লবি, অফিস, চতুর্থ তলা আর প্ল্যান্ট রুম ঘুরে দেখো।"},
-			"log": {"en": "All four feeds respond. Camera 3 holds a frame two seconds longer than the others.", "bn": "চারটা ফিডই সাড়া দেয়। ক্যামেরা ৩ অন্যগুলোর চেয়ে দুই সেকেন্ড বেশি স্থির থাকে।"}
+			"title": {
+				"en": "Check all four cameras",
+				"bn": "চারটা ক্যামেরা দেখো"
+			},
+			"description": {
+				"en": "Cycle the monitor through lobby, office, fourth floor and plant room.",
+				"bn": "মনিটরে লবি, অফিস, চতুর্থ তলা আর প্ল্যান্ট রুম ঘুরে দেখো।"
+			},
+			"log": {
+				"en": "All four feeds respond. Camera 3 holds a frame two seconds longer than the others.",
+				"bn": "চারটা ফিডই সাড়া দেয়। ক্যামেরা ৩ অন্যগুলোর চেয়ে দুই সেকেন্ড বেশি স্থির থাকে।"
+			}
 		},
 		{
 			"id": "fuse_check",
 			"room": "plant_room",
 			"required": true,
-			"title": {"en": "Inspect the fuse board", "bn": "ফিউজ বোর্ড দেখো"},
-			"description": {"en": "The basement board has been tripping all week.", "bn": "বেসমেন্টের বোর্ড সারা সপ্তাহ ধরে ট্রিপ করছে।"},
-			"log": {"en": "Fuse 4A is warm. There is no circuit labelled 4A on the board.", "bn": "ফিউজ ৪এ উষ্ণ। বোর্ডে ৪এ নামে কোনো সার্কিট নেই।"}
+			"title": {
+				"en": "Inspect the fuse board",
+				"bn": "ফিউজ বোর্ড দেখো"
+			},
+			"description": {
+				"en": "The basement board has been tripping all week.",
+				"bn": "বেসমেন্টের বোর্ড সারা সপ্তাহ ধরে ট্রিপ করছে।"
+			},
+			"log": {
+				"en": "Fuse 4A is warm. There is no circuit labelled 4A on the board.",
+				"bn": "ফিউজ ৪এ উষ্ণ। বোর্ডে ৪এ নামে কোনো সার্কিট নেই।"
+			}
 		},
 		{
 			"id": "fourth_patrol",
 			"room": "night_landing",
 			"required": true,
-			"title": {"en": "Patrol the fourth floor", "bn": "চতুর্থ তলায় টহল দাও"},
-			"description": {"en": "Walk the landing, check the sealed door and listen at 4B.", "bn": "ল্যান্ডিং হেঁটে দেখো, সিল করা দরজা দেখো, ৪বি-তে কান দাও।"},
-			"log": {"en": "The landing is colder than the stairwell. The seal on 4A is intact from this side.", "bn": "ল্যান্ডিং সিঁড়িঘরের চেয়ে ঠান্ডা। এই দিক থেকে ৪এ-এর সিল অটুট।"}
+			"title": {
+				"en": "Patrol the fourth floor",
+				"bn": "চতুর্থ তলায় টহল দাও"
+			},
+			"description": {
+				"en": "Walk the landing, check the sealed door and listen at 4B.",
+				"bn": "ল্যান্ডিং হেঁটে দেখো, সিল করা দরজা দেখো, ৪বি-তে কান দাও।"
+			},
+			"log": {
+				"en": "The landing is colder than the stairwell. The seal on 4A is intact from this side.",
+				"bn": "ল্যান্ডিং সিঁড়িঘরের চেয়ে ঠান্ডা। এই দিক থেকে ৪এ-এর সিল অটুট।"
+			}
 		},
 		{
 			"id": "boiler_pressure",
 			"room": "plant_room",
 			"required": false,
-			"title": {"en": "Record boiler pressure", "bn": "বয়লারের চাপ লিখে রাখো"},
-			"description": {"en": "The gauge should sit between 1.2 and 1.6 bar.", "bn": "গজটা ১.২ থেকে ১.৬ বারে থাকার কথা।"},
-			"log": {"en": "The gauge reads 3.3 bar. The boiler is silent.", "bn": "গজে ৩.৩ বার। বয়লার নীরব।"},
-			"effects": [{"type": "evidence", "id": "boiler_reading"}]
+			"title": {
+				"en": "Record boiler pressure",
+				"bn": "বয়লারের চাপ লিখে রাখো"
+			},
+			"description": {
+				"en": "The gauge should sit between 1.2 and 1.6 bar.",
+				"bn": "গজটা ১.২ থেকে ১.৬ বারে থাকার কথা।"
+			},
+			"log": {
+				"en": "The gauge reads 3.3 bar. The boiler is silent.",
+				"bn": "গজে ৩.৩ বার। বয়লার নীরব।"
+			},
+			"effects": [
+				{
+					"type": "evidence",
+					"id": "boiler_reading"
+				}
+			]
 		},
 		{
 			"id": "answer_complaint",
 			"room": "night_landing",
 			"required": false,
-			"title": {"en": "Answer 4B's complaint", "bn": "৪বি-এর অভিযোগের জবাব দাও"},
-			"description": {"en": "Someone has been knocking on the landing wall for twenty minutes.", "bn": "কেউ বিশ মিনিট ধরে ল্যান্ডিংয়ের দেয়ালে ঠকঠক করছে।"},
-			"log": {"en": "Mrs. Chowdhury says she has not left her flat. The knocking continues behind her wall.", "bn": "মিসেস চৌধুরী বলেন তিনি ফ্ল্যাট ছাড়েননি। তার দেয়ালের পেছনে ঠকঠক চলছে।"},
-			"effects": [{"type": "flag", "key": "ch3_answer_complaint", "value": true}]
+			"title": {
+				"en": "Answer 4B's complaint",
+				"bn": "৪বি-এর অভিযোগের জবাব দাও"
+			},
+			"description": {
+				"en": "Someone has been knocking on the landing wall for twenty minutes.",
+				"bn": "কেউ বিশ মিনিট ধরে ল্যান্ডিংয়ের দেয়ালে ঠকঠক করছে।"
+			},
+			"log": {
+				"en": "Mrs. Chowdhury says she has not left her flat. The knocking continues behind her wall.",
+				"bn": "মিসেস চৌধুরী বলেন তিনি ফ্ল্যাট ছাড়েননি। তার দেয়ালের পেছনে ঠকঠক চলছে।"
+			},
+			"effects": [
+				{
+					"type": "flag",
+					"key": "ch3_answer_complaint",
+					"value": true
+				}
+			]
 		},
 		{
 			"id": "log_anomaly",
 			"room": "security_office",
 			"required": true,
-			"title": {"en": "Log one confirmed anomaly", "bn": "একটা নিশ্চিত অস্বাভাবিকতা লিপিবদ্ধ করো"},
-			"description": {"en": "Watch the feeds. If something is wrong, record it in the CCTV log.", "bn": "ফিড দেখো। কিছু ভুল থাকলে সিসিটিভি লগে লেখো।"},
-			"log": {"en": "Anomaly logged with camera, time and description. The log accepts it without asking for a name.", "bn": "ক্যামেরা, সময় ও বিবরণসহ অস্বাভাবিকতা লিপিবদ্ধ। লগ নাম না চেয়েই তা গ্রহণ করে।"}
+			"title": {
+				"en": "Log one confirmed anomaly",
+				"bn": "একটা নিশ্চিত অস্বাভাবিকতা লিপিবদ্ধ করো"
+			},
+			"description": {
+				"en": "Watch the feeds. If something is wrong, record it in the CCTV log.",
+				"bn": "ফিড দেখো। কিছু ভুল থাকলে সিসিটিভি লগে লেখো।"
+			},
+			"log": {
+				"en": "Anomaly logged with camera, time and description. The log accepts it without asking for a name.",
+				"bn": "ক্যামেরা, সময় ও বিবরণসহ অস্বাভাবিকতা লিপিবদ্ধ। লগ নাম না চেয়েই তা গ্রহণ করে।"
+			}
+		},
+		{
+			"id": "balance_board",
+			"room": "plant_room",
+			"required": false,
+			"puzzle": "p_breaker_balance",
+			"title": {
+				"en": "Balance the board",
+				"bn": "বোর্ড ব্যালান্স করো"
+			},
+			"description": {
+				"en": "The distribution board is labelled 32A and every circuit cannot run at once. Bring the sealed 4A ring up without tripping the main.",
+				"bn": "ডিস্ট্রিবিউশন বোর্ডে ৩২A লেখা, সব সার্কিট একসাথে চলতে পারে না। মেইন ট্রিপ না করিয়ে সিলমোহর ৪এ রিং চালু করো।"
+			},
+			"log": {
+				"en": "Balanced the board with the 4A ring live. The meter for a sealed flat is turning.",
+				"bn": "৪এ রিং চালু রেখে বোর্ড ব্যালান্স করেছি। সিলমোহর ফ্ল্যাটের মিটার ঘুরছে।"
+			}
+		},
+		{
+			"id": "identify_resident",
+			"room": "night_landing",
+			"required": false,
+			"title": {
+				"en": "Verify a resident's identity",
+				"bn": "ভাড়াটের পরিচয় যাচাই করো"
+			},
+			"description": {
+				"en": "Someone on the fourth floor is describing a life the building does not remember. Check the register, the plates and the telephone account, then name them.",
+				"bn": "চতুর্থ তলায় কেউ এমন জীবন বর্ণনা করছে যা বাড়ির মনে নেই। নিবন্ধন, ফলক আর টেলিফোন হিসাব দেখে নাম বলো।"
+			},
+			"log": {
+				"en": "Named the resident whose account the records do not support.",
+				"log_bn": "যে ভাড়াটের কথা নথি সমর্থন করে না তার নাম বলেছি।",
+				"bn": "যে ভাড়াটের কথা নথি সমর্থন করে না তার নাম বলেছি।"
+			}
+		},
+		{
+			"id": "inspect_sealed",
+			"room": "sealed_4a",
+			"required": false,
+			"puzzle": "p_object_place_4a",
+			"title": {
+				"en": "Document the sealed flat",
+				"bn": "সিলমোহর ফ্ল্যাট নথিভুক্ত করো"
+			},
+			"description": {
+				"en": "Four objects were lifted out of the dust and put back in the wrong places. Restore them and record what the dust says.",
+				"bn": "ধুলো থেকে চারটে জিনিস তুলে ভুল জায়গায় রাখা হয়েছে। ঠিক জায়গায় রেখে ধুলো যা বলে তা নথিভুক্ত করো।"
+			},
+			"log": {
+				"en": "Restored the table setting. The dust inside the outlines is cleaner than the dust outside.",
+				"bn": "টেবিলের সাজ ঠিক করেছি। ছাপের ভেতরের ধুলো বাইরের চেয়ে পরিষ্কার।"
+			}
 		}
 	]
 }

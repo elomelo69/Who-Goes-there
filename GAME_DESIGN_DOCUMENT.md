@@ -2,7 +2,7 @@
 
 **WHO GOES THERE?**
 First-person, fixed-camera psychological and supernatural horror
-Studio Mire — v0.5.0 (Phases 1–5)
+Studio Mire — v0.6.0 (Phases 1–6)
 
 ---
 
@@ -338,3 +338,37 @@ The entity is a presence, not a mascot. Most paranormal events are environmental
 ### CCTV as an object
 
 The console is equipment inside the building: a bezel, a blinking REC lamp, a signal meter, a timestamp that is not always right. The picture degrades the way a real feed degrades — grain, tearing, a rolling sync bar — and drops to black rather than to a frozen frame when the signal fails.
+
+
+---
+
+## 18. Phase 6 — Interaction design
+
+### 18.1 The mechanism principle
+
+A lock is not a dialogue option. Every mandatory obstacle in the building is a mechanism the player operates: keys that beep, breakers that trip, dials that click, photographs that slide, a mirror you have to look into. Prose still frames the moment, but the moment itself is physical.
+
+The framework is data-driven (`data/puzzles/puzzles.json`): a puzzle declares a kind, a room, a hotspot, generated content, a clue, a hint, a failure line and rewards. Eight widget families cover the fourteen puzzles, and the overlay never reveals the solution.
+
+### 18.2 Fairness rules
+
+1. **Rewards, not gates.** A solved puzzle yields evidence, an item, a flag, a duty or an environment change. Failing or closing it never blocks the story.
+2. **Every solution is discoverable.** Each puzzle has an authored clue placed in the world, and a hint that costs nothing but pride.
+3. **No dead ends.** The board resets, spares are finite but generous, and an unsolved mechanism can be reopened.
+4. **Seeded, not random.** Generation is a function of the run seed, so a reported bug can be reproduced exactly and a save preserves the state you left.
+
+### 18.3 The building as a system
+
+The distribution board is the clearest expression of the game's thesis: the building was wired for a smaller building. Eight circuits, 32A, and a sealed flat that still draws 9A. To power the ring you must decide what goes dark — the lift, the archive, the other flat. There is no correct answer, only a choice you can live with, and the entity can take a circuit away while you are deciding.
+
+### 18.4 Identity as an investigation
+
+One resident is not who the records say. The impostor's records contradict each other; the other three corroborate. The player compares records pairwise, builds conclusions, and eventually names someone. Naming needs only two records, so the game permits a wrong accusation — it costs composure and can be revised. The horror is not that the monster is obvious; it is that the evidence is thin and the shift ends anyway.
+
+### 18.5 Attention as the entity's senses
+
+The entity no longer manifests on a timer. It keeps a ledger: which rooms you return to, how long you spend in the dark, what you photograph, which disturbances you ignore, how often you hide behind the cameras, which duties you finish. Those counters weight its behaviour. A player who hides in the security office teaches it to interfere with the cameras; a player who works in darkness teaches it to manifest. It withdraws after intense contact, so pressure has a shape rather than a slope.
+
+### 18.6 Sequences
+
+Five sequences, each narration → observation → decision, each with two or three authored outcomes. They are short by design: the building's horror is cumulative, and a sequence that overstays becomes a cutscene. No outcome kills; the worst is a near-collapse that leaves a mark on the run.

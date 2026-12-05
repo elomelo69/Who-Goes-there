@@ -47,6 +47,12 @@ var seen_encounters: Array[String] = []
 # Hidden psychological pressure and the player's current light source. Neither
 # is ever shown as a number; they only change how the world is described.
 var psych_state: Dictionary = {}
+# Phase 6 interactive systems. Puzzle solutions are generated per run and
+# stored here so a save always keeps the answer the run was given.
+var puzzle_state: Dictionary = {}
+var electrical_state: Dictionary = {}
+var mimic_state: Dictionary = {}
+var sequence_state: Dictionary = {}
 var flashlight_on: bool = false
 var pending_ending: Dictionary = {}
 var last_room_name: String = ""
@@ -81,6 +87,10 @@ func reset_new_game() -> void:
 	cctv_state = {}
 	seen_encounters.clear()
 	psych_state = {}
+	puzzle_state = {}
+	electrical_state = {}
+	mimic_state = {}
+	sequence_state = {}
 	flashlight_on = false
 	inventory_changed.emit(inventory.duplicate())
 	sanity_changed.emit(sanity)
@@ -268,6 +278,10 @@ func serialize() -> Dictionary:
 		"cctv_state": cctv_state.duplicate(true),
 		"seen_encounters": seen_encounters.duplicate(),
 		"psych_state": psych_state.duplicate(true),
+		"puzzle_state": puzzle_state.duplicate(true),
+		"electrical_state": electrical_state.duplicate(true),
+		"mimic_state": mimic_state.duplicate(true),
+		"sequence_state": sequence_state.duplicate(true),
 		"flashlight_on": flashlight_on,
 	}
 
@@ -300,6 +314,10 @@ func deserialize(data: Dictionary) -> void:
 	cctv_state = _safe_dict(data.get("cctv_state"))
 	seen_encounters = _safe_string_array(data.get("seen_encounters"))
 	psych_state = _safe_dict(data.get("psych_state"))
+	puzzle_state = _safe_dict(data.get("puzzle_state"))
+	electrical_state = _safe_dict(data.get("electrical_state"))
+	mimic_state = _safe_dict(data.get("mimic_state"))
+	sequence_state = _safe_dict(data.get("sequence_state"))
 	flashlight_on = bool(data.get("flashlight_on", false))
 	pending_ending = {}
 	inventory_changed.emit(inventory.duplicate())

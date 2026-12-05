@@ -1,0 +1,958 @@
+{
+	"version": 1,
+	"note": "Puzzle definitions. Solutions are generated per run from GameState.run_seed and stored in GameState.puzzle_state, so a save always keeps the answer it was given. Every mandatory interaction here gates evidence, an item or a duty, never a chapter exit.",
+	"puzzles": [
+		{
+			"id": "p_lock_kitchen",
+			"kind": "sequence",
+			"room": "kitchen",
+			"hotspot": "drawer",
+			"difficulty": 1,
+			"title": {
+				"en": "The drawer lock",
+				"bn": "ড্রয়ারের তালা"
+			},
+			"prompt": {
+				"en": "Three brass wheels. The lock was painted over decades ago and the paint is cracked where a thumb has turned it.",
+				"bn": "তিনটে পেতলের চাকা। তালাটা বহু বছর আগে রং করা হয়েছে, আর রংটা ভেঙে গেছে যেখানে বুড়ো আঙুল ঘুরিয়েছে।"
+			},
+			"clue": {
+				"en": "The notice by the lift lists the caretaker rounds: 3, 1, 4.",
+				"bn": "লিফটের পাশের নোটিশে কেয়ারটেকারের রাউন্ড লেখা: ৩, ১, ৪।"
+			},
+			"hint": {
+				"en": "Three digits. The building numbers its rounds on the notice you passed in the lobby.",
+				"bn": "তিনটে অঙ্ক। তুমি লবিতে যে নোটিশ পেরিয়ে এসেছ, তাতে বাড়ির রাউন্ড নম্বর লেখা।"
+			},
+			"fail": {
+				"en": "The wheels spring back. Somewhere in the flat, a tap starts running.",
+				"bn": "চাকাগুলো লাফিয়ে ফিরে যায়। ফ্ল্যাটের কোথাও একটা কল ছুটে ওঠে।"
+			},
+			"generator": {
+				"type": "digits",
+				"length": 3
+			},
+			"reward": {
+				"item": "torn_note",
+				"evidence": [
+					"rounds_notice"
+				],
+				"flag": "kitchen_drawer_open"
+			}
+		},
+		{
+			"id": "p_fuse_plant",
+			"kind": "slots",
+			"room": "plant_room",
+			"hotspot": "fuse",
+			"difficulty": 1,
+			"title": {
+				"en": "Fuse carrier",
+				"bn": "ফিউজ ক্যারিয়ার"
+			},
+			"prompt": {
+				"en": "A ceramic carrier hangs open. One socket is empty; the other holds a fuse with a scorched band.",
+				"bn": "একটা সিরামিক ক্যারিয়ার খোলা ঝুলছে। একটা সকেট খালি; অন্যটায় পুড়ে যাওয়া ফিউজ।"
+			},
+			"clue": {
+				"en": "The carrier is stamped 15A. There is a box of spares bolted to the panel frame.",
+				"bn": "ক্যারিয়ারে ১৫A লেখা। প্যানেলের ফ্রেমে স্পেয়ার ফিউজের বাক্স।"
+			},
+			"hint": {
+				"en": "Take a fuse from the box on the panel frame, then set it into the empty socket.",
+				"bn": "প্যানেলের ফ্রেমের বাক্স থেকে ফিউজ নিয়ে খালি সকেটে বসাও।"
+			},
+			"fail": {
+				"en": "The carrier clicks but nothing takes. The plant room stays dark.",
+				"bn": "ক্যারিয়ার ক্লিক করে, কিন্তু কিছু হয় না। প্ল্যান্ট রুম অন্ধকারই থাকে।"
+			},
+			"config": {
+				"sockets": [
+					{
+						"id": "main",
+						"label": {
+							"en": "MAIN 15A",
+							"bn": "মেইন ১৫A"
+						},
+						"accepts": [
+							"fuse_ceramic"
+						]
+					},
+					{
+						"id": "spare",
+						"label": {
+							"en": "SPARE 15A",
+							"bn": "স্পেয়ার ১৫A"
+						},
+						"accepts": [
+							"fuse_ceramic"
+						]
+					}
+				],
+				"sources": [
+					"inventory",
+					"electrical_spares"
+				],
+				"note": "spares come from the plant room box"
+			},
+			"reward": {
+				"flag": "plant_fuse_replaced",
+				"task": "fuse_check",
+				"environment": {
+					"light": 0.82,
+					"emergency": 0.0
+				}
+			}
+		},
+		{
+			"id": "p_breaker_balance",
+			"kind": "breaker",
+			"room": "plant_room",
+			"hotspot": "pipes",
+			"difficulty": 2,
+			"title": {
+				"en": "Distribution board",
+				"bn": "ডিস্ট্রিবিউশন বোর্ড"
+			},
+			"prompt": {
+				"en": "Eight breakers, a load meter that has been red since before you arrived, and a hand-written capacity of 32A.",
+				"bn": "আটটা ব্রেকার, লোড মিটার যা তুমি আসার আগেই লাল, আর হাতে লেখা ক্যাপাসিটি ৩২A।"
+			},
+			"clue": {
+				"en": "The fourth-floor ring and the plant room cannot both run at full load. The building was wired for a smaller building.",
+				"bn": "চতুর্থ তলার রিং আর প্ল্যান্ট রুম একসাথে পুরো লোডে চলতে পারে না। বাড়িটা ছোট বাড়ির জন্য তার দেওয়া।"
+			},
+			"hint": {
+				"en": "Keep the load under the written capacity. Something has to stay off.",
+				"bn": "লোড লেখা ক্যাপাসিটির নিচে রাখো। কিছু একটা বন্ধ থাকতেই হবে।"
+			},
+			"fail": {
+				"en": "The main trips. The whole board goes dead and the emergency lamps come up red.",
+				"bn": "মেইন ট্রিপ করে। পুরো বোর্ড বন্ধ, ইমার্জেন্সি বাতি লাল হয়ে ওঠে।"
+			},
+			"reward": {
+				"flag": "board_balanced",
+				"evidence": [
+					"board_capacity"
+				],
+				"task": "log_anomaly"
+			},
+			"config": {
+				"require_on": [
+					"ring_4a"
+				],
+				"capacity_aware": true
+			}
+		},
+		{
+			"id": "p_security_terminal",
+			"kind": "sequence",
+			"room": "security_office",
+			"hotspot": "drawer",
+			"difficulty": 2,
+			"title": {
+				"en": "Log terminal",
+				"bn": "লগ টার্মিনাল"
+			},
+			"prompt": {
+				"en": "A terminal older than the building's wiring. It asks for the four-digit shift code before it will show last night's log.",
+				"bn": "বাড়ির তারের চেয়েও পুরনো একটা টার্মিনাল। গত রাতের লগ দেখাতে চার অঙ্কের শিফট কোড চায়।"
+			},
+			"clue": {
+				"en": "Camera 3's timestamp has been frozen at 02:47 for three nights.",
+				"bn": "ক্যামেরা ৩-এর টাইমস্ট্যাম্প তিন রাত ধরে ০২:৪৭-এ আটকে আছে।"
+			},
+			"hint": {
+				"en": "Four digits. A frozen clock is a timestamp, and a timestamp is a code.",
+				"bn": "চার অঙ্ক। থেমে যাওয়া ঘড়ি মানে টাইমস্ট্যাম্প, আর টাইমস্ট্যাম্প মানেই কোড।"
+			},
+			"fail": {
+				"en": "ACCESS DENIED. The terminal logs the attempt in a hand you do not recognise.",
+				"bn": "ACCESS DENIED। টার্মিনাল চেষ্টাটা এমন হাতে লিখে রাখে যা তুমি চেনো না।"
+			},
+			"generator": {
+				"type": "digits",
+				"length": 4,
+				"from_clock": "02:47"
+			},
+			"reward": {
+				"evidence": [
+					"terminal_log"
+				],
+				"flag": "terminal_read",
+				"task": "log_anomaly"
+			}
+		},
+		{
+			"id": "p_doc_match",
+			"kind": "pairs",
+			"room": "archive",
+			"hotspot": "ledger",
+			"difficulty": 2,
+			"title": {
+				"en": "Tenancy ledger",
+				"bn": "ভাড়াটে খাতা"
+			},
+			"prompt": {
+				"en": "Names on the left, apartments on the right. Somebody has moved the entries, and two of them do not belong to this decade.",
+				"bn": "বাঁয়ে নাম, ডানে ফ্ল্যাট। কেউ এন্ট্রিগুলো সরিয়ে দিয়েছে, আর দুটো এই দশকের নয়।"
+			},
+			"clue": {
+				"en": "The name plates in the stairwell still carry the original apartment numbers.",
+				"bn": "সিঁড়িঘরের নামফলকে এখনও আসল ফ্ল্যাট নম্বর আছে।"
+			},
+			"hint": {
+				"en": "Match each name to the apartment its own documents name. Start with the ones you have already read.",
+				"bn": "প্রতিটা নাম তার নিজের কাগজে লেখা ফ্ল্যাটের সাথে মেলাও। যেগুলো তুমি আগেই পড়েছ, সেগুলো দিয়ে শুরু করো।"
+			},
+			"fail": {
+				"en": "The ink runs where you touch it. The ledger is older than it looks.",
+				"bn": "যেখানে ছোঁও, কালি গলে যায়। খাতাটা দেখতে যতটা পুরনো, তার চেয়ে বেশি পুরনো।"
+			},
+			"config": {
+				"left": [
+					{
+						"id": "chowdhury",
+						"text": {
+							"en": "Chowdhury",
+							"bn": "চৌধুরী"
+						}
+					},
+					{
+						"id": "rahman",
+						"text": {
+							"en": "Rahman",
+							"bn": "রহমান"
+						}
+					},
+					{
+						"id": "akter",
+						"text": {
+							"en": "Akter",
+							"bn": "আক্তার"
+						}
+					},
+					{
+						"id": "hossain",
+						"text": {
+							"en": "Hossain",
+							"bn": "হোসেন"
+						}
+					}
+				],
+				"right": [
+					{
+						"id": "4a",
+						"text": {
+							"en": "Flat 4A — sealed",
+							"bn": "ফ্ল্যাট ৪এ — সিলমোহর"
+						}
+					},
+					{
+						"id": "4b",
+						"text": {
+							"en": "Flat 4B",
+							"bn": "ফ্ল্যাট ৪বি"
+						}
+					},
+					{
+						"id": "3a",
+						"text": {
+							"en": "Flat 3A",
+							"bn": "ফ্ল্যাট ৩এ"
+						}
+					},
+					{
+						"id": "2c",
+						"text": {
+							"en": "Flat 2C",
+							"bn": "ফ্ল্যাট ২সি"
+						}
+					}
+				],
+				"solution": {
+					"chowdhury": "3a",
+					"rahman": "4b",
+					"akter": "4a",
+					"hossain": "2c"
+				}
+			},
+			"reward": {
+				"evidence": [
+					"tenancy_mismatch"
+				],
+				"flag": "ledger_matched"
+			}
+		},
+		{
+			"id": "p_photo_rebuild",
+			"kind": "order",
+			"room": "archive",
+			"hotspot": "photos",
+			"difficulty": 2,
+			"title": {
+				"en": "Torn photograph",
+				"bn": "ছেঁড়া ছবি"
+			},
+			"prompt": {
+				"en": "Four strips of a photograph were used as bookmarks. Put them back in the order they were taken.",
+				"bn": "একটা ছবির চারটে ফালি বুকমার্ক হিসেবে ব্যবহার হয়েছে। যেভাবে তোলা হয়েছিল সেভাবে সাজাও।"
+			},
+			"clue": {
+				"en": "The strips show the same landing at different decades: gas lamp, then wire, then fluorescent, then nothing.",
+				"bn": "ফালিগুলোতে একই ল্যান্ডিং ভিন্ন দশকে: গ্যাসবাতি, তার, ফ্লোরোসেন্ট, তারপর কিছু নেই।"
+			},
+			"hint": {
+				"en": "Sort by how the light is made, oldest first.",
+				"bn": "আলো কীভাবে তৈরি হচ্ছে সেই ক্রমে সাজাও, পুরনো আগে।"
+			},
+			"fail": {
+				"en": "The strips slide apart. One of them is warm.",
+				"bn": "ফালিগুলো আলগা হয়ে যায়। একটায় উষ্ণতা আছে।"
+			},
+			"config": {
+				"items": [
+					{
+						"id": "s1",
+						"text": {
+							"en": "Gas lamp on the landing",
+							"bn": "ল্যান্ডিংয়ে গ্যাসবাতি"
+						}
+					},
+					{
+						"id": "s2",
+						"text": {
+							"en": "Bare wire, one bulb",
+							"bn": "খালি তার, একটা বাল্ব"
+						}
+					},
+					{
+						"id": "s3",
+						"text": {
+							"en": "Fluorescent tube",
+							"bn": "ফ্লোরোসেন্ট টিউব"
+						}
+					},
+					{
+						"id": "s4",
+						"text": {
+							"en": "Emergency red only",
+							"bn": "শুধু ইমার্জেন্সি লাল"
+						}
+					}
+				],
+				"solution": [
+					"s1",
+					"s2",
+					"s3",
+					"s4"
+				]
+			},
+			"reward": {
+				"evidence": [
+					"landing_photograph"
+				],
+				"flag": "photo_rebuilt"
+			}
+		},
+		{
+			"id": "p_symbol_dial",
+			"kind": "dial",
+			"room": "lobby",
+			"hotspot": "entrance",
+			"difficulty": 2,
+			"title": {
+				"en": "Brass dials",
+				"bn": "পেতলের ডায়াল"
+			},
+			"prompt": {
+				"en": "Three rings of letters set into the door frame. They are not a lock, or they were not built as one.",
+				"bn": "দরজার ফ্রেমে অক্ষরের তিনটে রিং। এরা তালা নয়, বা তালা হিসেবে বানানো হয়নি।"
+			},
+			"clue": {
+				"en": "The seal notice is stamped in the same three letters, top to bottom.",
+				"bn": "সিলের নোটিশে একই তিনটে অক্ষর উপর থেকে নিচে ছাপা।"
+			},
+			"hint": {
+				"en": "Read the vertical letters on the seal notice; set one letter per ring.",
+				"bn": "সিলের নোটিশে খাড়া অক্ষরগুলো পড়ো; প্রতিটা রিংয়ে একটা অক্ষর বসাও।"
+			},
+			"fail": {
+				"en": "The rings turn freely. Something on the other side of the door turns with them.",
+				"bn": "রিংগুলো অবাধে ঘোরে। দরজার ওপাশে কিছু একটা তাদের সাথে ঘোরে।"
+			},
+			"config": {
+				"rings": 3,
+				"alphabet": [
+					"A",
+					"B",
+					"C",
+					"D",
+					"E",
+					"F",
+					"S",
+					"T"
+				],
+				"solution": [
+					"S",
+					"E",
+					"T"
+				]
+			},
+			"reward": {
+				"evidence": [
+					"seal_letters"
+				],
+				"flag": "dials_set"
+			}
+		},
+		{
+			"id": "p_chronology",
+			"kind": "order",
+			"room": "archive",
+			"hotspot": "drawer",
+			"difficulty": 3,
+			"title": {
+				"en": "Incident timeline",
+				"bn": "ঘটনার সময়রেখা"
+			},
+			"prompt": {
+				"en": "Five incident cards, no dates printed. The archive wants them filed in the order they happened.",
+				"bn": "পাঁচটা ঘটনার কার্ড, তারিখ ছাপা নেই। আর্কাইভ চায় ঘটার ক্রমে সাজাতে।"
+			},
+			"clue": {
+				"en": "Each card mentions a repair the next one references. Follow the repairs.",
+				"bn": "প্রতিটা কার্ডে একটা মেরামতের কথা আছে যা পরের কার্ডে উল্লেখ। মেরামতগুলো অনুসরণ করো।"
+			},
+			"hint": {
+				"en": "The boiler is replaced last. Start from the card that mentions the original gas lighting.",
+				"bn": "বয়লার সবার শেষে বদলানো হয়। যে কার্ডে আসল গ্যাসবাতির কথা আছে সেখান থেকে শুরু করো।"
+			},
+			"fail": {
+				"en": "The cards refuse the order. One of them has your handwriting on the back.",
+				"bn": "কার্ডগুলো ক্রম মানে না। একটার পিছনে তোমার হাতের লেখা।"
+			},
+			"config": {
+				"items": [
+					{
+						"id": "c1",
+						"text": {
+							"en": "Gas lighting removed",
+							"bn": "গ্যাসবাতি সরানো"
+						}
+					},
+					{
+						"id": "c2",
+						"text": {
+							"en": "Ring main installed",
+							"bn": "রিং মেইন বসানো"
+						}
+					},
+					{
+						"id": "c3",
+						"text": {
+							"en": "Lift motor replaced",
+							"bn": "লিফট মোটর বদলানো"
+						}
+					},
+					{
+						"id": "c4",
+						"text": {
+							"en": "Flat 4A sealed",
+							"bn": "ফ্ল্যাট ৪এ সিলমোহর"
+						}
+					},
+					{
+						"id": "c5",
+						"text": {
+							"en": "Boiler replaced",
+							"bn": "বয়লার বদলানো"
+						}
+					}
+				],
+				"solution": [
+					"c1",
+					"c2",
+					"c3",
+					"c4",
+					"c5"
+				]
+			},
+			"reward": {
+				"evidence": [
+					"caretaker_lineage"
+				],
+				"flag": "timeline_filed"
+			}
+		},
+		{
+			"id": "p_object_place_4a",
+			"kind": "slots",
+			"room": "sealed_4a",
+			"hotspot": "table",
+			"difficulty": 2,
+			"title": {
+				"en": "The table setting",
+				"bn": "টেবিলের সাজ"
+			},
+			"prompt": {
+				"en": "Four outlines worn into the dust: a cup, a key, a photograph, a ring. The flat has been sealed for years and the dust is undisturbed.",
+				"bn": "ধুলোয় চারটে ছাপ: একটা কাপ, চাবি, ছবি, আংটি। ফ্ল্যাট বছর ধরে সিলমোহর, ধুলো অছোঁয়া।"
+			},
+			"clue": {
+				"en": "The outlines are the exact size of the objects in the drawer. Something was taken and put back wrong.",
+				"bn": "ছাপগুলোর মাপ ড্রয়ারের জিনিসের সাথে হুবহু মেলে। কিছু একটা সরিয়ে ভুল জায়গায় ফেরানো হয়েছে।"
+			},
+			"hint": {
+				"en": "Every outline matches one object. Place each one where its shape fits.",
+				"bn": "প্রতিটা ছাপ একটা জিনিসের সাথে মেলে। যার আকারে যেটা বসে, সেটা там রাখো।"
+			},
+			"fail": {
+				"en": "The dust does not take the object. It has already been disturbed here.",
+				"bn": "ধুলো জিনিসটা নেয় না। এখানে আগেই কিছু সরানো হয়েছে।"
+			},
+			"config": {
+				"sockets": [
+					{
+						"id": "cup",
+						"label": {
+							"en": "Cup outline",
+							"bn": "কাপের ছাপ"
+						},
+						"accepts": [
+							"cup_4a"
+						]
+					},
+					{
+						"id": "key",
+						"label": {
+							"en": "Key outline",
+							"bn": "চাবির ছাপ"
+						},
+						"accepts": [
+							"key_4a"
+						]
+					},
+					{
+						"id": "photo",
+						"label": {
+							"en": "Photograph outline",
+							"bn": "ছবির ছাপ"
+						},
+						"accepts": [
+							"photo_4a"
+						]
+					},
+					{
+						"id": "ring",
+						"label": {
+							"en": "Ring outline",
+							"bn": "আংটির ছাপ"
+						},
+						"accepts": [
+							"ring_4a"
+						]
+					}
+				],
+				"sources": [
+					"inventory"
+				],
+				"available_labels": {
+					"cup_4a": {
+						"en": "Chipped cup",
+						"bn": "কাটা কাপ"
+					},
+					"key_4a": {
+						"en": "Door key, 4A",
+						"bn": "দরজার চাবি, ৪এ"
+					},
+					"photo_4a": {
+						"en": "Photograph, water damaged",
+						"bn": "ছবি, জলে নষ্ট"
+					},
+					"ring_4a": {
+						"en": "Plain ring",
+						"bn": "সাদামাটা আংটি"
+					}
+				}
+			},
+			"reward": {
+				"evidence": [
+					"table_setting"
+				],
+				"flag": "table_restored"
+			}
+		},
+		{
+			"id": "p_hidden_compartment",
+			"kind": "observe",
+			"room": "corridor",
+			"hotspot": "service_door",
+			"difficulty": 2,
+			"title": {
+				"en": "Service panel",
+				"bn": "সার্ভিস প্যানেল"
+			},
+			"prompt": {
+				"en": "Four screws hold the access plate. One of them has been turned recently — the paint around it is broken.",
+				"bn": "চারটে স্ক্রু প্লেটটা ধরে আছে। একটার রং সদ্য ভাঙা — সম্প্রতি ঘোরানো হয়েছে।"
+			},
+			"clue": {
+				"en": "Fresh scratches in old paint. Look for the screw that does not match its neighbours.",
+				"bn": "পুরনো রঙে নতুন দাগ। যে স্ক্রুটা পাশেরগুলোর সাথে মেলে না, সেটা খোঁজো।"
+			},
+			"hint": {
+				"en": "The loose screw is on the right-hand edge, slightly higher than the others.",
+				"bn": "আলগা স্ক্রুটা ডান দিকের কিনারায়, অন্যগুলোর চেয়ে একটু উপরে।"
+			},
+			"fail": {
+				"en": "The plate is cold. Somewhere behind it, the pipes knock twice.",
+				"bn": "প্লেটটা ঠান্ডা। এর পিছনে কোথাও পাইপ দুবার ঠোকে।"
+			},
+			"config": {
+				"image": "res://assets/textures/rooms/corridor.png",
+				"regions": [
+					{
+						"id": "top_left",
+						"rect": [
+							0.055,
+							0.575,
+							0.045,
+							0.045
+						],
+						"label": {
+							"en": "Top left screw",
+							"bn": "উপরের বাঁ স্ক্রু"
+						}
+					},
+					{
+						"id": "top_right",
+						"rect": [
+							0.895,
+							0.545,
+							0.045,
+							0.045
+						],
+						"label": {
+							"en": "Top right screw",
+							"bn": "উপরের ডান স্ক্রু"
+						},
+						"correct": true
+					},
+					{
+						"id": "low_left",
+						"rect": [
+							0.055,
+							0.855,
+							0.045,
+							0.045
+						],
+						"label": {
+							"en": "Lower left screw",
+							"bn": "নিচের বাঁ স্ক্রু"
+						}
+					},
+					{
+						"id": "low_right",
+						"rect": [
+							0.895,
+							0.855,
+							0.045,
+							0.045
+						],
+						"label": {
+							"en": "Lower right screw",
+							"bn": "নিচের ডান স্ক্রু"
+						}
+					},
+					{
+						"id": "hinge",
+						"rect": [
+							0.402,
+							0.64,
+							0.05,
+							0.12
+						],
+						"label": {
+							"en": "Hinge",
+							"bn": "হিঞ্জ"
+						}
+					}
+				],
+				"required": 1
+			},
+			"reward": {
+				"item": "key_4a",
+				"evidence": [
+					"corridor_plate"
+				],
+				"flag": "compartment_found"
+			}
+		},
+		{
+			"id": "p_phone_extension",
+			"kind": "sequence",
+			"room": "neighbor",
+			"hotspot": "phone",
+			"difficulty": 2,
+			"title": {
+				"en": "Extension dial",
+				"bn": "এক্সটেনশন ডায়াল"
+			},
+			"prompt": {
+				"en": "The flat phone has four buttons that work and no dial tone. The internal exchange is still live.",
+				"bn": "ফ্ল্যাটের ফোনে চারটে বোতাম চলে, ডায়াল টোন নেই। ভেতরের এক্সচেঞ্জ এখনও চালু।"
+			},
+			"clue": {
+				"en": "The voicemail from 4A was left from extension 404.",
+				"bn": "৪এ-এর ভয়েসমেইল এসেছিল এক্সটেনশন ৪০৪ থেকে।"
+			},
+			"hint": {
+				"en": "Three digits, and you have heard them spoken in the voicemail.",
+				"bn": "তিন অঙ্ক, আর ভয়েসমেইলে সেগুলো শুনেছ।"
+			},
+			"fail": {
+				"en": "The line clicks to a recording of your own breathing.",
+				"bn": "লাইন ক্লিক করে তোমার নিজের শ্বাসের রেকর্ডিংয়ে যায়।"
+			},
+			"generator": {
+				"type": "digits",
+				"length": 3,
+				"from_clock": "04:04"
+			},
+			"reward": {
+				"evidence": [
+					"extension_4a"
+				],
+				"flag": "extension_dialed"
+			}
+		},
+		{
+			"id": "p_mirror_observe",
+			"kind": "observe",
+			"room": "bathroom",
+			"hotspot": "mirror",
+			"difficulty": 2,
+			"title": {
+				"en": "The reflection",
+				"bn": "প্রতিচ্ছবি"
+			},
+			"prompt": {
+				"en": "The bathroom behind you is almost right. Three things in the reflection are not in the room.",
+				"bn": "তোমার পিছনের বাথরুমটা প্রায় ঠিক। প্রতিচ্ছবিতে তিনটে জিনিস ঘরে নেই।"
+			},
+			"clue": {
+				"en": "Compare the mirror to the room: the towel, the door, the light above the sink.",
+				"bn": "আয়নাকে ঘরের সাথে মেলাও: তোয়ালে, দরজা, বেসিনের উপরের আলো।"
+			},
+			"hint": {
+				"en": "Look at the top of the frame, the far wall and the lower left corner.",
+				"bn": "ফ্রেমের উপরে, দূরের দেয়ালে আর নিচের বাঁ কোণে দেখো।"
+			},
+			"fail": {
+				"en": "The reflection is perfect. It was not a moment ago.",
+				"bn": "প্রতিচ্ছবিটা নিখুঁত। এক মুহূর্ত আগেও ছিল না।"
+			},
+			"config": {
+				"image": "res://assets/textures/rooms/bathroom.png",
+				"regions": [
+					{
+						"id": "towel",
+						"rect": [
+							0.7,
+							0.18,
+							0.09,
+							0.12
+						],
+						"label": {
+							"en": "A towel that is not hanging",
+							"bn": "একটা তোয়ালে যা ঝুলছে না"
+						},
+						"correct": true
+					},
+					{
+						"id": "door",
+						"rect": [
+							0.64,
+							0.32,
+							0.07,
+							0.18
+						],
+						"label": {
+							"en": "A door where the wall is",
+							"bn": "যেখানে দেয়াল, সেখানে একটা দরজা"
+						},
+						"correct": true
+					},
+					{
+						"id": "ceiling",
+						"rect": [
+							0.3,
+							0.075,
+							0.1,
+							0.07
+						],
+						"label": {
+							"en": "A light that was removed",
+							"bn": "একটা আলো যা সরানো হয়েছে"
+						},
+						"correct": true
+					},
+					{
+						"id": "tap",
+						"rect": [
+							0.455,
+							0.555,
+							0.06,
+							0.1
+						],
+						"label": {
+							"en": "The tap",
+							"bn": "কল"
+						}
+					},
+					{
+						"id": "tub",
+						"rect": [
+							0.7,
+							0.64,
+							0.18,
+							0.16
+						],
+						"label": {
+							"en": "The tub",
+							"bn": "বাথটাব"
+						}
+					}
+				],
+				"required": 3
+			},
+			"reward": {
+				"evidence": [
+					"mirror_difference"
+				],
+				"flag": "mirror_compared",
+				"psych": 6.0
+			}
+		},
+		{
+			"id": "p_key_ident",
+			"kind": "slots",
+			"room": "lift",
+			"hotspot": "panel",
+			"difficulty": 2,
+			"title": {
+				"en": "Service key",
+				"bn": "সার্ভিস চাবি"
+			},
+			"prompt": {
+				"en": "The lift's service lock takes a square-shanked key. Three keys on the ring look almost identical.",
+				"bn": "লিফটের সার্ভিস তালায় চৌকো কান্ডের চাবি লাগে। রিংয়ে তিনটে চাবি প্রায় একরকম।"
+			},
+			"clue": {
+				"en": "The brass key is stamped LIFT. The other two are stamped 4B and BOILER.",
+				"bn": "পেতলের চাবিতে LIFT লেখা। বাকি দুটোয় 4B আর BOILER।"
+			},
+			"hint": {
+				"en": "Read the stamp on each key before you try it.",
+				"bn": "চেষ্টা করার আগে প্রতিটা চাবির গায়ের লেখা পড়ো।"
+			},
+			"fail": {
+				"en": "The key turns a quarter and stops. The lift answers from a floor below the basement.",
+				"bn": "চাবিটা এক চতুর্থাংশ ঘোরে থেমে যায়। লিফট বেসমেন্টেরও নিচের তলা থেকে সাড়া দেয়।"
+			},
+			"config": {
+				"sockets": [
+					{
+						"id": "service",
+						"label": {
+							"en": "SERVICE LOCK",
+							"bn": "সার্ভিস লক"
+						},
+						"accepts": [
+							"brass_key"
+						]
+					}
+				],
+				"sources": [
+					"inventory"
+				]
+			},
+			"reward": {
+				"flag": "lift_service_opened",
+				"evidence": [
+					"lift_service_log"
+				]
+			}
+		},
+		{
+			"id": "p_clock_pattern",
+			"kind": "toggles",
+			"room": "corridor",
+			"hotspot": "clock",
+			"difficulty": 3,
+			"title": {
+				"en": "Chiming clock",
+				"bn": "ঘণ্টা বাজানো ঘড়ি"
+			},
+			"prompt": {
+				"en": "Six brass hammers. The clock strikes a pattern that is not an hour.",
+				"bn": "ছয়টা পেতলের হাতুড়ি। ঘড়িটা এমন ছন্দে বাজে যা কোনো ঘণ্টা নয়।"
+			},
+			"clue": {
+				"en": "The pattern is the same as the landing lights: on, off, on, on, off, on.",
+				"bn": "ছন্দটা ল্যান্ডিংয়ের আলোর মতোই: জ্বল, নেভ, জ্বল, জ্বল, নেভ, জ্বল।"
+			},
+			"hint": {
+				"en": "Six hammers, three should stay still. Match the landing lights.",
+				"bn": "ছয়টা হাতুড়ি, তিনটে স্থির থাকবে। ল্যান্ডিংয়ের আলোর সাথে মেলাও।"
+			},
+			"fail": {
+				"en": "The clock strikes thirteen and stops.",
+				"bn": "ঘড়িটা তেরোবার বাজে থেমে যায়।"
+			},
+			"config": {
+				"count": 6,
+				"labels": [
+					{
+						"en": "I",
+						"bn": "I"
+					},
+					{
+						"en": "II",
+						"bn": "II"
+					},
+					{
+						"en": "III",
+						"bn": "III"
+					},
+					{
+						"en": "IV",
+						"bn": "IV"
+					},
+					{
+						"en": "V",
+						"bn": "V"
+					},
+					{
+						"en": "VI",
+						"bn": "VI"
+					}
+				],
+				"solution": [
+					0,
+					2,
+					3,
+					5
+				]
+			},
+			"reward": {
+				"evidence": [
+					"clock_pattern"
+				],
+				"flag": "clock_understood",
+				"psych": 4.0
+			}
+		}
+	]
+}

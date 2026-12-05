@@ -25,6 +25,7 @@ const DEFAULTS := {
 	"reduce_flashing": false,
 	"horror_intensity": 0.7,
 	"show_hotspots": true,
+	"puzzle_hints": true,
 	"custom_cursor": true,
 }
 

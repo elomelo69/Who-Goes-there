@@ -13,6 +13,8 @@ const ITEM_SCENE := preload("res://scenes/game/item_inspector.tscn")
 const TASKS_OVERLAY := preload("res://scripts/game/tasks_overlay.gd")
 const CCTV_OVERLAY := preload("res://scripts/game/cctv_overlay.gd")
 const EVIDENCE_OVERLAY := preload("res://scripts/game/evidence_overlay.gd")
+const PUZZLE_OVERLAY := preload("res://scripts/game/puzzle_overlay.gd")
+const SEQUENCE_OVERLAY := preload("res://scripts/game/sequence_overlay.gd")
 
 @onready var room_view: RoomView = $RoomView
 @onready var hud: GameHUD = $Interface/HUD
@@ -32,6 +34,10 @@ var _inspector: Control
 var _tasks: Control
 var _cctv: Control
 var _evidence: Control
+var _puzzle: Control
+var _sequence: Control
+var _dark_time: float = 0.0
+var _ignore_timer: Timer
 var _last_encounter: float = -100.0
 var _navigating: bool = false
 var _ending_started: bool = false
@@ -126,6 +132,7 @@ func _build_fx() -> void:
 
 
 func _connect_signals() -> void:
+	EvidenceManager.evidence_collected.connect(_on_evidence_collected)
 	Narrative.node_entered.connect(_on_node_entered)
 	Narrative.conversation_closed.connect(_close_dialogue)
 	Narrative.ending_reached.connect(_on_ending_reached)
@@ -165,6 +172,8 @@ func _connect_signals() -> void:
 
 func _display_room(room_id: String) -> void:
 	var data: Dictionary = _rooms.get(room_id, {})
+	if GameState.visited_rooms.has(room_id):
+		EntityController.record("room_revisit")
 	if data.is_empty():
 		push_error("GameController: unknown room '%s'" % room_id)
 		if room_id != "bedroom" and _rooms.has("bedroom"):
@@ -349,11 +358,24 @@ func _on_action_requested(action: Dictionary) -> void:
 	match kind:
 		"inspect":
 			var node_id := str(action.get("node", ""))
+			# A physical mechanism in front of the text. If one is authored and
+			# not yet solved, the object is worked first; the narrative still
+			# follows either way so a puzzle can never bury the story.
+			if action.has("puzzle") and not PuzzleEngine.is_solved(str(action["puzzle"])):
+				_open_puzzle(str(action["puzzle"]), node_id)
+				return
+			if action.has("sequence") and not HorrorSequences.completed(str(action["sequence"])):
+				_open_sequence(str(action["sequence"]), node_id)
+				return
 			if Narrative.has_story_node(node_id):
 				Narrative.enter_node(node_id)
 			else:
 				push_error("GameController: hotspot points at missing node '%s'" % node_id)
 				Audio.play_ui_preset("error")
+		"puzzle":
+			_open_puzzle(str(action.get("puzzle", "")), str(action.get("node", "")))
+		"sequence":
+			_open_sequence(str(action.get("sequence", "")), str(action.get("node", "")))
 		"go":
 			_navigate(str(action.get("room", "")), str(action.get("set_flag", "")))
 		"phone":
@@ -594,6 +616,17 @@ func _on_entity_appeared(_guise: Dictionary, room_id: String, node_id: String) -
 		return
 	room_view.show_entity(EntityController.guise_name(), node_id)
 	Audio.play_sfx("res://assets/audio/ambience/entity_breath.wav", -15.0, 0.05, false)
+	# Looking away from a manifestation is a choice the entity remembers.
+	if _ignore_timer == null:
+		_ignore_timer = Timer.new()
+		_ignore_timer.one_shot = true
+		_ignore_timer.wait_time = 9.0
+		add_child(_ignore_timer)
+		_ignore_timer.timeout.connect(func() -> void:
+			if EntityController.is_active():
+				EntityController.record("ignored")
+		)
+	_ignore_timer.start()
 
 
 func _on_entity_withdrew() -> void:
@@ -602,6 +635,8 @@ func _on_entity_withdrew() -> void:
 
 func _on_entity_clicked(node_id: String) -> void:
 	# Looking directly at the thing is the only reliable way to make it leave.
+	if _ignore_timer:
+		_ignore_timer.stop()
 	PsychologicalSystem.anchor(10.0)
 	if Narrative.has_story_node(node_id):
 		Narrative.enter_node(node_id)
@@ -616,7 +651,12 @@ func _on_world_event(_event_id: String, consequence: Dictionary) -> void:
 		room_view.show_entity(EntityController.guise_name(), EntityController.active_node())
 
 
+func _on_evidence_collected(_entry: Dictionary) -> void:
+	EntityController.record("evidence")
+
+
 func _on_task_completed(task: Dictionary) -> void:
+	EntityController.record("duty")
 	var title := Loc.resolve(task.get("title", ""), "")
 	hud.show_toast(Loc.t("tasks.completed") % title)
 	hud.set_task_progress(ShiftTasks.required_completed_count(), ShiftTasks.required_total())
@@ -731,9 +771,66 @@ func _open_evidence() -> void:
 	)
 
 
+## Puzzles and sequences live in the same overlay layer as the phone and the
+## board, and both hand the story back when they close.
+func _open_puzzle(puzzle_id: String, node_id: String = "") -> void:
+	if puzzle_id.is_empty() or not PuzzleEngine.has_puzzle(puzzle_id):
+		Audio.play_ui_preset("error")
+		return
+	if _puzzle and is_instance_valid(_puzzle):
+		return
+	var entry: Dictionary = PuzzleEngine.get_puzzle(puzzle_id)
+	PuzzleEngine.mark_opened(puzzle_id)
+	_puzzle = PUZZLE_OVERLAY.new()
+	_puzzle.configure(puzzle_id)
+	overlay_layer.add_child(_puzzle)
+	UIKit.fill(_puzzle)
+	HorrorDirector.set_context("task")
+	_puzzle.solved.connect(func(id: String, _reward: Dictionary) -> void:
+		var title := Loc.resolve(PuzzleEngine.get_puzzle(id).get("title", ""), id)
+		hud.show_toast(Loc.t("sys.puzzle_solved") % title)
+		Audio.play_sfx("res://assets/audio/sfx/task_chime.wav", -13.0, 0.0, false)
+		if _rooms.has(_current_room):
+			room_view.apply_environment(EnvironmentController.room_state(_current_room))
+	)
+	_puzzle.closed.connect(func() -> void:
+		_puzzle = null
+		HorrorDirector.set_context("exploration")
+		if not node_id.is_empty() and Narrative.has_story_node(node_id):
+			Narrative.enter_node(node_id)
+	)
+	Audio.play_sfx(str(entry.get("sfx", "res://assets/audio/sfx/door_creak.wav")), -20.0, 0.0, false)
+
+
+func _open_sequence(sequence_id: String, node_id: String = "") -> void:
+	if sequence_id.is_empty() or HorrorSequences.get_sequence(sequence_id).is_empty():
+		Audio.play_ui_preset("error")
+		return
+	if _sequence and is_instance_valid(_sequence):
+		return
+	if not HorrorSequences.start(sequence_id):
+		if not node_id.is_empty() and Narrative.has_story_node(node_id):
+			Narrative.enter_node(node_id)
+		return
+	_sequence = SEQUENCE_OVERLAY.new()
+	_sequence.configure(sequence_id)
+	overlay_layer.add_child(_sequence)
+	UIKit.fill(_sequence)
+	HorrorDirector.set_context("task")
+	EntityController.record("observed")
+	_sequence.closed.connect(func() -> void:
+		_sequence = null
+		HorrorDirector.set_context("exploration")
+		if not node_id.is_empty() and Narrative.has_story_node(node_id):
+			Narrative.enter_node(node_id)
+	)
+	Audio.stop_ambience(0.6)
+
+
 func _open_cctv() -> void:
 	if _cctv and is_instance_valid(_cctv):
 		return
+	EntityController.record("cctv")
 	_cctv = CCTV_OVERLAY.new()
 	overlay_layer.add_child(_cctv)
 	UIKit.fill(_cctv)
@@ -819,5 +916,24 @@ func _process(delta: float) -> void:
 		return
 	GameState.playtime += delta
 	if _is_caretaker_chapter() and HorrorDirector.is_active():
+		_track_darkness(delta)
 		HorrorDirector.simulate(delta)
 		EntityController.tick(delta)
+
+
+## The entity learns how long you spend in the dark. Batched to whole seconds so
+## the counter stays small in a save file and does not churn every frame.
+func _track_darkness(delta: float) -> void:
+	if _flashlight or _is_room_lit():
+		_dark_time = 0.0
+		return
+	_dark_time += delta
+	if _dark_time >= 1.0:
+		EntityController.record("dark", _dark_time)
+		_dark_time = 0.0
+
+
+func _is_room_lit() -> bool:
+	if _rooms.is_empty() or not _rooms.has(_current_room):
+		return true
+	return float(EnvironmentController.get_value(_current_room, "light", 1.0)) > 0.45

@@ -1,4 +1,4 @@
-# DEVELOPMENT LOG — Phases 1–3
+# DEVELOPMENT LOG — Phases 1–6
 
 **Project:** WHO GOES THERE?
 **Phases:** 1 — Game Foundation; 2 — The Stairwell
@@ -380,3 +380,53 @@ The feed is now a shader (`cctv_feed.gdshader`): chromatic bleed, grain and hori
 - Screenshots were inspected by the agent, not by a human art director, and they are not a human visual review.
 - The room art is procedural illustration with real texture and lighting, not photographic realism. It is a large step from flat vector plates, not a replacement for hand-painted production art.
 - Bengali text is machine-authored and still needs a native review.
+
+
+---
+
+## Phase 6 — Advanced Interactive Horror Systems
+
+**Branch:** `phase-6/interactive-horror` (from `phase-5/cinematic-immersion`, `main` untouched)
+**Version:** 0.6.0
+**Date:** 5 December 2026
+**Engine:** Godot 4.7.2 stable, GDScript, GL Compatibility
+
+### Starting point
+
+Phase 5 closed at 1,728 checks and 0 failures on the cinematic-immersion branch. Phase 6 began by re-running that suite to confirm the baseline, then audited the interaction layer: narrative nodes were rich, but environmental interaction was still mostly "click hotspot, read prose, choose a line". Hyphothesis: attach mechanisms to hotspots that already exist, so art alignment survives and the story never depends on a puzzle.
+
+### What was built
+
+- **Four new autoloads** registered after `EvidenceManager`: `PuzzleEngine`, `ElectricalSystem`, `MimicSystem`, `HorrorSequences`.
+- **Authored content**: 14 puzzles, 8 circuits + anomaly, 4 residents, 5 sequences, 3 item combinations, 25 new evidence records and 6 conclusions, 3 new duties.
+- **New UI**: `puzzle_overlay.gd` (~900 lines, eight widgets), `observe_panel.gd` (normalized-region clicking on a real plate), `sequence_overlay.gd`, and a rebuilt `evidence_overlay.gd` with Records/Residents/Conclusions tabs and connect-two-records.
+- **Wiring**: `game_controller.gd` routes `puzzle`/`sequence` actions, feeds telemetry (darkness, revisits, CCTV, evidence, duties), and runs an ignore timer; `game_state.gd` serializes four new state dictionaries; `item_inspector.gd` gained combining and rotation; settings gained a hints toggle.
+- **Integration**: nineteen existing hotspots in `data/rooms/rooms.json` gained a `puzzle` or `sequence` key, keeping their original `inspect`/`go` behaviour and node targets.
+
+### Design decisions worth recording
+
+1. **Rewards, not gates.** A puzzle-gated hotspot opens the mechanism first; closing it unsolved still enters the narrative node. Solving is what yields evidence, items, flags and duties. This makes a soft-lock structurally impossible without weakening the interaction.
+2. **The building starts compliant.** Default circuit load was authored at 30A against a 32A board; the sealed 9A ring cannot come up until something is shed. QA caught the first draft, which started at 35A — an immediately-overloaded building. The archive lighting became the spare load.
+3. **Breaker answers are judged on the board.** The first implementation trusted a client-supplied `{"valid": true}`. It now recomputes the circuit state server-side, and `ElectricalSystem.arrange()` provides the guaranteed-solvable configuration used by `answer_for()` and the QA suite.
+4. **Wrong accusations must be possible.** `can_conclude()` originally required contradictions, which only the impostor has — so an innocent could never be named and "meaningful consequences" were unreachable. It now requires two collected records for that resident, so a thin case can be wrong, costs composure, and can be revised.
+5. **Sequences cannot kill.** Every outcome's sanity delta is clamped so composure never reaches zero inside a sequence; the worst result is a near-collapse flag.
+6. **One observation beat was missing.** `seq_impossible_calls` shipped as narration → choice. QA's structural check required three steps, and the fix was content, not a relaxed assertion: an observation step over the neighbour's phone now precedes the decision.
+
+### Defects found and fixed during the phase
+
+- `puzzle_engine.gd` inferred a Variant from `answer_for()`; the project treats that warning as an error, so the autoload failed to compile until the type was explicit.
+- The distribution board started at 35A against a 32A capacity (see above).
+- The breaker puzzle could never be solved because `answer_for()` asked `can_balance()` while `_accepts()` demanded a client boolean; both now use the authored `require_on` set.
+- `plan_note` linked to `floor_plan`, an inventory item rather than an evidence record — the link validator caught it; it now points at `archive_ledger`.
+- `item_inspector.gd` referenced `page.wav`, which does not exist; it uses `lock_click.wav`.
+- One Bengali value (`puzzle.prompt_status`) was empty; the key was removed rather than shipping a blank string.
+- Observation regions were 37 px tall on a 1440×810 frame; they now carry a 44 px minimum.
+- Evidence overlay buttons rendered at 43 px and failed the touch-target audit; all interactive controls in the new overlays are 44 px.
+- A stray `log_bn` key and a duplicated "eleven breakers" line (there are eight) were cleaned up in the data.
+
+### Verification
+
+- Headless QA: **1,832 checks, 0 failures** (baseline 1,728 preserved; 104 new checks).
+- Rendered capture on the real GPU: **32/32 screenshots**, including seven new shots of the keypad, distribution board, mirror observation, document matching, sequence narration, sequence observation and sequence decision.
+- Performance probe: median **6.93 ms** (Phase 5: 7.03 ms) — no regression.
+- Windows export succeeded (`builds/windows/WhoGoesThere.exe`).

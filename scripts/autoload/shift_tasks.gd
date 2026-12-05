@@ -53,6 +53,25 @@ func get_task(task_id: String) -> Dictionary:
 	return _by_id.get(task_id, {})
 
 
+func has_task(task_id: String) -> bool:
+	return _by_id.has(task_id)
+
+
+## Tasks that are completed by a puzzle rather than by the duty sheet. The
+## puzzle engine asks for this when it applies a reward, and the QA suite uses
+## it to prove every puzzle-backed duty points at a real puzzle.
+func tasks_with_puzzle() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for task: Dictionary in _tasks:
+		if not str(task.get("puzzle", "")).is_empty():
+			out.append(task)
+	return out
+
+
+func puzzle_for_task(task_id: String) -> String:
+	return str(_by_id.get(task_id, {}).get("puzzle", ""))
+
+
 func completed() -> Array:
 	return (GameState.task_state as Dictionary).get("completed", [])
 
@@ -120,6 +139,7 @@ func progress() -> Dictionary:
 		"total": _tasks.size(),
 		"required": required_total(),
 		"required_remaining": required_remaining(),
+		"optional_done": completed().size() - required_completed_count(),
 	}
 
 

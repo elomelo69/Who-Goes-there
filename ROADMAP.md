@@ -180,3 +180,27 @@ Branch `phase-5/cinematic-immersion`, cut from the verified Phase 4.5 commit.
 - [x] Screenshots and Windows artifact produced by a successful CI run ([47378985975](https://github.com/elomelo69/Who-Goes-there/actions/runs/47378985975))
 - [ ] Human visual/audio review on real hardware
 - [ ] Native Bengali review and line-break tuning
+
+
+---
+
+## Phase 6 — Advanced Interactive Horror Systems ✅ (complete)
+
+Delivered on `phase-6/interactive-horror`:
+
+- [x] Data-driven puzzle engine: 14 puzzles, 8 interactive widget families, seeded generation, per-puzzle clues/hints/failures/rewards
+- [x] Puzzle state persisted in save files; every puzzle solvable from its seed (validated across eight seeds in the QA suite)
+- [x] Puzzles gate rewards, never story movement — closing a mechanism unsolved still continues the narrative
+- [x] Building electrical system: 8 circuits, 32A board, per-room power, emergency lighting, overload trips, spares, entity interference
+- [x] Inventory expansion: close-up inspection, rotation, item combining, contextual descriptions, invalid-combination feedback
+- [x] Intelligent entity director: telemetry (revisits, darkness, evidence, ignored disturbances, CCTV, duties, observations) feeding seeded behaviour selection
+- [x] Resident mimicry: one impostor per run, multiple investigation routes, wrong accusations with recoverable consequences
+- [x] Evidence journal rebuilt as an investigation system: categories, pairwise comparison, connections, 6 conclusions, resident profiles
+- [x] Caretaker duty expansion: 10 duties, 3 puzzle-backed, interruptions and entity-originated chores
+- [x] Five interactive horror sequences with observation and meaningful decisions; no outcome ends a run
+- [x] Existing chapters 1–5 wired to the new systems while preserving every route, ending, save field and locale key
+- [x] English/Bengali parity maintained (412 keys); hints, reduced flashing and horror intensity apply to the new systems
+- [x] 1,832-check headless QA suite, 0 failures; 32 rendered screenshots; Windows export
+- [x] Documentation updated across all six project documents
+
+**Not started:** Chapters 6–10. Their story content, rooms and endings remain unbuilt by design; Phase 6 supplies the reusable systems those chapters will use.

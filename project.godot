@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="WHO GOES THERE?"
 config/description="A first-person, fixed-camera psychological horror game. Night Shift at the building."
-config/version="0.5.0"
+config/version="0.6.0"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.015, 0.019, 0.024, 1)
@@ -42,6 +42,10 @@ ShiftTasks="*res://scripts/autoload/shift_tasks.gd"
 EvidenceManager="*res://scripts/autoload/evidence_manager.gd"
 CCTVSystem="*res://scripts/autoload/cctv_system.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
+ElectricalSystem="*res://scripts/autoload/electrical_system.gd"
+PuzzleEngine="*res://scripts/autoload/puzzle_engine.gd"
+MimicSystem="*res://scripts/autoload/mimic_system.gd"
+HorrorSequences="*res://scripts/autoload/horror_sequences.gd"
 Router="*res://scripts/autoload/scene_router.gd"
 
 [display]

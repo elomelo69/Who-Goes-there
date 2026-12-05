@@ -274,7 +274,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "kitchen_drawer"
+						"node": "kitchen_drawer",
+						"puzzle": "p_lock_kitchen"
 					}
 				},
 				{
@@ -356,7 +357,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "bathroom_mirror"
+						"node": "bathroom_mirror",
+						"puzzle": "p_mirror_observe"
 					}
 				},
 				{
@@ -384,7 +386,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "bathroom_tub"
+						"node": "bathroom_tub",
+						"sequence": "seq_mirror_room"
 					}
 				},
 				{
@@ -483,7 +486,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "corridor_clock"
+						"node": "corridor_clock",
+						"puzzle": "p_clock_pattern"
 					}
 				},
 				{
@@ -553,7 +557,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "corridor_service_door"
+						"node": "corridor_service_door",
+						"puzzle": "p_hidden_compartment"
 					}
 				}
 			],
@@ -903,7 +908,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch2_neighbor_tv"
+						"node": "ch2_neighbor_tv",
+						"sequence": "seq_impossible_calls"
 					}
 				},
 				{
@@ -945,7 +951,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch2_neighbor_phone"
+						"node": "ch2_neighbor_phone",
+						"puzzle": "p_phone_extension"
 					}
 				},
 				{
@@ -995,7 +1002,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch2_lift_panel"
+						"node": "ch2_lift_panel",
+						"puzzle": "p_key_ident"
 					}
 				},
 				{
@@ -1196,7 +1204,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch3_entrance"
+						"node": "ch3_entrance",
+						"puzzle": "p_symbol_dial"
 					}
 				},
 				{
@@ -1278,7 +1287,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch3_monitors"
+						"node": "ch3_monitors",
+						"sequence": "seq_behind_you"
 					}
 				},
 				{
@@ -1306,7 +1316,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch3_drawer"
+						"node": "ch3_drawer",
+						"puzzle": "p_security_terminal"
 					}
 				},
 				{
@@ -1495,7 +1506,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch3_boiler"
+						"node": "ch3_boiler",
+						"sequence": "seq_impossible_circuit"
 					}
 				},
 				{
@@ -1523,7 +1535,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch3_fuse"
+						"node": "ch3_fuse",
+						"puzzle": "p_fuse_plant"
 					}
 				},
 				{
@@ -1537,7 +1550,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch3_pipes"
+						"node": "ch3_pipes",
+						"puzzle": "p_breaker_balance"
 					}
 				},
 				{
@@ -1625,7 +1639,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch3_table"
+						"node": "ch3_table",
+						"puzzle": "p_object_place_4a"
 					}
 				},
 				{
@@ -1698,7 +1713,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch4_archive_shelves"
+						"node": "ch4_archive_shelves",
+						"sequence": "seq_name_in_records"
 					}
 				},
 				{
@@ -1712,7 +1728,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch4_archive_ledger"
+						"node": "ch4_archive_ledger",
+						"puzzle": "p_doc_match"
 					}
 				},
 				{
@@ -1726,7 +1743,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch4_archive_photos"
+						"node": "ch4_archive_photos",
+						"puzzle": "p_photo_rebuild"
 					}
 				},
 				{
@@ -1753,7 +1771,8 @@
 					],
 					"action": {
 						"type": "inspect",
-						"node": "ch4_archive_drawer"
+						"node": "ch4_archive_drawer",
+						"puzzle": "p_chronology"
 					}
 				},
 				{

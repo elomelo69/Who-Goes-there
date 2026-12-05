@@ -38,6 +38,7 @@ func _ready() -> void:
 	await _capture_chapters()
 	await _capture_rooms()
 	await _capture_overlays()
+	await _capture_interactive_horror()
 	await _capture_ending()
 	Audio.shutdown()
 	for tween: Tween in get_tree().get_processed_tweens():
@@ -135,6 +136,39 @@ func _capture_overlays() -> void:
 		await _shot("23_entity_manifestation", 0.0)
 		EntityController.withdraw()
 		entity_game.queue_free()
+		await get_tree().process_frame
+
+
+func _capture_interactive_horror() -> void:
+	var chapter := Narrative.get_chapter("chapter_3")
+	var start_room := str(chapter.get("start_room", "lobby"))
+
+	var puzzles := ["p_lock_kitchen", "p_breaker_balance", "p_mirror_observe", "p_doc_match"]
+	for i: int in puzzles.size():
+		var puzzle_id := str(puzzles[i])
+		var game := await _spawn_game("chapter_3", start_room)
+		if game == null:
+			continue
+		game.call("_open_puzzle", puzzle_id)
+		await get_tree().create_timer(1.0).timeout
+		await _shot("24_puzzle_%02d_%s" % [i + 1, puzzle_id], 0.0)
+		game.queue_free()
+		await get_tree().process_frame
+
+	var sequence_game := await _spawn_game("chapter_3", start_room)
+	if sequence_game != null:
+		sequence_game.call("_open_sequence", "seq_mirror_room")
+		await get_tree().create_timer(1.0).timeout
+		await _shot("25_sequence_narration", 0.0)
+		var overlay: Variant = sequence_game.get("_sequence")
+		if overlay != null and is_instance_valid(overlay):
+			overlay.call("_on_continue")
+			await get_tree().create_timer(0.8).timeout
+			await _shot("26_sequence_observe", 0.0)
+			overlay.call("_on_continue")
+			await get_tree().create_timer(0.8).timeout
+			await _shot("27_sequence_decision", 0.0)
+		sequence_game.queue_free()
 		await get_tree().process_frame
 
 

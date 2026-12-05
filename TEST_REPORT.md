@@ -1,8 +1,8 @@
-# TEST REPORT — Phases 1–5
+# TEST REPORT — Phases 1–6
 
-**Project:** WHO GOES THERE? 0.5.0
+**Project:** WHO GOES THERE? 0.6.0
 **Date:** 4 December 2026
-**Branch:** `phase-5/cinematic-immersion`
+**Branch:** `phase-6/interactive-horror`
 **Engine:** Godot 4.7.2 stable (Windows x86_64), GL Compatibility renderer
 **Environment:** local Windows 11 desktop — real GPU (Radeon RX 5500 XT), real display, real audio device
 **Commands:**
@@ -14,7 +14,9 @@ godot --path . --rendering-method gl_compatibility tests/perf.tscn
 python tools/validate_audio.py --root . --out artifacts/qa/audio.json
 ```
 
-**Result (Phase 5, local desktop):** exit code **0** — **1,728 checks, 0 failures**; **25/25 rendered screenshots** captured at 1440×810 on the real GPU; **54/54 audio files** pass the technical validator; Windows export succeeded. No leaked GPU textures, no `RenderingServer` shutdown errors, no ObjectDB warnings in the graphical run.
+**Result (Phase 6, local desktop):** exit code **0** — **1,832 checks, 0 failures**; **32/32 rendered screenshots** captured at 1440×810 on the real GPU; **54/54 audio files** pass the technical validator; Windows export succeeded. No leaked GPU textures, no `RenderingServer` shutdown errors, no ObjectDB warnings in the graphical run.
+
+**Result (Phase 5, historical):** exit code **0** — **1,728 checks, 0 failures**; **25/25 rendered screenshots** captured at 1440×810.
 
 **Result (Phase 4.5, historical):** exit code **0** — **1,709 checks, 0 failures**, plus **54/54 audio files** passing the asset validator and a clean headless boot smoke test. Phase 4's baseline was 1,532 checks.
 
@@ -203,3 +205,46 @@ The runner backs up and restores `slot_1.json`, `autosave.json` and `profile.jso
 **Changed expectations, stated openly:** the encounter-count assertion moved from `== 43` to `== 75` because the catalogue was deliberately expanded (a `>= 70` floor check was added alongside it), and the "at least 40 encounters" check became "at least 70". No other assertion was relaxed or removed.
 
 **What was not tested:** audio was never listened to; no human reviewed the screenshots; Android was not built or run on a device; pointer interaction was exercised through the capture harness and the QA suite, not by hand at several resolutions.
+
+
+---
+
+## Phase 6 additions
+
+### New suites and checks
+
+| Suite | Checks | What it proves |
+| --- | --- | --- |
+| `phase6 systems` | 104 | puzzle catalogue, solvability across eight seeds, seeded reproducibility, wrong-answer handling, hints, reward wiring, save/load of puzzle state, movement never gated |
+| ↳ electrical | (above) | capacity arithmetic, default load fits, overload trip and recovery, required-circuit balance, anomaly text, entity disturbance, spare consumption |
+| ↳ mimicry | (above) | impostor is a real resident, seeded and varied selection, suspicion counting, refusal below the evidence threshold, correct verdict, wrong verdict, revision |
+| ↳ conclusions | (above) | six conclusions with two real records each, uncollected records refused, link unlocks a conclusion once, unrelated pairs are a dead end |
+| ↳ sequences | (above) | five sequences, each with a real decision and complete outcome table, advance/decision flow, advance cannot skip a decision, no outcome can end a run |
+| ↳ entity | (above) | telemetry counters, normalised pressure, deterministic behaviour choice in a seed, behaviour applies |
+| ↳ duties | (above) | 10 duties, 5 required, 2 puzzle-backed and pointing at real puzzles |
+| ↳ overlays | (above) | puzzle overlays for keypad/observe/breaker and the sequence overlay instantiate, meet 44 px targets and block pointer input |
+| ↳ localisation | (above) | every `puzzle.*`, `evidence.*`, `mimic.*` and `sequence.*` key exists in Bengali |
+| `caretaker_systems` | updated | task count 10, evidence count 44 (deliberate expansion, previously 7 and 19) |
+| `localization` | updated | 412 keys in both locales, no empty values |
+| `chapters 4-5` | fixed | `plan_note` link now resolves to an evidence record |
+| `input and accessibility` | fixed | every interactive control in the new overlays is at least 44 px |
+
+### Rendered capture (real GPU, 1440×810)
+
+`CAPTURE SUMMARY: 32 shots, 0 failures` — Phase 5's 25 shots plus:
+
+- `24_puzzle_01_p_lock_kitchen` — keypad and clue frame
+- `24_puzzle_02_p_breaker_balance` — eight breakers, live load meter, 30A of 32A
+- `24_puzzle_03_p_mirror_observe` — normalized-region observation over the bathroom plate
+- `24_puzzle_04_p_doc_match` — document pairing
+- `25_sequence_narration`, `26_sequence_observe`, `27_sequence_decision` — the mirror sequence's three beats
+
+### Performance
+
+`PERF frames=426 mean=7.06ms median=6.93ms p95=7.55ms max=35.31ms (144.3 fps median)` — compared with Phase 5's median of 7.03 ms, inside noise. No orphaned nodes reported after the new overlays close.
+
+### Limitations
+
+- Puzzles are validated headlessly and through the overlays' construction, not through a scripted human click-through of every widget; the capture harness drives the sequence overlay only as far as its decision step.
+- Bengali puzzle text is authored and parity-checked but was not proofread by a native speaker in this phase.
+- The building's power state is per-circuit, not per-lamp; individual fixtures share their room's circuit.

@@ -81,12 +81,117 @@ func _ensure_state() -> void:
 		state["sightings"] = 0
 		state["behavior"] = "dormant"
 		state["behavior_timer"] = 0.0
+		state["telemetry"] = _empty_telemetry()
 	if str(state.get("guise", "")).is_empty():
 		state["guise"] = _guise_id(int(state.get("stage", 0)))
 	if not _behavior_by_id.has(str(state.get("behavior", "dormant"))):
 		state["behavior"] = "dormant"
 	if not state.has("behavior_timer"):
 		state["behavior_timer"] = 0.0
+	if typeof(state.get("telemetry", {})) != TYPE_DICTIONARY:
+		state["telemetry"] = _empty_telemetry()
+
+
+func _empty_telemetry() -> Dictionary:
+	return {
+		"room_revisits": 0,
+		"dark_seconds": 0.0,
+		"evidence_found": 0,
+		"ignored": 0,
+		"cctv_uses": 0,
+		"duties_done": 0,
+		"observed": 0,
+	}
+
+
+# ---------------------------------------------------------------------------
+# Behaviour telemetry
+# ---------------------------------------------------------------------------
+## The entity pays attention. These counters are what it has learned about how
+## this particular player moves through the building; choose_behavior() turns
+## them into a behaviour. Everything is serialized with the run, so loading a
+## save does not give the player a blank slate.
+
+func record(event: String, amount: float = 1.0) -> void:
+	_ensure_state()
+	var telemetry: Dictionary = GameState.entity_state.get("telemetry", _empty_telemetry())
+	match event:
+		"room_revisit":
+			telemetry["room_revisits"] = int(telemetry.get("room_revisits", 0)) + int(maxf(1.0, amount))
+		"dark":
+			telemetry["dark_seconds"] = float(telemetry.get("dark_seconds", 0.0)) + amount
+		"evidence":
+			telemetry["evidence_found"] = int(telemetry.get("evidence_found", 0)) + int(maxf(1.0, amount))
+		"ignored":
+			telemetry["ignored"] = int(telemetry.get("ignored", 0)) + int(maxf(1.0, amount))
+		"cctv":
+			telemetry["cctv_uses"] = int(telemetry.get("cctv_uses", 0)) + int(maxf(1.0, amount))
+		"duty":
+			telemetry["duties_done"] = int(telemetry.get("duties_done", 0)) + int(maxf(1.0, amount))
+		"observed":
+			telemetry["observed"] = int(telemetry.get("observed", 0)) + int(maxf(1.0, amount))
+		_:
+			pass
+	GameState.entity_state["telemetry"] = telemetry
+
+
+func telemetry() -> Dictionary:
+	_ensure_state()
+	return (GameState.entity_state.get("telemetry", {}) as Dictionary).duplicate(true)
+
+
+## A single 0..1 number describing how much the entity has learned. Used by the
+## horror director to decide whether a quiet stretch is earned or overdue.
+func pressure() -> float:
+	var t := telemetry()
+	var raw := 0.0
+	raw += minf(float(t.get("room_revisits", 0)) / 14.0, 1.0) * 0.20
+	raw += minf(float(t.get("dark_seconds", 0.0)) / 90.0, 1.0) * 0.22
+	raw += minf(float(t.get("evidence_found", 0)) / 8.0, 1.0) * 0.22
+	raw += minf(float(t.get("cctv_uses", 0)) / 6.0, 1.0) * 0.12
+	raw += minf(float(t.get("ignored", 0)) / 3.0, 1.0) * 0.14
+	raw += minf(float(t.get("duties_done", 0)) / 6.0, 1.0) * 0.10
+	return clampf(raw, 0.0, 1.0)
+
+
+## Choose the next behaviour from what the entity has learned. Deterministic in
+## the run seed so a seeded playthrough stays reproducible, and always returns a
+## behaviour that withdraws on its own (see tick()).
+func choose_behavior() -> String:
+	_ensure_state()
+	var t := telemetry()
+	var weights: Dictionary = {
+		"observing": 1.0,
+		"stalking": 0.6,
+		"mimicking": 0.5,
+		"manipulating": 0.5,
+		"manifesting": 0.3,
+	}
+	weights["stalking"] = float(weights["stalking"]) + minf(float(t.get("room_revisits", 0)) / 10.0, 1.0) * 1.6
+	weights["manifesting"] = float(weights["manifesting"]) + minf(float(t.get("dark_seconds", 0.0)) / 80.0, 1.0) * 1.4
+	weights["mimicking"] = float(weights["mimicking"]) + minf(float(t.get("evidence_found", 0)) / 6.0, 1.0) * 1.5
+	weights["manipulating"] = float(weights["manipulating"]) + minf(float(t.get("cctv_uses", 0)) / 5.0, 1.0) * 1.5
+	weights["observing"] = float(weights["observing"]) + (1.0 - minf(float(t.get("ignored", 0)) / 3.0, 1.0)) * 0.8
+	var rng := RandomNumberGenerator.new()
+	rng.seed = GameState.run_seed + int((GameState.entity_state as Dictionary).get("sightings", 0)) * 131 + int(pressure() * 1000.0)
+	var total := 0.0
+	for key: String in weights:
+		total += maxf(0.01, float(weights[key]))
+	var roll := rng.randf() * total
+	var running := 0.0
+	for key: String in weights:
+		running += maxf(0.01, float(weights[key]))
+		if roll <= running:
+			if _behavior_by_id.has(key):
+				return key
+	return "observing"
+
+
+## Apply the chosen behaviour, and remember that the entity acted.
+func act() -> String:
+	var next := choose_behavior()
+	set_behavior(next)
+	return next
 
 
 func reset() -> void:
@@ -99,6 +204,7 @@ func reset() -> void:
 		"sightings": 0,
 		"behavior": "dormant",
 		"behavior_timer": 0.0,
+		"telemetry": _empty_telemetry(),
 	}
 	withdrew.emit()
 
@@ -305,4 +411,6 @@ func status() -> Dictionary:
 		"room": active_room(),
 		"guise": str((GameState.entity_state as Dictionary).get("guise", "")),
 		"sightings": int((GameState.entity_state as Dictionary).get("sightings", 0)),
+		"pressure": pressure(),
+		"telemetry": telemetry(),
 	}

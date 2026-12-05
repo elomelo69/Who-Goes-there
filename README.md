@@ -5,12 +5,12 @@ A first-person, fixed-camera psychological and supernatural horror game for **Wi
 > 3:13 AM. Someone is knocking at your front door.
 > Your phone buzzes. The message is from your own number.
 
-**Phases 1–4** deliver five complete, playable chapters — **Someone at the Door**, **The Stairwell**, **Night Shift**, **The Resident Who Never Left** and **Behind the Sealed Door** — on top of a data-driven narrative engine, layered fixed-camera rooms, a behaviour-driven entity, a hidden psychological layer, an interactive eight-camera CCTV console, an audio system, save/load with integrity checks, English/Bengali localization and a 1,532-check automated headless test suite.
+**Phases 1–6** deliver five complete, playable chapters — **Someone at the Door**, **The Stairwell**, **Night Shift**, **The Resident Who Never Left** and **Behind the Sealed Door** — on top of a data-driven narrative engine, layered fixed-camera rooms, a behaviour-driven entity, a hidden psychological layer, an interactive eight-camera CCTV console, an audio system, save/load with integrity checks, English/Bengali localization, and — in Phase 6 — a data-driven environmental puzzle engine, a live building electrical system, a resident-mimicry investigation, connective evidence conclusions, an attention-driven entity director and five interactive horror sequences. The headless suite now runs 1,832 checks.
 
-- **Version:** 0.5.0
+- **Version:** 0.6.0
 - **Engine:** Godot 4.4.x (GL Compatibility renderer)
 - **Studio:** Studio Mire
-- **Branch:** `phase-advanced/horror-production`
+- **Branch:** `phase-6/interactive-horror`
 
 ---
 
@@ -318,3 +318,55 @@ No signing material, credentials or local paths are stored in the repository. Ou
 - No Windows/Android binaries are committed, and no device export was produced in the build environment.
 - Bengali text is complete but has not been reviewed by a native speaker; the new chapters need the same review as earlier content.
 - The exit-time ObjectDB warning in headless runs comes from cached theme resources being released at shutdown; it does not affect gameplay.
+
+
+---
+
+## Phase 6 — Advanced interactive horror
+
+**Version 0.6.0** turns the five chapters from prose-with-hotspots into an investigation you can hold in your hands. Every mandatory lock is a physical mechanism, every supernatural encounter is something you observe and decide inside, and the entity now learns from how you play.
+
+### Puzzle engine
+
+`scripts/autoload/puzzle_engine.gd` + `data/puzzles/puzzles.json` — 14 authored puzzles across 8 widget families:
+
+| Kind | Where | What the player does |
+| --- | --- | --- |
+| `sequence` | kitchen drawer, security terminal, neighbour's phone | type a combination found in the world (keypad with per-keypress feedback) |
+| `dial` | lobby entrance | rotate three symbol rings to the seal letters |
+| `toggles` | corridor clock | set the impossible clock to the time the building keeps |
+| `order` | archive photographs, archive drawer | rebuild a physical order (drag or arrow keys) |
+| `pairs` | archive ledger | match nine document pairs |
+| `slots` | plant room fuse, sealed 4A table, lift service panel | fit physical objects into the right sockets |
+| `observe` | corridor service door, bathroom mirror | click the details inside a rendered plate |
+| `breaker` | plant room distribution board | run the sealed ring under a 32A limit |
+
+Solutions are generated from `GameState.run_seed` and stored in `GameState.puzzle_state`, so a seed reproduces a run exactly and a save preserves the lock you already opened. Every puzzle has an authored clue, hint, failure line and reward; nothing is revealed automatically. Puzzles gate **rewards**, never story movement: closing a mechanism unsolved still lets the narrative continue.
+
+### Electrical system
+
+`scripts/autoload/electrical_system.gd` + `data/electrical/circuits.json` — eight real circuits, a 32A board, two spare fuses, room-level power, emergency lighting and a parasitic 4A ring that draws current although the flat has been sealed for eleven years. The building starts at 30A; powering the sealed ring needs load shed first, and an overload trips the whole board (recoverable with `reset_board`). The entity can pull a circuit during high-pressure moments.
+
+### Resident mimicry
+
+`data/residents/residents.json` + `scripts/autoload/mimic_system.gd` — one of four residents is not who the records say. Only the impostor accumulates contradictions, but any resident with two collected records can be named, so a bad call is possible; a wrong verdict costs composure and can be revised. Names, flat numbers, photographs, phone bills, testimony and the tenant register all feed the decision.
+
+### Evidence journal
+
+44 records, 6 categories and 6 conclusions. Records can be compared pairwise and linked; a correct link writes a conclusion, sets a flag, and unlocks later interactions. The journal never hands over a puzzle answer.
+
+### Entity director
+
+Telemetry — revisits, time in darkness, evidence found, ignored disturbances, CCTV use, duties completed, observations — feeds a weighted, seeded behaviour choice (observing → stalking → mimicking → manipulating → manifesting). It stalks where you linger, manipulates what you just touched, and withdraws after intense contact. There are no unavoidable deaths.
+
+### Interactive sequences
+
+Five self-contained sequences (`data/horror/sequences.json`), each narration → observation → decision with three or fewer authored outcomes: something standing behind you in a CCTV recording, a call from a flat that does not exist, the room on the other side of the mirror, an impossible circuit in the plant room, and the building's records carrying your own name from decades earlier. No outcome can end a run.
+
+### Duties
+
+Three new duties join the shift sheet (balance the board, identify the resident, inspect the sealed flat), and puzzle rewards complete real duties rather than awarding abstract points.
+
+### Accessibility
+
+Puzzle overlays are keyboard- and mouse-driven, every interactive control is at least 44 px, hints are opt-in (`settings.hints`), and reduced-flashing and horror-intensity settings apply to the new sequences as well. Puzzle state, electrical state, mimic verdicts, sequence outcomes and conclusions all serialize with the save.

@@ -119,6 +119,7 @@ func _run_all() -> void:
 	_test_seeded_playthroughs()
 	_test_paranormal_fairness()
 	_test_phase5_presentation()
+	await _test_phase6_systems()
 
 
 # ---------------------------------------------------------------------------
@@ -1137,9 +1138,9 @@ func _test_caretaker_systems() -> void:
 	_check("cctv cameras load", CCTVSystem.load_cameras())
 	_check_eq("encounter count", HorrorDirector._by_id.size(), 75)
 	_check_gt("catalogue meets the phase 5 floor", float(HorrorDirector._by_id.size()), 69.0)
-	_check_eq("task count", ShiftTasks.all_tasks().size(), 7)
+	_check_eq("task count", ShiftTasks.all_tasks().size(), 10)
 	_check_eq("required task count", ShiftTasks.required_total(), 5)
-	_check_eq("evidence count", EvidenceManager.all_entries().size(), 19)
+	_check_eq("evidence count", EvidenceManager.all_entries().size(), 44)
 	_check_eq("camera count", CCTVSystem.cameras().size(), 8)
 
 	# Seeded director, context gating and cooldowns.
@@ -2845,7 +2846,7 @@ func _test_export_metadata() -> void:
 	var project := ConfigFile.new()
 	_check("project config loads", project.load("res://project.godot") == OK)
 	var version := str(project.get_value("application", "config/version", ""))
-	_check_eq("project version", version, "0.5.0")
+	_check_eq("project version", version, "0.6.0")
 	var presets := ConfigFile.new()
 	var loaded := presets.load("res://export_presets.cfg") == OK
 	_check("export presets load", loaded)
@@ -3126,3 +3127,350 @@ func _print_summary() -> void:
 		for result: Dictionary in _results:
 			if not bool(result["ok"]):
 				print("FAILED: [%s] %s — %s" % [result["suite"], result["test"], result["detail"]])
+
+
+# ---------------------------------------------------------------------------
+# Phase 6: interactive horror systems
+# ---------------------------------------------------------------------------
+
+func _test_phase6_systems() -> void:
+	_begin_suite("phase6 systems")
+	GameState.reset_new_game()
+	GameState.run_seed = 424242
+	PuzzleEngine.reset()
+	ElectricalSystem.reset()
+	MimicSystem.reset()
+	HorrorSequences.reset()
+
+	# --- puzzle catalogue ---------------------------------------------------
+	var puzzles := PuzzleEngine.all_puzzles()
+	_check_eq("puzzle count", puzzles.size(), 14)
+	_check_eq("puzzle kinds covered", PuzzleEngine.kinds().size(), 8)
+	var incomplete: Array[String] = []
+	var bad_rewards: Array[String] = []
+	var bad_sources: Array[String] = []
+	var rooms_data: Variant = DataLoader.read_json(ROOMS_PATH)
+	var rooms: Dictionary = {}
+	if typeof(rooms_data) == TYPE_DICTIONARY:
+		var raw_rooms: Variant = (rooms_data as Dictionary).get("rooms", {})
+		if typeof(raw_rooms) == TYPE_DICTIONARY:
+			rooms = raw_rooms
+	for puzzle: Dictionary in puzzles:
+		var pid := str(puzzle.get("id", ""))
+		for field: String in ["title", "prompt", "clue", "hint", "fail"]:
+			if typeof(puzzle.get(field, null)) != TYPE_DICTIONARY:
+				incomplete.append("%s.%s" % [pid, field])
+		var reward: Variant = puzzle.get("reward", {})
+		if typeof(reward) == TYPE_DICTIONARY:
+			var reward_evidence: Variant = (reward as Dictionary).get("evidence", [])
+			if typeof(reward_evidence) == TYPE_ARRAY:
+				for evidence_id: Variant in reward_evidence:
+					if EvidenceManager.get_entry(str(evidence_id)).is_empty():
+						bad_rewards.append("%s->%s" % [pid, str(evidence_id)])
+		var room_id := str(puzzle.get("room", ""))
+		if not rooms.has(room_id):
+			bad_sources.append("%s: missing room %s" % [pid, room_id])
+			continue
+		var hotspot_id := str(puzzle.get("hotspot", ""))
+		var found := false
+		var hotspots: Variant = (rooms[room_id] as Dictionary).get("hotspots", [])
+		if typeof(hotspots) == TYPE_ARRAY:
+			for entry: Variant in hotspots:
+				if typeof(entry) != TYPE_DICTIONARY:
+					continue
+				var hotspot: Dictionary = entry
+				if str(hotspot.get("id", "")) != hotspot_id:
+					continue
+				found = true
+				var action: Variant = hotspot.get("action", {})
+				if typeof(action) != TYPE_DICTIONARY or str((action as Dictionary).get("puzzle", "")) != pid:
+					bad_sources.append("%s: hotspot not wired" % pid)
+		if not found:
+			bad_sources.append("%s: missing hotspot %s" % [pid, hotspot_id])
+	_check("every puzzle has authored text", incomplete.is_empty(), str(incomplete.slice(0, 6)))
+	_check("every puzzle reward references real evidence", bad_rewards.is_empty(), str(bad_rewards.slice(0, 6)))
+	_check("every puzzle is wired to a real hotspot", bad_sources.is_empty(), str(bad_sources.slice(0, 6)))
+	_check("puzzle ids are unique", puzzles.size() == PuzzleEngine.status().get("count", 0))
+
+	var unsolvable: Array[String] = []
+	for seed_value: int in [1, 7, 99, 4242, 65535, 123456, 987654, 31337]:
+		var problems := PuzzleEngine.self_test(seed_value)
+		if not problems.is_empty():
+			unsolvable.append_array(problems)
+	_check("every puzzle is solvable across seeds", unsolvable.is_empty(), str(unsolvable.slice(0, 6)))
+	_check("seeded generation is reproducible", PuzzleEngine.self_test(4242) == PuzzleEngine.self_test(4242))
+
+	PuzzleEngine.reset()
+	GameState.flags.clear()
+	GameState.evidence.clear()
+	var wrong := PuzzleEngine.submit("p_lock_kitchen", "000000")
+	_check("wrong answer refused", not bool(wrong.get("solved", false)))
+	_check_eq("wrong answer counted", PuzzleEngine.attempts("p_lock_kitchen"), 1)
+	_check("puzzle stays open after a wrong answer", not PuzzleEngine.is_solved("p_lock_kitchen"))
+	PuzzleEngine.submit("p_lock_kitchen", "000001")
+	_check("hint offered after repeated attempts", PuzzleEngine.should_offer_hint("p_lock_kitchen"))
+	_check("hint text authored", not PuzzleEngine.hint_text("p_lock_kitchen").is_empty())
+
+	var answer: Variant = PuzzleEngine.answer_for("p_fuse_plant")
+	var solved := PuzzleEngine.submit("p_fuse_plant", answer)
+	_check("correct answer accepted", bool(solved.get("solved", false)))
+	_check("solving completes the linked duty", ShiftTasks.is_done("fuse_check"))
+	_check("solving sets its flag", GameState.has_flag("plant_fuse_replaced"))
+	_check("solving again is idempotent", bool(PuzzleEngine.submit("p_fuse_plant", answer).get("already", false)))
+	var target_before: Variant = PuzzleEngine.target("p_clock_pattern")
+	var saved := SaveManager.save_game("user://saves/qa_p6.json")
+	_check("phase 6 state can be saved", saved)
+	_check("phase 6 state can be loaded", SaveManager.load_game("user://saves/qa_p6.json"))
+	_check("puzzle solution survives save/load", PuzzleEngine.target("p_clock_pattern") == target_before)
+	_check("solved state survives save/load", PuzzleEngine.is_solved("p_fuse_plant"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://saves/qa_p6.json"))
+
+	var go_puzzles: Array[String] = []
+	for room_id: String in rooms:
+		var hotspots: Variant = (rooms[room_id] as Dictionary).get("hotspots", [])
+		if typeof(hotspots) != TYPE_ARRAY:
+			continue
+		for entry: Variant in hotspots:
+			if typeof(entry) != TYPE_DICTIONARY:
+				continue
+			var action: Variant = (entry as Dictionary).get("action", {})
+			if typeof(action) != TYPE_DICTIONARY:
+				continue
+			if str((action as Dictionary).get("type", "")) == "go" and (action as Dictionary).has("puzzle"):
+				go_puzzles.append(room_id)
+	_check("no puzzle gates movement", go_puzzles.is_empty(), str(go_puzzles))
+
+	# --- electrical system --------------------------------------------------
+	ElectricalSystem.reset()
+	_check_eq("circuit count", ElectricalSystem.circuits().size(), 8)
+	_check_eq("board capacity", int(ElectricalSystem.capacity()), 32)
+	_check("default load fits the board", ElectricalSystem.total_load() <= ElectricalSystem.capacity())
+	_check("sealed ring is off by default", not ElectricalSystem.is_on("ring_4a"))
+	var ring_amps := float(ElectricalSystem.circuit("ring_4a").get("amps", 0.0))
+	_check("sealed ring alone would overload", ElectricalSystem.total_load() + ring_amps > ElectricalSystem.capacity())
+	var trip := ElectricalSystem.toggle("ring_4a")
+	_check("switching the sealed ring trips the main", bool(trip.get("tripped", false)))
+	_check("tripping leaves every circuit dead", ElectricalSystem.total_load() == 0.0)
+	_check_gt("trip recorded", float(ElectricalSystem.trips()), 0.0)
+	ElectricalSystem.reset_board()
+	_check("board can always be reset", ElectricalSystem.total_load() > 0.0)
+	for circuit: Dictionary in ElectricalSystem.circuits():
+		var cid := str(circuit.get("id", ""))
+		if cid == "lights_upper" or cid == "ring_4b":
+			ElectricalSystem.toggle(cid)
+	var balanced := ElectricalSystem.toggle("ring_4a")
+	_check("sealed ring can be brought up after shedding load", bool(balanced.get("ok", false)))
+	_check("board matches the puzzle requirement", ElectricalSystem.board_matches(["ring_4a"]))
+	_check("parasitic circuit is described", not ElectricalSystem.anomaly_text().is_empty())
+	var shifted := ElectricalSystem.disturb(0.6)
+	_check("entity can remove a circuit", not shifted.is_empty())
+	ElectricalSystem.reset_board()
+	var spares := ElectricalSystem.spares()
+	_check("spares available", spares > 0)
+	_check("spare consumed on fuse swap", ElectricalSystem.consume_spare() and ElectricalSystem.spares() == spares - 1)
+
+	# --- resident mimicry ---------------------------------------------------
+	var residents := MimicSystem.residents()
+	_check_eq("resident count", residents.size(), 4)
+	var resident_ids: Array[String] = []
+	for resident: Dictionary in residents:
+		resident_ids.append(str(resident.get("id", "")))
+	_check("impostor is a real resident", resident_ids.has(MimicSystem.impostor_id()))
+	GameState.run_seed = 777
+	MimicSystem.reset()
+	var seeded_id := MimicSystem.impostor_id()
+	GameState.run_seed = 777
+	MimicSystem.reset()
+	_check("impostor choice is seeded", MimicSystem.impostor_id() == seeded_id)
+	var seen: Array[String] = []
+	for seed_value: int in [11, 22, 33, 44, 55, 66]:
+		GameState.run_seed = seed_value
+		MimicSystem.reset()
+		if not seen.has(MimicSystem.impostor_id()):
+			seen.append(MimicSystem.impostor_id())
+	_check_gt("impostor varies between runs", float(seen.size()), 1.0)
+	GameState.run_seed = 2024
+	MimicSystem.reset()
+	GameState.evidence.clear()
+	GameState.flags.clear()
+	_check_eq("no suspicion without records", MimicSystem.suspicion(MimicSystem.impostor_id()), 0)
+	var early := MimicSystem.accuse(MimicSystem.impostor_id())
+	_check("accusation refused without records", not bool(early.get("ok", false)))
+	var impostor_evidence := MimicSystem.evidence_ids(MimicSystem.impostor_id())
+	_check_gt("impostor has contradictions to find", float(impostor_evidence.size()), 1.0)
+	for i in 2:
+		EvidenceManager.collect(str(impostor_evidence[i]))
+	_check_eq("suspicion counts contradictions", MimicSystem.suspicion(MimicSystem.impostor_id()), 2)
+	_check("conclusion unlocked with two records", MimicSystem.can_conclude(MimicSystem.impostor_id()))
+	var verdict := MimicSystem.accuse(MimicSystem.impostor_id())
+	_check("correct accusation accepted", bool(verdict.get("correct", false)))
+	_check("correct accusation sets the flag", GameState.has_flag("mimic_exposed"))
+	_check_eq("verdict recorded", MimicSystem.verdict(), "correct")
+	var innocent := ""
+	for resident_id: String in resident_ids:
+		if not MimicSystem.is_impostor(resident_id):
+			innocent = resident_id
+			break
+	GameState.mimic_state["verdict"] = ""
+	for evidence_id: Variant in MimicSystem.evidence_ids(innocent):
+		EvidenceManager.collect(str(evidence_id))
+	var wrong_verdict := MimicSystem.accuse(innocent)
+	_check("wrong accusation accepted once records stack up", bool(wrong_verdict.get("ok", false)))
+	_check("wrong accusation is recorded as wrong", not bool(wrong_verdict.get("correct", true)))
+	_check("wrong accusation can be revised", MimicSystem.revise())
+	_check_eq("revision clears the verdict", MimicSystem.verdict(), "")
+	_check("composure never drops below zero", GameState.sanity >= 0.0)
+
+	# --- evidence conclusions ----------------------------------------------
+	var conclusions := EvidenceManager.conclusions()
+	_check_eq("conclusion count", conclusions.size(), 6)
+	var bad_conclusions: Array[String] = []
+	for conclusion: Dictionary in conclusions:
+		var requires: Variant = conclusion.get("requires", [])
+		if typeof(requires) != TYPE_ARRAY or (requires as Array).size() < 2:
+			bad_conclusions.append(str(conclusion.get("id", "")))
+			continue
+		for evidence_id: Variant in requires:
+			if EvidenceManager.get_entry(str(evidence_id)).is_empty():
+				bad_conclusions.append(str(conclusion.get("id", "")))
+	_check("every conclusion needs two real records", bad_conclusions.is_empty(), str(bad_conclusions))
+	GameState.evidence.clear()
+	GameState.flags.clear()
+	var dead_end := EvidenceManager.try_connect("ledger_page", "cassette_4a")
+	_check("uncollected records cannot be connected", str(dead_end.get("error", "")) == "uncollected")
+	EvidenceManager.collect("ledger_page")
+	EvidenceManager.collect("previous_shift")
+	var linked := EvidenceManager.try_connect("ledger_page", "previous_shift")
+	_check("linked records produce a conclusion", bool(linked.get("unlocked", false)))
+	_check("conclusion sets its flag", GameState.has_flag("concluded_repeat"))
+	var again := EvidenceManager.try_connect("previous_shift", "ledger_page")
+	_check("conclusion cannot be double counted", str(again.get("error", "")) == "done")
+	EvidenceManager.collect("boiler_reading")
+	var no_link := EvidenceManager.try_connect("ledger_page", "boiler_reading")
+	_check("unrelated records are a dead end", str(no_link.get("error", "")) == "no_link")
+	_check_eq("collected conclusions tracked", EvidenceManager.collected_conclusions().size(), 1)
+
+	# --- interactive sequences ---------------------------------------------
+	var sequences := HorrorSequences.all_sequences()
+	_check_eq("sequence count", sequences.size(), 5)
+	var bad_sequences: Array[String] = []
+	for sequence: Dictionary in sequences:
+		var sid := str(sequence.get("id", ""))
+		var steps: Variant = sequence.get("steps", [])
+		if typeof(steps) != TYPE_ARRAY or (steps as Array).size() < 3:
+			bad_sequences.append(sid + ": too few steps")
+			continue
+		var last: Variant = (steps as Array)[(steps as Array).size() - 1]
+		if typeof(last) != TYPE_DICTIONARY or str((last as Dictionary).get("kind", "")) != "choice":
+			bad_sequences.append(sid + ": no decision")
+			continue
+		var outcomes: Variant = sequence.get("outcomes", {})
+		if typeof(outcomes) != TYPE_DICTIONARY:
+			bad_sequences.append(sid + ": no outcomes")
+			continue
+		for option: Variant in (last as Dictionary).get("options", []):
+			if typeof(option) == TYPE_DICTIONARY and not (outcomes as Dictionary).has(str((option as Dictionary).get("outcome", ""))):
+				bad_sequences.append(sid + ": missing outcome")
+	_check("every sequence ends in a real decision", bad_sequences.is_empty(), str(bad_sequences.slice(0, 6)))
+
+	GameState.run_seed = 555
+	HorrorSequences.reset()
+	GameState.sanity = 100.0
+	_check("sequence starts", HorrorSequences.start("seq_mirror_room"))
+	_check("sequence begins on narration", str(HorrorSequences.current_step().get("kind", "")) == "text")
+	var advanced := HorrorSequences.advance()
+	_check("narration advances to observation", advanced and str(HorrorSequences.current_step().get("kind", "")) == "observe")
+	_check("advance reaches the decision", HorrorSequences.advance() and str(HorrorSequences.current_step().get("kind", "")) == "choice")
+	_check("advance refuses to skip a decision", not HorrorSequences.advance())
+	var finished := HorrorSequences.choose("leave")
+	_check("decision resolves", bool(finished.get("ok", false)))
+	_check("sequence marked complete", HorrorSequences.completed("seq_mirror_room"))
+	_check("sequence clears itself after the decision", not HorrorSequences.is_active())
+	var worst_sanity := 100.0
+	for sequence: Dictionary in sequences:
+		var outcome_map: Dictionary = sequence.get("outcomes", {})
+		for outcome_id: String in outcome_map:
+			GameState.sanity = 4.0
+			var outcome: Variant = outcome_map[outcome_id]
+			if typeof(outcome) == TYPE_DICTIONARY:
+				HorrorSequences.apply_outcome(str(sequence.get("id", "")), outcome)
+			worst_sanity = minf(worst_sanity, GameState.sanity)
+	_check("no sequence outcome can end a run", worst_sanity > 0.0, str(worst_sanity))
+
+	# --- entity behaviour ---------------------------------------------------
+	GameState.run_seed = 909090
+	EntityController.reset()
+	EntityController.record("dark", 30.0)
+	EntityController.record("cctv")
+	EntityController.record("evidence", 2.0)
+	var telemetry := EntityController.telemetry()
+	_check_eq("darkness remembered", int(telemetry.get("dark_seconds", 0.0)), 30)
+	_check_eq("camera use remembered", int(telemetry.get("cctv_uses", 0)), 1)
+	_check_gt("pressure rises with attention", EntityController.pressure(), 0.0)
+	_check("pressure stays normalised", EntityController.pressure() <= 1.0)
+	var behaviour := EntityController.choose_behavior()
+	_check("chosen behaviour is a real behaviour", EntityController.BEHAVIOR_ORDER.has(behaviour))
+	_check("behaviour choice is deterministic in a seed", behaviour == EntityController.choose_behavior())
+	_check("acted behaviour applies", EntityController.act() == behaviour)
+
+	# --- duties --------------------------------------------------------------
+	_check_eq("task count after expansion", ShiftTasks.all_tasks().size(), 10)
+	_check_eq("required duties unchanged", ShiftTasks.required_total(), 5)
+	var puzzle_tasks := ShiftTasks.tasks_with_puzzle()
+	_check_eq("puzzle-backed duties", puzzle_tasks.size(), 2)
+	var bad_tasks: Array[String] = []
+	for task: Dictionary in puzzle_tasks:
+		if not PuzzleEngine.has_puzzle(str(task.get("puzzle", ""))):
+			bad_tasks.append(str(task.get("id", "")))
+	_check("puzzle duties point at real puzzles", bad_tasks.is_empty(), str(bad_tasks))
+
+	# --- overlays ------------------------------------------------------------
+	var overlay_specs := [
+		["res://scripts/game/puzzle_overlay.gd", "p_lock_kitchen"],
+		["res://scripts/game/puzzle_overlay.gd", "p_mirror_observe"],
+		["res://scripts/game/puzzle_overlay.gd", "p_breaker_balance"],
+	]
+	for spec: Array in overlay_specs:
+		var overlay_script: GDScript = load(str(spec[0]))
+		if not _check("overlay loads: " + str(spec[1]), overlay_script != null):
+			continue
+		var overlay: Control = overlay_script.new()
+		overlay.call("configure", str(spec[1]))
+		add_child(overlay)
+		UIKit.fill(overlay)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var offenders := _small_touch_targets(overlay)
+		_check("%s meets 44px touch targets" % str(spec[1]), offenders.is_empty(), str(offenders.slice(0, 4)))
+		_check("%s blocks pointer input" % str(spec[1]), _has_modal_backdrop(overlay))
+		overlay.queue_free()
+		await get_tree().process_frame
+
+	var sequence_script: GDScript = load("res://scripts/game/sequence_overlay.gd")
+	if _check("sequence overlay loads", sequence_script != null):
+		var sequence_overlay: Control = sequence_script.new()
+		HorrorSequences.reset()
+		HorrorSequences.start("seq_behind_you")
+		sequence_overlay.call("configure", "seq_behind_you")
+		add_child(sequence_overlay)
+		UIKit.fill(sequence_overlay)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var offenders := _small_touch_targets(sequence_overlay)
+		_check("sequence overlay meets 44px touch targets", offenders.is_empty(), str(offenders.slice(0, 4)))
+		_check("sequence overlay blocks pointer input", _has_modal_backdrop(sequence_overlay))
+		sequence_overlay.queue_free()
+		HorrorSequences.stop()
+		await get_tree().process_frame
+
+	# --- localisation --------------------------------------------------------
+	var en: Dictionary = DataLoader.read_json(LOCALES[0])
+	var bn: Dictionary = DataLoader.read_json(LOCALES[1])
+	var missing: Array[String] = []
+	for key: String in en:
+		if key.begins_with("puzzle.") or key.begins_with("evidence.") or key.begins_with("mimic.") or key.begins_with("sequence."):
+			if not bn.has(key) or str(bn[key]).strip_edges().is_empty():
+				missing.append(key)
+	_check("phase 6 strings are bilingual", missing.is_empty(), str(missing.slice(0, 6)))
+
+	GameState.reset_new_game()

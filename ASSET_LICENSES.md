@@ -97,3 +97,12 @@ If a future phase introduces an external asset, it must be recorded here with it
 **New shaders** (project code, not licensed assets): `assets/shaders/room_light.gdshader` (multiplicative room lighting), `assets/shaders/cctv_feed.gdshader` (feed degradation).
 
 **Audio:** unchanged — still 54 files, all synthesised by `tools/generate_audio.py`. No new external assets were used, purchased or downloaded in Phase 5.
+
+
+---
+
+## 6. Phase 6 additions
+
+Phase 6 introduced **no new third-party assets**. The puzzle overlays, sequence overlay, observe panel and rebuilt evidence journal are drawn entirely with the project's existing theme, fonts and generated textures; the new observation beats reuse existing room plates (`bathroom.png`, `neighbor.png`, `corridor.png`) rather than commissioning art. New interactions reuse existing generated SFX (`lock_click`, `switch`, `task_chime`, `phone_interference`, `door_creak`, `camera_switch`), so the 55-file audio set, its license position and the technical validator results are unchanged.
+
+The only new textual content is authored in-repository in English and Bengali, under the same project license as the rest of the writing.

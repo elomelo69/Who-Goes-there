@@ -16,7 +16,8 @@
 			"name_key": "item.brass_key.name",
 			"desc_key": "item.brass_key.desc",
 			"icon": "res://assets/textures/items/key.png",
-			"key_item": true
+			"key_item": true,
+			"rotatable": true
 		},
 		"pills": {
 			"name_key": "item.pills.name",
@@ -31,7 +32,8 @@
 		"photo_sleep": {
 			"name_key": "item.photo_sleep.name",
 			"desc_key": "item.photo_sleep.desc",
-			"icon": "res://assets/textures/items/polaroid.png"
+			"icon": "res://assets/textures/items/polaroid.png",
+			"rotatable": true
 		},
 		"photo_door": {
 			"name_key": "item.photo_door.name",
@@ -47,7 +49,8 @@
 			"name_key": "item.cassette.name",
 			"desc_key": "item.cassette.desc",
 			"icon": "res://assets/textures/items/cassette.png",
-			"key_item": true
+			"key_item": true,
+			"rotatable": true
 		},
 		"floor_plan": {
 			"name_key": "item.floor_plan.name",
