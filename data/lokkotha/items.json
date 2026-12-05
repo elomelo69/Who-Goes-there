@@ -1,0 +1,10 @@
+{
+  "items": {
+    "turmeric": {
+      "name_key": "item.turmeric.name",
+      "desc_key": "item.turmeric.desc",
+      "icon": "res://assets/textures/items/turmeric.png",
+      "key_item": true
+    }
+  }
+}

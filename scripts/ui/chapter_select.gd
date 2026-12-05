@@ -1,13 +1,12 @@
 extends Control
 ## Collection of Tales.
 ##
-## The anthology (eight public-domain adaptations) comes first, with author,
-## source and rights shown on every card; drafts are visible but cannot be
-## entered. The preserved WHO GOES THERE? campaign follows in an archive
-## section so nothing from the earlier phases is lost.
+## Lok Kotha's first collection: eight Bengali tales, each showing its author,
+## source and rights basis. One tale is playable; the rest are honest drafts and
+## cannot be entered.
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const BG_PATH := "res://assets/textures/rooms/title.png"
+const BG_PATH := "res://assets/textures/rooms/shak_angin.png"
 const FOLKLORE_SCENE := "res://scenes/ui/folklore_screen.tscn"
 
 var _list: VBoxContainer
@@ -150,13 +149,6 @@ func _populate() -> void:
 	if _all_endings_found():
 		_list.add_child(_hidden_page())
 
-	_list.add_child(_spacer(12))
-	_list.add_child(_section_heading(Loc.t("collection.archive"), Loc.t("collection.archive_note")))
-	for chapter: Dictionary in Narrative.get_chapters():
-		var chapter_id := str(chapter.get("id", ""))
-		if chapter_id.is_empty() or (not chapter_id.begins_with("chapter_") and chapter_id != "prologue"):
-			continue
-		_list.add_child(_archive_card(chapter))
 
 
 func _section_heading(title_text: String, note: String) -> Control:
@@ -345,42 +337,6 @@ func _author_line(episode: Dictionary) -> Control:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.tooltip_text = str(episode.get("source_url", ""))
 	return label
-
-
-## Preserved original campaign: unchanged data, shown after the anthology.
-func _archive_card(chapter: Dictionary) -> Control:
-	var card := PanelContainer.new()
-	var playable := bool(chapter.get("unlocked", false)) and not bool(chapter.get("coming_soon", false)) and chapter.has("file")
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	card.add_child(row)
-
-	var number := UITheme.label("%02d" % int(chapter.get("order", 0)), 22, UITheme.MUTED_DIM, UITheme.serif())
-	number.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(number)
-
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 3)
-	row.add_child(info)
-
-	var title := UITheme.label(Loc.t(str(chapter.get("title_key", ""))).to_upper(), 19,
-		UITheme.BONE if playable else UITheme.MUTED, UITheme.serif())
-	info.add_child(title)
-
-	var subtitle := UITheme.label(Loc.t(str(chapter.get("subtitle_key", ""))).to_upper(), 10, UITheme.MUTED_DIM)
-	info.add_child(subtitle)
-
-	if playable:
-		var button := UITheme.button(Loc.t("chapters.play").to_upper(), 46)
-		button.custom_minimum_size = Vector2(150, 46)
-		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		button.pressed.connect(_on_play.bind(str(chapter.get("id", "prologue")), ""))
-		row.add_child(button)
-
-	return card
 
 
 func _refresh() -> void:

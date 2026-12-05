@@ -5,7 +5,7 @@ extends Control
 signal closed
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const BG_PATH := "res://assets/textures/rooms/title.png"
+const BG_PATH := "res://assets/textures/rooms/shak_angin.png"
 
 var embedded: bool = false
 

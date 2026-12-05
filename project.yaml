@@ -13,7 +13,7 @@ framework:
 
 project:
   name: "লোককথা · LOK KOTHA"
-  version: "0.12.0"
+  version: "1.0.0"
   genre: "Folk Horror Anthology"
   kind: game
   stage: Production
@@ -81,7 +81,7 @@ performance:
   enforce: warn
 
 commands:
-  build: "godot --headless --path . --export-release \"Windows Desktop\" builds/windows/WhoGoesThere.exe"
+  build: "godot --headless --path . --export-release \"Windows Desktop\" builds/windows/LokKotha.exe"
   test: "godot --headless --path . tests/qa.tscn"
   run: "godot --path . --rendering-method gl_compatibility"
   smoke: "godot --headless --path . --quit-after 5"

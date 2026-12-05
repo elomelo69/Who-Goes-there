@@ -46,7 +46,28 @@ func configure(data: Dictionary) -> void:
 
 
 func _build() -> void:
-	add_child(UIKit.dim_background(Color(0.004, 0.005, 0.006, 0.93)))
+	var bg := UIKit.background("res://assets/textures/rooms/shak_kitchen.png", 0.30)
+	add_child(bg)
+	add_child(UIKit.dim_background(Color(0.004, 0.005, 0.006, 0.62)))
+	var left_hint := UITheme.label("<", 150, Color(0.72, 0.20, 0.22, 0.20), UITheme.serif())
+	left_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	left_hint.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	left_hint.offset_left = 60
+	left_hint.offset_right = 200
+	left_hint.offset_top = -110
+	left_hint.offset_bottom = 110
+	add_child(left_hint)
+	var right_hint := UITheme.label(">", 150, Color(0.72, 0.20, 0.22, 0.20), UITheme.serif())
+	right_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	right_hint.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	right_hint.offset_left = -200
+	right_hint.offset_right = -60
+	right_hint.offset_top = -110
+	right_hint.offset_bottom = 110
+	add_child(right_hint)
 	var center := CenterContainer.new()
 	UIKit.fill(center)
 	add_child(center)

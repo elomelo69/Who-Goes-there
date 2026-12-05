@@ -1,0 +1,301 @@
+{
+  "schema": 2,
+  "collection": {
+    "id": "lok_kotha_collection_01",
+    "title": "লোককথা · প্রথম গল্পসমগ্র",
+    "title_en": "LOK KOTHA · FIRST COLLECTION",
+    "established": "2026-12-05",
+    "policy": "Lok Kotha is a Bengali folk-horror anthology. Every entry carries its author, source and rights basis. Literary fiction is presented as an adaptation, never as a documented event."
+  },
+  "language_policy": {
+    "primary": "bn",
+    "supported": [
+      "bn",
+      "en"
+    ],
+    "independent_tracks": [
+      "ui",
+      "story",
+      "narration",
+      "subtitle"
+    ],
+    "translation_policy": "Bengali text is written for this adaptation; English is an original translation written for this adaptation. No published translation is reproduced."
+  },
+  "episodes": [
+    {
+      "id": "folk_01",
+      "order": 1,
+      "chapter": "folk_01",
+      "status": "playable",
+      "title_key": "episode.folk_01.title",
+      "synopsis_key": "episode.folk_01.synopsis",
+      "duration_key": "episode.folk_01.duration",
+      "cover": "res://assets/textures/covers/folk_01.png",
+      "author": {
+        "bn": "লাল বেহারি দয়াল",
+        "en": "Lal Behari Day"
+      },
+      "source_title": {
+        "bn": "এক ভূতুড়ে বউ",
+        "en": "A Ghostly Wife"
+      },
+      "source_book": {
+        "bn": "ফোক-টেলস অফ বেঙ্গল",
+        "en": "Folk-Tales of Bengal"
+      },
+      "source_url": "https://www.gutenberg.org/ebooks/38488",
+      "source_year": 1883,
+      "source_type": "collected_folklore",
+      "rights": "public_domain",
+      "rights_basis": "Lal Behari Day died 1894; the 1883 text is public domain in Bangladesh (life + 60) and the USA.",
+      "classification": "traditional_folklore",
+      "adaptation": "Original interactive adaptation; no source text reproduced.",
+      "narration_languages": [
+        "bn",
+        "en"
+      ],
+      "voice_status": "unvoiced",
+      "endings_implemented": 3,
+      "locations": 4,
+      "endings_key": "endings.folk_01"
+    },
+    {
+      "id": "folk_02",
+      "order": 2,
+      "chapter": "",
+      "status": "draft",
+      "title_key": "episode.folk_02.title",
+      "synopsis_key": "episode.folk_02.synopsis",
+      "duration_key": "episode.folk_02.duration",
+      "cover": "res://assets/textures/covers/folk_02.png",
+      "author": {
+        "bn": "রবীন্দ্রনাথ ঠাকুর",
+        "en": "Rabindranath Tagore"
+      },
+      "source_title": {
+        "bn": "মণিহারা",
+        "en": "The Lost Jewels"
+      },
+      "source_book": {
+        "bn": "গল্পগুচ্ছ",
+        "en": "Galpaguchchha"
+      },
+      "source_url": "https://bn.wikisource.org/",
+      "source_year": 1898,
+      "source_type": "literary_fiction",
+      "rights": "public_domain",
+      "rights_basis": "Tagore died 1941; public domain in Bangladesh since 2002 (life + 60) and in the USA.",
+      "classification": "literary_adaptation",
+      "adaptation": "Original interactive adaptation of the Bengali original; no published translation used.",
+      "narration_languages": [],
+      "voice_status": "unvoiced",
+      "endings_implemented": 0,
+      "locations": 0,
+      "draft_id": "folk_02"
+    },
+    {
+      "id": "folk_03",
+      "order": 3,
+      "chapter": "",
+      "status": "draft",
+      "title_key": "episode.folk_03.title",
+      "synopsis_key": "episode.folk_03.synopsis",
+      "duration_key": "episode.folk_03.duration",
+      "cover": "res://assets/textures/covers/folk_03.png",
+      "author": {
+        "bn": "লাল বেহারি দয়াল",
+        "en": "Lal Behari Day"
+      },
+      "source_title": {
+        "bn": "এক ব্রহ্মদৈত্যের গল্প",
+        "en": "The Story of a Brahmadaitya"
+      },
+      "source_book": {
+        "bn": "ফোক-টেলস অফ বেঙ্গল",
+        "en": "Folk-Tales of Bengal"
+      },
+      "source_url": "https://www.gutenberg.org/ebooks/38488",
+      "source_year": 1883,
+      "source_type": "collected_folklore",
+      "rights": "public_domain",
+      "rights_basis": "Lal Behari Day died 1894; the 1883 text is public domain in Bangladesh and the USA.",
+      "classification": "traditional_folklore",
+      "adaptation": "Original interactive adaptation; no source text reproduced.",
+      "narration_languages": [],
+      "voice_status": "unvoiced",
+      "endings_implemented": 0,
+      "locations": 0,
+      "draft_id": "folk_03"
+    },
+    {
+      "id": "folk_04",
+      "order": 4,
+      "chapter": "",
+      "status": "draft",
+      "title_key": "episode.folk_04.title",
+      "synopsis_key": "episode.folk_04.synopsis",
+      "duration_key": "episode.folk_04.duration",
+      "cover": "res://assets/textures/covers/folk_04.png",
+      "author": {
+        "bn": "রবীন্দ্রনাথ ঠাকুর",
+        "en": "Rabindranath Tagore"
+      },
+      "source_title": {
+        "bn": "কঙ্কাল",
+        "en": "The Skeleton"
+      },
+      "source_book": {
+        "bn": "গল্পগুচ্ছ",
+        "en": "Galpaguchchha"
+      },
+      "source_url": "https://bn.wikisource.org/",
+      "source_year": 1892,
+      "source_type": "literary_fiction",
+      "rights": "public_domain",
+      "rights_basis": "Tagore died 1941; public domain in Bangladesh since 2002 and in the USA.",
+      "classification": "literary_adaptation",
+      "adaptation": "Original interactive adaptation of the Bengali original; no published translation used.",
+      "narration_languages": [],
+      "voice_status": "unvoiced",
+      "endings_implemented": 0,
+      "locations": 0,
+      "draft_id": "folk_04"
+    },
+    {
+      "id": "folk_05",
+      "order": 5,
+      "chapter": "",
+      "status": "draft",
+      "title_key": "episode.folk_05.title",
+      "synopsis_key": "episode.folk_05.synopsis",
+      "duration_key": "episode.folk_05.duration",
+      "cover": "res://assets/textures/covers/folk_05.png",
+      "author": {
+        "bn": "লাল বেহারি দয়াল",
+        "en": "Lal Behari Day"
+      },
+      "source_title": {
+        "bn": "ভূত-ব্রাহ্মণ",
+        "en": "The Ghost-Brahman"
+      },
+      "source_book": {
+        "bn": "ফোক-টেলস অফ বেঙ্গল",
+        "en": "Folk-Tales of Bengal"
+      },
+      "source_url": "https://www.gutenberg.org/ebooks/38488",
+      "source_year": 1883,
+      "source_type": "collected_folklore",
+      "rights": "public_domain",
+      "rights_basis": "Lal Behari Day died 1894; the 1883 text is public domain in Bangladesh and the USA.",
+      "classification": "traditional_folklore",
+      "adaptation": "Original interactive adaptation; no source text reproduced.",
+      "narration_languages": [],
+      "voice_status": "unvoiced",
+      "endings_implemented": 0,
+      "locations": 0,
+      "draft_id": "folk_05"
+    },
+    {
+      "id": "folk_06",
+      "order": 6,
+      "chapter": "",
+      "status": "draft",
+      "title_key": "episode.folk_06.title",
+      "synopsis_key": "episode.folk_06.synopsis",
+      "duration_key": "episode.folk_06.duration",
+      "cover": "res://assets/textures/covers/folk_06.png",
+      "author": {
+        "bn": "রবীন্দ্রনাথ ঠাকুর",
+        "en": "Rabindranath Tagore"
+      },
+      "source_title": {
+        "bn": "ক্ষুধিত পাষাণ",
+        "en": "The Hungry Stones"
+      },
+      "source_book": {
+        "bn": "গল্পগুচ্ছ",
+        "en": "Galpaguchchha"
+      },
+      "source_url": "https://bn.wikisource.org/",
+      "source_year": 1895,
+      "source_type": "literary_fiction",
+      "rights": "public_domain",
+      "rights_basis": "Tagore died 1941; public domain in Bangladesh since 2002 and in the USA.",
+      "classification": "literary_adaptation",
+      "adaptation": "Original interactive adaptation of the Bengali original; no published translation used.",
+      "narration_languages": [],
+      "voice_status": "unvoiced",
+      "endings_implemented": 0,
+      "locations": 0,
+      "draft_id": "folk_06"
+    },
+    {
+      "id": "folk_07",
+      "order": 7,
+      "chapter": "",
+      "status": "draft",
+      "title_key": "episode.folk_07.title",
+      "synopsis_key": "episode.folk_07.synopsis",
+      "duration_key": "episode.folk_07.duration",
+      "cover": "res://assets/textures/covers/folk_07.png",
+      "author": {
+        "bn": "রবীন্দ্রনাথ ঠাকুর",
+        "en": "Rabindranath Tagore"
+      },
+      "source_title": {
+        "bn": "জীবিত ও মৃত",
+        "en": "Living or Dead?"
+      },
+      "source_book": {
+        "bn": "গল্পগুচ্ছ",
+        "en": "Galpaguchchha"
+      },
+      "source_url": "https://bn.wikisource.org/",
+      "source_year": 1892,
+      "source_type": "literary_fiction",
+      "rights": "public_domain",
+      "rights_basis": "Tagore died 1941; public domain in Bangladesh since 2002 and in the USA.",
+      "classification": "literary_adaptation",
+      "adaptation": "Original interactive adaptation of the Bengali original; no published translation used.",
+      "narration_languages": [],
+      "voice_status": "unvoiced",
+      "endings_implemented": 0,
+      "locations": 0,
+      "draft_id": "folk_07"
+    },
+    {
+      "id": "folk_08",
+      "order": 8,
+      "chapter": "",
+      "status": "draft",
+      "title_key": "episode.folk_08.title",
+      "synopsis_key": "episode.folk_08.synopsis",
+      "duration_key": "episode.folk_08.duration",
+      "cover": "res://assets/textures/covers/folk_08.png",
+      "author": {
+        "bn": "লাল বেহারি দয়াল",
+        "en": "Lal Behari Day"
+      },
+      "source_title": {
+        "bn": "হাড়ের প্রান্তর",
+        "en": "The Field of Bones"
+      },
+      "source_book": {
+        "bn": "ফোক-টেলস অফ বেঙ্গল",
+        "en": "Folk-Tales of Bengal"
+      },
+      "source_url": "https://www.gutenberg.org/ebooks/38488",
+      "source_year": 1883,
+      "source_type": "collected_folklore",
+      "rights": "public_domain",
+      "rights_basis": "Lal Behari Day died 1894; the 1883 text is public domain in Bangladesh and the USA.",
+      "classification": "traditional_folklore",
+      "adaptation": "Original interactive adaptation; no source text reproduced.",
+      "narration_languages": [],
+      "voice_status": "unvoiced",
+      "endings_implemented": 0,
+      "locations": 0,
+      "draft_id": "folk_08"
+    }
+  ]
+}

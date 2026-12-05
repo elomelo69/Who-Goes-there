@@ -6,7 +6,7 @@ extends Node
 ## rights status, completion state, narration languages). Draft entries are
 ## listed but never advertised as playable.
 
-const CATALOG_PATH := "res://data/episodes/catalog.json"
+const CATALOG_PATH := "res://data/lokkotha/collection.json"
 
 var _episodes: Array[Dictionary] = []
 var _by_id: Dictionary = {}

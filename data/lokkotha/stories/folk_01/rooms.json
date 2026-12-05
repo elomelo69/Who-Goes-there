@@ -1,0 +1,360 @@
+{
+  "start_room": "shak_angin",
+  "rooms": {
+    "shak_angin": {
+      "name_key": "room.shak_angin",
+      "background": "res://assets/textures/rooms/shak_angin.png",
+      "ambience": "res://assets/audio/ambience/rain_loop.wav",
+      "weather": "rain",
+      "hotspots": [
+        {
+          "id": "pot",
+          "label_key": "hotspot.shak_angin.pot",
+          "rect": [
+            0.02,
+            0.62,
+            0.14,
+            0.28
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_pot"
+          }
+        },
+        {
+          "id": "tulsi",
+          "label_key": "hotspot.shak_angin.tulsi",
+          "rect": [
+            0.82,
+            0.53,
+            0.09,
+            0.24
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_tulsi"
+          }
+        },
+        {
+          "id": "inner",
+          "label_key": "hotspot.shak_angin.inner",
+          "rect": [
+            0.7,
+            0.26,
+            0.12,
+            0.47
+          ],
+          "action": {
+            "type": "go",
+            "room": "shak_ghar"
+          }
+        },
+        {
+          "id": "kitchen",
+          "label_key": "hotspot.shak_angin.kitchen",
+          "rect": [
+            0.11,
+            0.29,
+            0.14,
+            0.44
+          ],
+          "action": {
+            "type": "go",
+            "room": "shak_kitchen"
+          }
+        },
+        {
+          "id": "path",
+          "label_key": "hotspot.shak_angin.path",
+          "rect": [
+            0.36,
+            0.72,
+            0.23,
+            0.25
+          ],
+          "action": {
+            "type": "go",
+            "room": "shak_ghat"
+          }
+        },
+        {
+          "id": "window",
+          "label_key": "hotspot.shak_angin.window",
+          "rect": [
+            0.16,
+            0.17,
+            0.07,
+            0.1
+          ],
+          "action": {
+            "type": "window"
+          }
+        }
+      ],
+      "exits": [
+        {
+          "room": "shak_kitchen",
+          "label_key": "hotspot.shak_angin.kitchen"
+        },
+        {
+          "room": "shak_ghar",
+          "label_key": "hotspot.shak_angin.inner"
+        },
+        {
+          "room": "shak_ghat",
+          "label_key": "hotspot.shak_angin.path"
+        }
+      ]
+    },
+    "shak_kitchen": {
+      "name_key": "room.shak_kitchen",
+      "background": "res://assets/textures/rooms/shak_kitchen.png",
+      "ambience": "res://assets/audio/ambience/room_drone.wav",
+      "weather": "none",
+      "hotspots": [
+        {
+          "id": "hearth",
+          "label_key": "hotspot.shak_kitchen.hearth",
+          "rect": [
+            0.27,
+            0.68,
+            0.18,
+            0.27
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_hearth"
+          }
+        },
+        {
+          "id": "vessels",
+          "label_key": "hotspot.shak_kitchen.vessels",
+          "rect": [
+            0.55,
+            0.63,
+            0.16,
+            0.21
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_vessels"
+          }
+        },
+        {
+          "id": "turmeric",
+          "label_key": "hotspot.shak_kitchen.turmeric",
+          "rect": [
+            0.81,
+            0.64,
+            0.11,
+            0.18
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_turmeric"
+          }
+        },
+        {
+          "id": "niche",
+          "label_key": "hotspot.shak_kitchen.niche",
+          "rect": [
+            0.76,
+            0.2,
+            0.18,
+            0.27
+          ],
+          "action": {
+            "type": "signs"
+          }
+        },
+        {
+          "id": "back",
+          "label_key": "hotspot.shak_kitchen.back",
+          "rect": [
+            0.93,
+            0.35,
+            0.06,
+            0.55
+          ],
+          "action": {
+            "type": "go",
+            "room": "shak_angin"
+          }
+        },
+        {
+          "id": "wall",
+          "label_key": "hotspot.shak_kitchen.wall",
+          "rect": [
+            0.39,
+            0.34,
+            0.17,
+            0.23
+          ],
+          "action": {
+            "type": "listen"
+          }
+        }
+      ],
+      "exits": [
+        {
+          "room": "shak_angin",
+          "label_key": "hotspot.shak_kitchen.back"
+        }
+      ]
+    },
+    "shak_ghar": {
+      "name_key": "room.shak_ghar",
+      "background": "res://assets/textures/rooms/shak_ghar.png",
+      "ambience": "res://assets/audio/ambience/room_drone.wav",
+      "weather": "none",
+      "hotspots": [
+        {
+          "id": "mirror",
+          "label_key": "hotspot.shak_ghar.mirror",
+          "rect": [
+            0.03,
+            0.24,
+            0.07,
+            0.16
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_mirror"
+          }
+        },
+        {
+          "id": "shankha",
+          "label_key": "hotspot.shak_ghar.shankha",
+          "rect": [
+            0.21,
+            0.75,
+            0.14,
+            0.1
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_shankha"
+          }
+        },
+        {
+          "id": "photo",
+          "label_key": "hotspot.shak_ghar.photo",
+          "rect": [
+            0.09,
+            0.21,
+            0.08,
+            0.15
+          ],
+          "action": {
+            "type": "memory",
+            "memory": "shk_mem_photo"
+          }
+        },
+        {
+          "id": "bed",
+          "label_key": "hotspot.shak_ghar.bed",
+          "rect": [
+            0.02,
+            0.62,
+            0.36,
+            0.34
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_bed"
+          }
+        },
+        {
+          "id": "wife",
+          "label_key": "hotspot.shak_ghar.wife",
+          "rect": [
+            0.3,
+            0.52,
+            0.16,
+            0.44
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_wife"
+          }
+        },
+        {
+          "id": "back",
+          "label_key": "hotspot.shak_ghar.back",
+          "rect": [
+            0.73,
+            0.39,
+            0.12,
+            0.48
+          ],
+          "action": {
+            "type": "go",
+            "room": "shak_angin"
+          }
+        }
+      ],
+      "exits": [
+        {
+          "room": "shak_angin",
+          "label_key": "hotspot.shak_ghar.back"
+        }
+      ]
+    },
+    "shak_ghat": {
+      "name_key": "room.shak_ghat",
+      "background": "res://assets/textures/rooms/shak_ghat.png",
+      "ambience": "res://assets/audio/ambience/wind_loop.wav",
+      "weather": "fog",
+      "hotspots": [
+        {
+          "id": "tree",
+          "label_key": "hotspot.shak_ghat.tree",
+          "rect": [
+            0.28,
+            0.1,
+            0.27,
+            0.8
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_tree"
+          }
+        },
+        {
+          "id": "water",
+          "label_key": "hotspot.shak_ghat.water",
+          "rect": [
+            0.08,
+            0.68,
+            0.34,
+            0.3
+          ],
+          "action": {
+            "type": "inspect",
+            "node": "shk_water"
+          }
+        },
+        {
+          "id": "path",
+          "label_key": "hotspot.shak_ghat.path",
+          "rect": [
+            0.67,
+            0.62,
+            0.17,
+            0.34
+          ],
+          "action": {
+            "type": "go",
+            "room": "shak_angin"
+          }
+        }
+      ],
+      "exits": [
+        {
+          "room": "shak_angin",
+          "label_key": "hotspot.shak_ghat.path"
+        }
+      ]
+    }
+  }
+}

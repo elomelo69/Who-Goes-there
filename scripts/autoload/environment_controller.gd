@@ -5,7 +5,7 @@ extends Node
 
 signal room_changed(room_id: String, state: Dictionary)
 
-const ENVIRONMENT_PATH := "res://data/horror/environments.json"
+const ENVIRONMENT_PATH := "res://data/lokkotha/stories/folk_01/environment.json"
 
 var _defaults: Dictionary = {}
 var _room_defaults: Dictionary = {}

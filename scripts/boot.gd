@@ -55,7 +55,7 @@ func _build() -> void:
 	_studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(_studio)
 
-	_title = UITheme.label("WHO GOES THERE?", 54, UITheme.BONE_BRIGHT, UITheme.serif())
+	_title = UITheme.label(Loc.t("app.title"), 54, UITheme.BONE_BRIGHT, UITheme.serif())
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(_title)
 

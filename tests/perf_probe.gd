@@ -13,7 +13,7 @@ const GAME_SCENE := "res://scenes/game/game.tscn"
 const WARMUP := 5.0
 const SAMPLE := 8.0
 const BUDGET_MS := 20.0
-const ROOMS := ["bedroom", "corridor", "lobby", "security_office", "archive", "bathroom"]
+const ROOMS := ["shak_angin", "shak_kitchen", "shak_ghar", "shak_ghat"]
 
 var _samples: Array[float] = []
 
@@ -25,11 +25,6 @@ func _ready() -> void:
 		return
 	GameState.autosave_enabled = false
 	GameState.reset_new_game()
-	for chapter: Dictionary in Narrative.get_chapters():
-		GameState.unlock_chapter(str(chapter.get("id", "")))
-	GameState.chapter_id = "chapter_3"
-	GameState.room_id = "lobby"
-	GameState.clock = "03:13"
 	var packed: Resource = load(GAME_SCENE)
 	if not packed is PackedScene:
 		push_error("perf: game scene failed to load")

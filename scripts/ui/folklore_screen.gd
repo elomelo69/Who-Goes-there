@@ -6,7 +6,7 @@ extends Control
 ## understand a Bengali definition and a Bengali reader never loses the term.
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const BG_PATH := "res://assets/textures/rooms/nishir_pukur.png"
+const BG_PATH := "res://assets/textures/rooms/shak_ghat.png"
 
 const TERMS := [
 	["নিশি", "NISHI"],

@@ -1,15 +1,10 @@
 class_name GameHUD
 extends Control
-
-## Diegetic-feeling HUD: chapter/room, a clock that never moves, carried items,
-## room exits and toasts. Kept out of the way while dialogue is on screen.
+## Folk tale HUD: tale/room title, story clock, carried objects, exits and quiet
+## notices. No apartment shift controls survive here.
 
 signal journal_pressed
 signal menu_pressed
-signal tasks_pressed
-signal cctv_pressed
-signal evidence_pressed
-signal flashlight_pressed
 signal exit_selected(room_id: String)
 signal item_selected(item_id: String)
 
@@ -18,11 +13,6 @@ var _room: Label
 var _clock: Label
 var _journal: Button
 var _menu: Button
-var _shift_box: HBoxContainer
-var _tasks_button: Button
-var _cctv_button: Button
-var _evidence_button: Button
-var _flashlight_button: Button
 var _bottom: HBoxContainer
 var _inventory_label: Label
 var _inventory_row: HBoxContainer
@@ -35,7 +25,6 @@ var _ambient_tween: Tween
 var _hover_tween: Tween
 var _toast_tween: Tween
 var _item_defs: Dictionary = {}
-var _exits: Array = []
 
 
 func _ready() -> void:
@@ -74,7 +63,7 @@ func _build() -> void:
 	_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	titles.add_child(_room)
 
-	_clock = UITheme.label("03:13", 20, UITheme.CRIMSON, UITheme.terminal())
+	_clock = UITheme.label("19:20", 20, UITheme.CRIMSON, UITheme.terminal())
 	_clock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(_clock)
@@ -85,16 +74,6 @@ func _build() -> void:
 	_journal.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_journal.pressed.connect(func() -> void: journal_pressed.emit())
 	top.add_child(_journal)
-
-	_shift_box = HBoxContainer.new()
-	_shift_box.add_theme_constant_override("separation", 6)
-	_shift_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_shift_box.visible = false
-	top.add_child(_shift_box)
-	_tasks_button = _shift_button("tasks.button", func() -> void: tasks_pressed.emit())
-	_cctv_button = _shift_button("cctv.button", func() -> void: cctv_pressed.emit())
-	_evidence_button = _shift_button("evidence.button", func() -> void: evidence_pressed.emit())
-	_flashlight_button = _shift_button("interaction.flashlight", func() -> void: flashlight_pressed.emit())
 
 	_menu = UITheme.button("", 44)
 	_menu.custom_minimum_size = Vector2(104, 44)
@@ -170,7 +149,7 @@ func _build() -> void:
 	_ambient.offset_left = -340
 	_ambient.offset_right = 340
 	_ambient.offset_top = 150
-	_ambient.offset_bottom = 260
+	_ambient.offset_bottom = 270
 	add_child(_ambient)
 
 	_toast = UITheme.label("", 12, UITheme.BONE)
@@ -181,11 +160,8 @@ func _build() -> void:
 	_toast.offset_top = -150
 	_toast.offset_bottom = -126
 	add_child(_toast)
+	refresh_language()
 
-
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
 
 func set_header(chapter_text: String, room_text: String) -> void:
 	_chapter.text = chapter_text.to_upper()
@@ -193,44 +169,11 @@ func set_header(chapter_text: String, room_text: String) -> void:
 
 
 func set_clock(value: String) -> void:
-	if value.is_empty():
-		return
-	_clock.text = value
-
-
-func _shift_button(label_key: String, callback: Callable) -> Button:
-	var button := UITheme.button("", 44)
-	button.custom_minimum_size = Vector2(104, 44)
-	button.add_theme_font_size_override("font_size", 11)
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.text = Loc.t(label_key).to_upper()
-	button.pressed.connect(callback)
-	_shift_box.add_child(button)
-	return button
-
-
-func set_shift_visible(on: bool) -> void:
-	_shift_box.visible = on
-	_journal.visible = not on
-	_flashlight_button.visible = on
-	if on:
-		_tasks_button.text = Loc.t("tasks.button").to_upper()
-		_cctv_button.text = Loc.t("cctv.button").to_upper()
-		_evidence_button.text = Loc.t("evidence.button").to_upper()
-		_flashlight_button.text = Loc.t("interaction.flashlight").to_upper()
-
-
-func set_flashlight_state(on: bool) -> void:
-	_flashlight_button.text = Loc.t("interaction.flashlight_on_short" if on else "interaction.flashlight").to_upper()
-	_flashlight_button.modulate = Color(1.0, 0.92, 0.76, 1.0) if on else Color(1, 1, 1, 1)
-
-
-func set_task_progress(done: int, total: int) -> void:
-	_tasks_button.text = (Loc.t("tasks.button") + " %d/%d" % [done, total]).to_upper()
+	if not value.is_empty():
+		_clock.text = value
 
 
 func set_exits(exits: Array, room_titles: Dictionary) -> void:
-	_exits = exits.duplicate(true)
 	for child in _exits_row.get_children():
 		child.queue_free()
 	_exits_label.text = Loc.t("game.exits")
@@ -331,10 +274,6 @@ func hide_hover() -> void:
 func refresh_language() -> void:
 	_journal.text = Loc.t("game.journal").to_upper()
 	_menu.text = Loc.t("game.menu").to_upper()
-	_tasks_button.text = Loc.t("tasks.button").to_upper()
-	_cctv_button.text = Loc.t("cctv.button").to_upper()
-	_evidence_button.text = Loc.t("evidence.button").to_upper()
-	_flashlight_button.text = Loc.t("interaction.flashlight").to_upper()
 	_inventory_label.text = Loc.t("game.inventory")
 	_exits_label.text = Loc.t("game.exits")
 	set_inventory(GameState.inventory, _item_defs)

@@ -1,0 +1,508 @@
+{
+  "episode": "folk_01",
+  "title_key": "chapter.folk_01.title",
+  "start": "shk_open",
+  "start_room": "shak_angin",
+  "clock": "19:20",
+  "rooms": [
+    "shak_angin",
+    "shak_kitchen",
+    "shak_ghar",
+    "shak_ghat"
+  ],
+  "nodes": {
+    "shk_open": {
+      "type": "narration",
+      "room": "shak_angin",
+      "text": {
+        "bn": "শ্রাবণের সন্ধ্যা। আমার ছেলে ব্রাহ্মণ, তার বউ ভদ্রা। সেদিন সে পুকুরে জল আনতে গিয়েছিল। ফিরে এসে উঠোনে দাঁড়াল—চুল ভেজা, শাড়ির আঁচল ভেজা, কিন্তু পায়ে এক ফোঁটা কাদা নেই।",
+        "en": "An evening in Shraban. My son is a Brahmin; his wife is Bhadra. She had gone to the tank for water. She came back and stood in the courtyard — hair wet, sari wet, but not one speck of mud on her feet."
+      },
+      "effects": [
+        {
+          "type": "narrate",
+          "line": "shk_n_open",
+          "priority": 1
+        }
+      ],
+      "next": "shk_open_2"
+    },
+    "shk_open_2": {
+      "type": "narration",
+      "room": "shak_angin",
+      "text": {
+        "bn": "আমি ভাবলাম, মেয়েটা হয়তো সিঁড়ির পাথরে পা মোছেছে। কিন্তু ঘরে ঢোকার আগে সে একবার পুকুরের দিকে ফিরে তাকাল, যেন কাউকে বিদায় জানাচ্ছে।",
+        "en": "I told myself she must have wiped her feet on the stone step. But before going in she turned once toward the tank, the way one turns to say goodbye."
+      },
+      "next": "shk_open_3"
+    },
+    "shk_open_3": {
+      "type": "narration",
+      "room": "shak_angin",
+      "text": {
+        "bn": "রান্নাঘরের দরজা খোলা। ভেতরে উনুন জ্বলছে, অথচ কেউ জ্বালানি দিতে ঢোকেনি।",
+        "en": "The kitchen door is open. A fire is burning in the hearth, though no one went in to feed it."
+      },
+      "next": ""
+    },
+    "shk_pot": {
+      "type": "narration",
+      "room": "shak_angin",
+      "text": {
+        "bn": "জলের কলসি কানায় কানায় ভরা। কিন্তু কলসির মুখ শুকনো, আর পাশের মাটিতে হাতের ছাপ নেই। যে মেয়ে এত ভারী কলসি নামিয়েছে, তার হাত ভিজবে না?",
+        "en": "The water jar is full to the brim. But its mouth is dry and there is no handprint in the earth beside it. Could a girl set down so heavy a jar with dry hands?"
+      },
+      "effects": [
+        {
+          "type": "flag",
+          "key": "shk_saw_pot",
+          "value": true
+        }
+      ],
+      "next": ""
+    },
+    "shk_tulsi": {
+      "type": "narration",
+      "room": "shak_angin",
+      "text": {
+        "bn": "তুলসীতলায় জল দেওয়া হয়েছে। ভদ্রা বলেছিল, আজ সে উঠোনে আসেনি। তবু ভেজা মাটিতে ছোট ছোট পায়ের ছাপ—খালি পায়ের, কাদার ওপর সাদা হয়ে।",
+        "en": "The tulsi has been watered. Bhadra told me she had not crossed the courtyard today. Yet there are small bare footprints in the wet earth, pale against the mud."
+      },
+      "next": ""
+    },
+    "shk_hearth": {
+      "type": "narration",
+      "room": "shak_kitchen",
+      "text": {
+        "bn": "উনুনে কাঠ নেই। ছাইয়ের ওপর একটা পায়ের ছাপ—লম্বা, সরু, আর পায়ের তলায় পোড়া দাগ। যেন কেউ আগুনের ভেতর পা রেখে রান্না করেছে।",
+        "en": "There is no wood in the hearth. In the ash lies a footprint — long, narrow, and scorched beneath. As though someone had cooked with a foot inside the fire."
+      },
+      "effects": [
+        {
+          "type": "flag",
+          "key": "shk_clue_foot",
+          "value": true
+        }
+      ],
+      "next": "shk_hearth_2"
+    },
+    "shk_hearth_2": {
+      "type": "narration",
+      "room": "shak_kitchen",
+      "text": {
+        "bn": "ভদ্রার পা ছোট, মোটা। এ পা তার নয়।",
+        "en": "Bhadra's feet are small and broad. This foot is not hers."
+      },
+      "next": ""
+    },
+    "shk_vessels": {
+      "type": "narration",
+      "room": "shak_kitchen",
+      "text": {
+        "bn": "উঁচু তাকে রাখা পিতলের বাটি নিচে নামানো। মেঝেতে কারও দাঁড়ানোর দাগ নেই। তাক থেকে দরজা পর্যন্ত দূরত্ব—তিন হাতের বেশি।",
+        "en": "The brass bowl kept on the high shelf has been brought down. No one stood on the floor to reach it. The shelf is more than three cubits from the door."
+      },
+      "effects": [
+        {
+          "type": "flag",
+          "key": "shk_clue_arm",
+          "value": true
+        }
+      ],
+      "next": ""
+    },
+    "shk_turmeric": {
+      "type": "narration",
+      "room": "shak_kitchen",
+      "text": {
+        "bn": "হলুদের কৌটা এখনো খোলা। ওঝা বলেছিলেন, হলুদ পোড়ালে যে কোনো অশরীরী তার গন্ধ সহ্য করতে পারে না। আমি এক মুঠো নিলাম।",
+        "en": "The turmeric pot is still open. The ojha used to say no bodiless thing can bear the smell of burnt turmeric. I took a handful."
+      },
+      "effects": [
+        {
+          "type": "item",
+          "id": "turmeric"
+        },
+        {
+          "type": "flag",
+          "key": "shk_has_turmeric",
+          "value": true
+        }
+      ],
+      "next": ""
+    },
+    "shk_signs": {
+      "type": "narration",
+      "room": "shak_kitchen",
+      "text": {
+        "bn": "ওঝার কুলুঙ্গিতে শুকনো পাতা, সিঁদুর, আর একটা পুরোনো পিতলের প্রদীপ। এখানেই ভাবতে হবে: ঘরের মেয়েটার মধ্যে কোন কোন চিহ্ন মেলে না।",
+        "en": "In the ojha's niche: dried leaves, vermilion, and an old brass lamp. This is the place to set out what does not fit the woman in this house."
+      },
+      "next": ""
+    },
+    "shk_mirror": {
+      "type": "narration",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "আয়নার সামনে দাঁড়িয়ে সে চুল বাঁধছে। কিন্তু আমি দেখলাম—আয়নায় তার হাত নড়ছে একটু দেরিতে, যেন জল স্থির হওয়ার আগে ছায়া নামে।",
+        "en": "She stands before the mirror tying her hair. But the hand in the glass moves a moment late, the way a reflection settles after the water has already stilled."
+      },
+      "effects": [
+        {
+          "type": "flag",
+          "key": "shk_clue_mirror",
+          "value": true
+        }
+      ],
+      "next": ""
+    },
+    "shk_shankha": {
+      "type": "narration",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "কাঠের তাকে শাঁখা-সিঁদূর রাখা। শাঁখা খোলা, অথচ সধবা মেয়ে শাঁখা খোলে না। আর সিঁদুরের কৌটার গায়ে ধুলো জমেছে—যেন কেউ বহুদিন ছোঁয়নি।",
+        "en": "The conch bangles and vermilion sit on the wooden ledge. The bangles are off, though a married woman does not take them off. Dust has gathered on the vermilion box, as if no one has touched it for days."
+      },
+      "effects": [
+        {
+          "type": "flag",
+          "key": "shk_saw_shankha",
+          "value": true
+        }
+      ],
+      "next": ""
+    },
+    "shk_bed": {
+      "type": "narration",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "বিছানার এক পাশ ঠান্ডা। বালিশে মাথার দাগ নেই, শুধু ভেজা চুলের গন্ধ।",
+        "en": "One side of the bed is cold. There is no hollow where a head lay, only the smell of wet hair."
+      },
+      "next": ""
+    },
+    "shk_wife": {
+      "type": "choice",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "সে বিছানার পাশে বসে শাঁখা পরার ভান করছে। কিন্তু তার আঙুলগুলো শাঁখার ভেতর দিয়ে চলে যাচ্ছে, যেমন ছায়া দেয়ালের ভেতর দিয়ে যায়।",
+        "en": "She sits by the bed pretending to fasten her bangles. But her fingers pass through the conch shell the way a shadow passes through a wall."
+      },
+      "choices": [
+        {
+          "text": {
+            "bn": "হলুদ জ্বালিয়ে তার মুখের সামনে ধরো।",
+            "en": "Burn the turmeric and hold it before her face."
+          },
+          "next": "shk_test",
+          "requires": {
+            "all": [
+              {
+                "flag": "shk_clue_foot"
+              },
+              {
+                "flag": "shk_clue_arm"
+              },
+              {
+                "flag": "shk_clue_mirror"
+              },
+              {
+                "flag": "shk_has_turmeric"
+              },
+              {
+                "flag": "shk_signs_done"
+              },
+              {
+                "flag": "shk_wife_found"
+              },
+              {
+                "flag": "shk_listened"
+              },
+              {
+                "flag": "shk_memory_photo"
+              }
+            ]
+          },
+          "show_locked": true
+        },
+        {
+          "text": {
+            "bn": "ছেলের সামনে তাকে চোর-ডাইনি বলে চেঁচিয়ে ওঠো।",
+            "en": "Cry out before my son that she is a thief, a witch."
+          },
+          "next": "shk_accuse"
+        },
+        {
+          "text": {
+            "bn": "কিছু বলো না। শুধু তার হাত দেখো।",
+            "en": "Say nothing. Only watch her hands."
+          },
+          "next": "shk_watch"
+        }
+      ]
+    },
+    "shk_watch": {
+      "type": "narration",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "সে হাত গুটিয়ে নিল। উঠোনের দরজার দিকে তাকিয়ে হাসল—একটা লম্বা, ধীর হাসি, যা ভদ্রার মুখে আমি কখনো দেখিনি।",
+        "en": "She folded her hands away. Then she smiled toward the courtyard door — a long, slow smile I never saw on Bhadra's face."
+      },
+      "next": ""
+    },
+    "shk_accuse": {
+      "type": "narration",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "আমি চেঁচিয়ে উঠলাম। ছেলে ছুটে এল, প্রতিবেশীরা দরজায় জড়ো হলো। মেয়েটা কাঁদতে লাগল—মানুষের মতো, ঠিক মানুষের মতো। কেউ আমার কথা বিশ্বাস করল না।",
+        "en": "I cried out. My son came running; the neighbours gathered at the door. The girl began to weep — like a human, exactly like a human. No one believed me."
+      },
+      "next": "shk_ending_wrong"
+    },
+    "shk_test": {
+      "type": "narration",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "হলুদ জ্বালিয়ে আমি তার নাকের কাছে ধরলাম। সে চিৎকার করে উঠল—নাকি গলায়, যেন মুখটা তার নিজের নয়। তারপর শাড়িটা খালি হয়ে মেঝেতে পড়ল।",
+        "en": "I lit the turmeric and held it under her nose. She screamed — through her nose, as though the mouth were not her own. Then the sari fell empty to the floor."
+      },
+      "effects": [
+        {
+          "type": "narrate",
+          "line": "shk_n_test",
+          "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_test_done",
+          "value": true
+        }
+      ],
+      "next": "shk_test_2"
+    },
+    "shk_test_2": {
+      "type": "narration",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "ওঝা দরজায় দাঁড়িয়ে ছিলেন। তিনি বললেন, “যে শূন্যতা গেছে, তার জায়গা আছে। গাছের গর্তে যাও।”",
+        "en": "The ojha stood in the doorway. He said, \"What has gone from here still has a place. Go to the hollow in the tree.\""
+      },
+      "next": "shk_ending_exposed"
+    },
+    "shk_tree": {
+      "type": "narration",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "গর্তের ভেতরে কেউ শ্বাস নিচ্ছে। খুব ধীরে, খুব কষ্টে। আমি হাত ঢোকালাম—নরম চুল, ভেজা কপাল, আর একটা শাঁখা, যা এখনো হাতে পরে আছে।",
+        "en": "Inside the hollow something is breathing. Very slow, very laboured. I put in my hand: soft hair, a wet forehead, and a conch bangle still on a wrist."
+      },
+      "effects": [
+        {
+          "type": "narrate",
+          "line": "shk_n_tree",
+          "priority": 2
+        },
+        {
+          "type": "flag",
+          "key": "shk_hollow_known",
+          "value": true
+        }
+      ],
+      "next": "shk_tree_choice"
+    },
+    "shk_tree_choice": {
+      "type": "choice",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "ভদ্রা গর্তের ভেতর, প্রায় মৃত। তার চোখ খোলা, কিন্তু সে কথা বলতে পারছে না। ঠিক তখন পেছন থেকে একটা গলা এল—আমার বউয়ের গলা, কিন্তু কথাগুলো তার নয়।",
+        "en": "Bhadra is inside the hollow, almost dead. Her eyes are open but she cannot speak. Then a voice comes from behind me — my daughter-in-law's voice, but not her words."
+      },
+      "choices": [
+        {
+          "text": {
+            "bn": "ভদ্রার নাম ধরে ডাকো, গর্ত থেকে টেনে তোলো।",
+            "en": "Call Bhadra by name and pull her out."
+          },
+          "next": "shk_rescue"
+        },
+        {
+          "text": {
+            "bn": "পেছনের গলার দিকে না ফিরে জিজ্ঞেস করো, সে কী চায়।",
+            "en": "Without turning toward the voice, ask what it wants."
+          },
+          "next": "shk_ask"
+        },
+        {
+          "text": {
+            "bn": "পিছু হটে ঘরে ফেরো।",
+            "en": "Step back and return to the house."
+          },
+          "next": ""
+        }
+      ]
+    },
+    "shk_rescue": {
+      "type": "narration",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "আমি দুহাতে টেনে তাকে বের করলাম। সে আমার গায়ে জড়িয়ে ধরে কাঁদল, কিন্তু তার গলায় কোনো শব্দ নেই। মাথার ওপর গাছটা একবার কেঁপে উঠল, তারপর স্থির।",
+        "en": "I pulled her out with both hands. She clung to me and wept, but no sound came from her throat. Above us the tree shuddered once, then was still."
+      },
+      "effects": [
+        {
+          "type": "flag",
+          "key": "shk_wife_found",
+          "value": true
+        }
+      ],
+      "next": ""
+    },
+    "shk_ask": {
+      "type": "narration",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "“এই ঘর, এই নাম, এই শাঁখা—সব আমার।” গলাটা হাসল। “তুমি শুধু একটা বাতি জ্বালিয়ে রাখো, আমি তোমার ছেলের সেবা করব।”",
+        "en": "\"This house, this name, these bangles — all mine,\" the voice said, and laughed. \"Only keep one lamp burning, and I will serve your son.\""
+      },
+      "next": "shk_bargain_choice"
+    },
+    "shk_bargain_choice": {
+      "type": "choice",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "গর্তের ভেতর ভদ্রার শ্বাস আরও ক্ষীণ। পেছনের গলা অপেক্ষা করছে।",
+        "en": "Inside the hollow Bhadra's breathing is fainter. Behind me, the voice waits."
+      },
+      "choices": [
+        {
+          "text": {
+            "bn": "মাথা নাড়ো—ঘরটা তার থাক।",
+            "en": "Nod. Let it keep the house."
+          },
+          "next": "shk_bargain"
+        },
+        {
+          "text": {
+            "bn": "না বলো, আর ভদ্রাকে টেনে তোলো।",
+            "en": "Refuse, and pull Bhadra out."
+          },
+          "next": "shk_rescue"
+        }
+      ]
+    },
+    "shk_bargain": {
+      "type": "narration",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "আমি মাথা নাড়লাম। গর্তের ভেতরের শ্বাস থেমে গেল। পেছন থেকে একটা হাত আমার কাঁধে রাখা হলো—ভেজা, ঠান্ডা, কিন্তু ভারী, একেবারে মানুষের মতো।",
+        "en": "I nodded. The breathing inside the hollow stopped. A hand came to rest on my shoulder — wet, cold, but heavy, exactly like a human hand."
+      },
+      "next": "shk_ending_bargain"
+    },
+    "shk_ending_exposed": {
+      "type": "ending",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "ভদ্রাকে ঘরে আনা হলো। ওঝা গর্তের মুখে হলুদ আর সিঁদুর দিয়ে বন্ধ করলেন। অনেক দিন সে কথা বলেনি; তারপর এক সকালে আমার নাম ধরে ডাকল।",
+        "en": "Bhadra was brought back into the house. The ojha sealed the hollow with turmeric and vermilion. For many days she did not speak; then one morning she called me by name."
+      },
+      "effects": [
+        {
+          "type": "narrate",
+          "line": "shk_n_exposed",
+          "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_ended",
+          "value": true
+        }
+      ],
+      "ending": {
+        "id": "shk_exposed",
+        "title": {
+          "bn": "ঘরের মেয়ে",
+          "en": "The Woman of the House"
+        },
+        "epilogue": {
+          "bn": "শাঁখা আবার তার হাতে। কিন্তু রাতে, যখন সবাই ঘুমায়, উঠোনের দরজা একটু খুলে যায়—যেন কেউ ভেতরে ঢুকতে না পেরে ফিরে যায়।",
+          "en": "The bangles are on her wrist again. But at night, when everyone sleeps, the courtyard door opens a little — as though something cannot come in and turns away."
+        },
+        "unlocks": []
+      }
+    },
+    "shk_ending_wrong": {
+      "type": "ending",
+      "room": "shak_ghar",
+      "text": {
+        "bn": "আমাকে পাগল বলা হলো। পরের সপ্তাহে ভদ্রা আর উঠোনে এল না; সে শুধু ঘরের ভেতরে বসে থাকত, আর রাত হলে দরজার বাইরে গিয়ে কাউকে ডাকত—আমার ছেলের নাম ধরে।",
+        "en": "They called me mad. By the next week Bhadra no longer came into the courtyard; she sat inside and, when night fell, went to the door and called someone in — my son's name."
+      },
+      "effects": [
+        {
+          "type": "narrate",
+          "line": "shk_n_wrong",
+          "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_ended",
+          "value": true
+        }
+      ],
+      "ending": {
+        "id": "shk_wrong",
+        "title": {
+          "bn": "অভিযোগ",
+          "en": "The Accusation"
+        },
+        "epilogue": {
+          "bn": "যে মেয়েটা ফিরে এসেছিল, সে আর কখনো পুকুরে যায়নি। আর যে মেয়েটা গর্তে ছিল, তার নাম কেউ আর উচ্চারণ করেনি।",
+          "en": "The girl who came back never went to the tank again. And no one ever spoke the name of the girl who had been in the hollow."
+        },
+        "unlocks": []
+      }
+    },
+    "shk_ending_bargain": {
+      "type": "ending",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "সেই রাত থেকে ঘরে দুজন বউ। একজন রান্না করে, একজন দরজায় দাঁড়ায়। আমার ছেলে কোনোদিন পার্থক্য বুঝতে পারল না; আমি বুঝলাম, কারণ রাতে দুজনের ছায়া আলাদা দিকে পড়ে।",
+        "en": "From that night there were two wives in the house. One cooked; one stood at the door. My son never learned the difference. I did — because at night their shadows fall in different directions."
+      },
+      "effects": [
+        {
+          "type": "narrate",
+          "line": "shk_n_bargain_end",
+          "priority": 3
+        },
+        {
+          "type": "flag",
+          "key": "shk_ended",
+          "value": true
+        }
+      ],
+      "ending": {
+        "id": "shk_bargain",
+        "title": {
+          "bn": "দুই বউ",
+          "en": "Two Wives"
+        },
+        "epilogue": {
+          "bn": "গর্তটা আজও আছে। গ্রামের লোক বলে, শ্রাবণ মাসে তার ভেতর থেকে কেউ নাকি শাশুড়ির নাম ধরে ডাকে।",
+          "en": "The hollow is still there. The villagers say that in Shraban something inside it calls the mother-in-law by name."
+        },
+        "unlocks": []
+      }
+    },
+    "shk_water": {
+      "type": "narration",
+      "room": "shak_ghat",
+      "text": {
+        "bn": "পুকুরের জল স্থির, কিন্তু তাতে একটা ছায়া পড়ে আছে—মাথা নিচু, যেন কেউ নিজের প্রতিবিম্ব দেখছে। আমি মাথা তুলতেই ছায়াটা সরে গেল।",
+        "en": "The tank water is still, but a shadow rests in it — head bowed, as if someone were studying their own reflection. When I looked up, the shadow moved away."
+      },
+      "next": ""
+    }
+  }
+}

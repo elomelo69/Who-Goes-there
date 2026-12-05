@@ -1,0 +1,40 @@
+{
+  "title_key": "signs.title",
+  "intro_key": "signs.intro",
+  "success_key": "signs.success",
+  "fail_key": "signs.fail",
+  "success_flag": "shk_signs_done",
+  "sanity_fail": -1.0,
+  "options": [
+    {
+      "id": "feet",
+      "label_key": "signs.option.feet",
+      "sigil": "I"
+    },
+    {
+      "id": "work",
+      "label_key": "signs.option.work",
+      "sigil": "II"
+    },
+    {
+      "id": "shadow",
+      "label_key": "signs.option.shadow",
+      "sigil": "III"
+    },
+    {
+      "id": "bangle",
+      "label_key": "signs.option.bangle",
+      "sigil": "IV"
+    },
+    {
+      "id": "voice",
+      "label_key": "signs.option.voice",
+      "sigil": "V"
+    }
+  ],
+  "correct": [
+    "feet",
+    "work",
+    "bangle"
+  ]
+}

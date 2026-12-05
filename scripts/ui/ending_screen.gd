@@ -1,9 +1,9 @@
 extends Control
 ## Ending screen. Presents the outcome, its epilogue and a quiet summary of the
-## session, then returns the player to the menu or restarts the prologue.
+## session, then returns to the collection, the menu, or restarts the tale.
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const BG_PATH := "res://assets/textures/rooms/title.png"
+const BG_PATH := "res://assets/textures/rooms/shak_ghat.png"
 
 var _ending: Dictionary = {}
 var _eyebrow: Label
@@ -13,7 +13,7 @@ var _epilogue_label: Label
 var _stats_row: HBoxContainer
 var _endings_label: Label
 var _menu_button: Button
-var _continue_button: Button
+var _collection_button: Button
 var _retry_button: Button
 var _margin: MarginContainer
 var _stats: Array[Dictionary] = []
@@ -115,11 +115,11 @@ func _build() -> void:
 	_menu_button.pressed.connect(_on_menu)
 	buttons.add_child(_menu_button)
 
-	_continue_button = UITheme.button("", 50)
-	_continue_button.custom_minimum_size = Vector2(320, 50)
-	_continue_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_continue_button.pressed.connect(_on_continue)
-	buttons.add_child(_continue_button)
+	_collection_button = UITheme.button("", 50)
+	_collection_button.custom_minimum_size = Vector2(320, 50)
+	_collection_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_collection_button.pressed.connect(_on_collection)
+	buttons.add_child(_collection_button)
 
 	_retry_button = UITheme.button("", 50)
 	_retry_button.custom_minimum_size = Vector2(300, 50)
@@ -161,12 +161,7 @@ func _refresh() -> void:
 	_epilogue.text = str(_ending.get("epilogue", ""))
 	_menu_button.text = Loc.t("ending.menu").to_upper()
 	_retry_button.text = Loc.t("ending.retry").to_upper()
-	var next_chapter := _next_chapter()
-	if not next_chapter.is_empty():
-		_continue_button.text = (Loc.t("ending.continue") + " — " + Narrative.get_chapter_title(next_chapter)).to_upper()
-	else:
-		_continue_button.text = Loc.t("ending.continue").to_upper()
-	_continue_button.visible = not next_chapter.is_empty()
+	_collection_button.text = Loc.t("ending.collection").to_upper()
 
 	for child in _stats_row.get_children():
 		child.queue_free()
@@ -227,7 +222,7 @@ func _apply_responsive() -> void:
 	_stats_row.add_theme_constant_override("separation", 26 if compact else 56)
 	_epilogue.custom_minimum_size = Vector2(0 if compact else 760, 0)
 	_menu_button.custom_minimum_size = Vector2(200 if compact else 300, 50)
-	_continue_button.custom_minimum_size = Vector2(240 if compact else 320, 50)
+	_collection_button.custom_minimum_size = Vector2(240 if compact else 320, 50)
 	_retry_button.custom_minimum_size = Vector2(200 if compact else 300, 50)
 
 
@@ -240,33 +235,10 @@ func _on_menu() -> void:
 	Router.goto_menu(0.8)
 
 
-func _next_chapter() -> String:
-	var current := str(_ending.get("chapter", ""))
-	var next_chapter := ""
-	if current == "prologue":
-		next_chapter = "chapter_2"
-	elif current == "chapter_2":
-		next_chapter = "chapter_3"
-	elif current == "chapter_3":
-		next_chapter = "chapter_4"
-	elif current == "chapter_4":
-		next_chapter = "chapter_5"
-	if next_chapter.is_empty():
-		return ""
-	if not Narrative.get_chapter(next_chapter).has("file"):
-		return ""
-	if not GameState.unlocked_chapters.has(next_chapter):
-		return ""
-	return next_chapter
-
-
-func _on_continue() -> void:
-	var next_chapter := _next_chapter()
-	if next_chapter.is_empty():
-		return
-	GameState.begin_chapter(next_chapter)
+func _on_collection() -> void:
+	GameState.pending_ending = {}
 	Audio.play_ui_preset("page")
-	Router.goto_game(1.0)
+	Router.goto_scene("res://scenes/ui/chapter_select.tscn", 0.8, 0.9)
 
 
 func _on_retry() -> void:

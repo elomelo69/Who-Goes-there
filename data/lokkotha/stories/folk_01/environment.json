@@ -1,0 +1,31 @@
+{
+  "defaults": {
+    "light": 0.82,
+    "window": 0.0,
+    "damp": 0.32,
+    "emergency": 0.0,
+    "flicker": 0.03
+  },
+  "rooms": {
+    "shak_angin": {
+      "light": 0.78,
+      "window": 0.0,
+      "damp": 0.38
+    },
+    "shak_kitchen": {
+      "light": 0.66,
+      "window": 0.0,
+      "damp": 0.25
+    },
+    "shak_ghar": {
+      "light": 0.58,
+      "window": 0.0,
+      "damp": 0.2
+    },
+    "shak_ghat": {
+      "light": 0.72,
+      "window": 0.0,
+      "damp": 0.62
+    }
+  }
+}

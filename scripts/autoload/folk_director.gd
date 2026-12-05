@@ -17,11 +17,11 @@ signal variant_changed(room_id: String, variant: Dictionary)
 signal presence_cued(cue_id: String, caption: String, side: int)
 signal silence_started(seconds: float)
 
-const FOLK_PATH := "res://data/horror/folk_01.json"
-const EVENTS_PATH := "res://data/narration/folk_01_events.json"
-const VARIANTS_PATH := "res://data/horror/folk_variants.json"
-const MEMORIES_PATH := "res://data/memories/folk_01.json"
-const LISTEN_PATH := "res://data/memories/folk_01_listen.json"
+const FOLK_PATH := "res://data/lokkotha/stories/folk_01/presence.json"
+const EVENTS_PATH := "res://data/lokkotha/stories/folk_01/events.json"
+const VARIANTS_PATH := "res://data/lokkotha/stories/folk_01/variants.json"
+const MEMORIES_PATH := "res://data/lokkotha/stories/folk_01/memories.json"
+const LISTEN_PATH := "res://data/lokkotha/stories/folk_01/listen.json"
 const CLUE_FLAGS := ["shk_clue_foot", "shk_clue_arm", "shk_clue_mirror", "shk_listened", "shk_memory_photo"]
 
 var _presence: Dictionary = {}
@@ -390,8 +390,6 @@ func _rule_conditions_ok(rule: Dictionary, ctx: Dictionary) -> bool:
 	if rule.has("room") and str(rule["room"]) != _room:
 		return false
 	if rule.has("hotspot") and str(rule["hotspot"]) != str(ctx.get("hotspot", "")):
-		return false
-	if rule.has("puzzle") and not PuzzleEngine.is_solved(str(rule["puzzle"])):
 		return false
 	if rule.has("memory") and not GameState.has_flag("shk_memory_photo"):
 		return false

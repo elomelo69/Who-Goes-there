@@ -7,8 +7,8 @@ extends Node
 ## translated incrementally without touching the engine.
 
 const LOCALES := {
-	"en": "res://data/localization/en.json",
-	"bn": "res://data/localization/bn.json",
+	"en": "res://data/lokkotha/localization/en.json",
+	"bn": "res://data/lokkotha/localization/bn.json",
 }
 const FALLBACK := "en"
 const LANGUAGE_NAMES := {

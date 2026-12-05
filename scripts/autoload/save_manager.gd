@@ -1,26 +1,26 @@
 extends Node
-## Save system.
+## Lok Kotha save system.
 ##
-## Saves are JSON envelopes written atomically to user://saves/. The payload is
-## stored as a string next to a SHA-256 checksum, so a corrupted or hand-edited
-## save is rejected instead of crashing the game. An autosave slot is written at
-## narrative checkpoints. A small profile file remembers unlocked chapters and
-## endings across playthroughs.
+## Saves are checksummed JSON envelopes in a Lok Kotha-only user directory, so a
+## discontinued WHO GOES THERE? save can never be mistaken for this game's
+## progress. The profile remembers endings and bookmarks across playthroughs.
 
 signal game_saved(path: String)
 signal game_loaded(path: String)
 signal save_failed(reason: String)
 
-const SAVE_DIR := "user://saves"
-const SLOT_PATH := "user://saves/slot_1.json"
-const AUTO_PATH := "user://saves/autosave.json"
-const PROFILE_PATH := "user://saves/profile.json"
-const SAVE_VERSION := 2
+const SAVE_ROOT := "user://lok_kotha"
+const SAVE_DIR := "user://lok_kotha/saves"
+const SLOT_PATH := "user://lok_kotha/saves/tale_01.json"
+const AUTO_PATH := "user://lok_kotha/saves/autosave.json"
+const PROFILE_PATH := "user://lok_kotha/profile.json"
+## A fresh namespace and schema: there is no migration from the old campaign.
+const SAVE_VERSION := 1
+const SAVE_SCHEMA := 3
 
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
-	GameState.chapter_unlocked.connect(_on_chapter_unlocked)
 	GameState.ending_unlocked.connect(_on_ending_unlocked)
 
 
@@ -48,13 +48,14 @@ func get_save_summary(path: String = "") -> Dictionary:
 	if typeof(envelope) != TYPE_DICTIONARY:
 		return {"exists": false}
 	var env: Dictionary = envelope
+	if int(env.get("version", -1)) != SAVE_VERSION:
+		return {"exists": false}
 	return {
 		"exists": true,
 		"chapter": str(env.get("chapter_title", "")),
 		"room": str(env.get("room_name", "")),
 		"timestamp": str(env.get("created", "")),
 		"checkpoint": bool(env.get("checkpoint", false)),
-		"sanity": float(env.get("sanity", 100.0)),
 		"path": target,
 	}
 
@@ -67,14 +68,15 @@ func save_game(path: String = SLOT_PATH, checkpoint: bool = false) -> bool:
 	var state := GameState.serialize()
 	var payload := JSON.stringify(state, "", true, true)
 	var envelope := {
+		"game": "lok_kotha",
 		"version": SAVE_VERSION,
+		"schema": SAVE_SCHEMA,
 		"created": Time.get_datetime_string_from_system(),
 		"checkpoint": checkpoint,
 		"chapter": GameState.chapter_id,
 		"chapter_title": Narrative.get_chapter_title(GameState.chapter_id),
 		"node": GameState.node_id,
 		"room_name": Loc.t("room." + GameState.room_id) if Loc.has_key("room." + GameState.room_id) else GameState.room_id,
-		"sanity": GameState.sanity,
 		"checksum": payload.sha256_text(),
 		"payload": payload,
 	}
@@ -88,6 +90,8 @@ func save_game(path: String = SLOT_PATH, checkpoint: bool = false) -> bool:
 	file.store_string(text)
 	file.flush()
 	file.close()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
 	var err := DirAccess.rename_absolute(tmp, path)
 	if err != OK:
 		_fail("cannot commit save (%d)" % err)
@@ -98,29 +102,29 @@ func save_game(path: String = SLOT_PATH, checkpoint: bool = false) -> bool:
 
 
 func checkpoint() -> void:
-	if not GameState.autosave_enabled:
-		return
-	save_game(AUTO_PATH, true)
+	if GameState.autosave_enabled:
+		save_game(AUTO_PATH, true)
 
 
 # ---------------------------------------------------------------------------
 # Load
 # ---------------------------------------------------------------------------
 
-func load_game(path: String = SLOT_PATH) -> bool:
-	var target := path
-	if target.is_empty():
-		target = latest_save_path()
+func load_game(path: String = "") -> bool:
+	var target := path if not path.is_empty() else latest_save_path()
 	if target.is_empty() or not FileAccess.file_exists(target):
-		_fail("no save file")
+		_fail("no Lok Kotha save file")
 		return false
 	var envelope: Variant = DataLoader.read_json(target)
 	if typeof(envelope) != TYPE_DICTIONARY:
 		_fail("save is not a JSON object")
 		return false
 	var env: Dictionary = envelope
-	if int(env.get("version", -1)) > SAVE_VERSION:
-		_fail("save version is newer than this build")
+	if str(env.get("game", "")) != "lok_kotha":
+		_fail("save belongs to another game")
+		return false
+	if int(env.get("version", -1)) != SAVE_VERSION:
+		_fail("save version does not match this build")
 		return false
 	var payload := str(env.get("payload", ""))
 	var checksum := str(env.get("checksum", ""))
@@ -131,23 +135,9 @@ func load_game(path: String = SLOT_PATH) -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		_fail("save payload is invalid")
 		return false
-	var state: Dictionary = _migrate(parsed, int(env.get("version", 1)))
-	GameState.deserialize(state)
+	GameState.deserialize(parsed)
 	game_loaded.emit(target)
 	return true
-
-
-# Version 2 only adds state containers that older payloads never wrote. Missing
-# containers deserialize as empty dictionaries, so older saves keep playing; the
-# migration is what makes that guarantee explicit and testable.
-func _migrate(state: Dictionary, from_version: int) -> Dictionary:
-	var migrated := state.duplicate(true)
-	if from_version < 2:
-		for key: String in ["flags", "puzzle_state", "electrical_state", "sequence_state", "mimic_state", "environment_state"]:
-			if not (migrated.get(key) is Dictionary):
-				migrated[key] = {}
-		migrated["save_schema"] = 2
-	return migrated
 
 
 func delete_slot(path: String = SLOT_PATH) -> void:
@@ -161,7 +151,7 @@ func delete_all() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Profile (unlocks across playthroughs)
+# Profile
 # ---------------------------------------------------------------------------
 
 func load_profile() -> void:
@@ -171,8 +161,8 @@ func load_profile() -> void:
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	var profile: Dictionary = data
-	for chapter_id: Variant in profile.get("unlocked_chapters", []):
-		GameState.unlock_chapter(str(chapter_id))
+	if str(profile.get("game", "")) != "lok_kotha":
+		return
 	for ending_id: Variant in profile.get("endings", []):
 		GameState.unlock_ending(str(ending_id))
 	var marks: Variant = profile.get("bookmarks", {})
@@ -186,19 +176,17 @@ func persist_profile() -> void:
 
 func _save_profile() -> void:
 	var profile := {
-		"unlocked_chapters": GameState.unlocked_chapters.duplicate(),
+		"game": "lok_kotha",
+		"version": SAVE_VERSION,
 		"endings": GameState.endings.duplicate(),
 		"bookmarks": GameState.bookmarks.duplicate(),
 	}
+	DirAccess.make_dir_recursive_absolute(SAVE_ROOT)
 	var file := FileAccess.open(PROFILE_PATH, FileAccess.WRITE)
 	if file == null:
 		return
 	file.store_string(JSON.stringify(profile, "\t", true))
 	file.close()
-
-
-func _on_chapter_unlocked(_chapter_id: String) -> void:
-	_save_profile()
 
 
 func _on_ending_unlocked(_ending_id: String) -> void:

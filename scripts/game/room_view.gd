@@ -1,25 +1,16 @@
 class_name RoomView
 extends Control
-
-## Renders one room. Single-plate rooms use the older background path; the
-## caretaker rooms declare back/mid/fore layers and are composed behind a fixed
-## camera with a very small pointer parallax. Environmental light and flicker
-## are applied here, and an entity presence can be shown without changing the
-## hotspot data.
+## Renders one folk room: a painted plate (optionally split into back/mid/fore
+## layers), environmental light, weather, authored variants and hotspots.
+## It knows nothing about apartment entities, cameras or puzzles.
 
 signal action_requested(action: Dictionary)
 signal hover_label(label_text: String, active: bool)
 signal background_pressed
-signal entity_clicked(node_id: String)
 
-const ENTITY_PRESENCE := preload("res://scripts/game/entity_presence.gd")
-const ANOMALY_LAYER := preload("res://scripts/game/room_anomaly.gd")
 const VARIANT_FIGURE := preload("res://scripts/game/variant_figure.gd")
-const FLASHLIGHT_SHADER := "res://assets/shaders/flashlight.gdshader"
 const ROOM_LIGHT_SHADER := "res://assets/shaders/room_light.gdshader"
-## Hotspots that actually emit light. The key pool is placed on one of these so
-## the bright part of the room is where a lamp or a monitor really is.
-const LIGHT_SOURCES := ["light", "bulb", "lamp", "floor_light", "monitors", "panel", "gauge", "console"]
+const LIGHT_SOURCES := ["light", "bulb", "lamp", "hearth", "lantern", "window"]
 
 var room_id: String = ""
 
@@ -30,29 +21,21 @@ var _material: ShaderMaterial
 var _rain: ColorRect
 var _fog: ColorRect
 var _light: ColorRect
+var _light_material: ShaderMaterial
 var _hotspot_layer: Control
-var _entity_layer: Control
 var _hotspots: Array[Hotspot] = []
 var _room_data: Dictionary = {}
 var _hotspots_visible: bool = true
 var _layers: bool = false
 var _parallax_target: Vector2 = Vector2.ZERO
 var _parallax_current: Vector2 = Vector2.ZERO
-var _environment: Dictionary = {}
 var _flicker_time: float = 0.0
-var _entity: EntityPresence
 var _dust: CPUParticles2D
-var _anomaly: RoomAnomalyLayer
 var _variant_layer: Control
 var _variant_figure: VariantFigure
 var _variant_tint: ColorRect
-var _flashlight: ColorRect
-var _flashlight_material: ShaderMaterial
-var _flashlight_on: bool = false
 var _headless: bool = false
-var _light_material: ShaderMaterial
 var _key_anchor: Vector2 = Vector2(0.5, 0.26)
-var _key_radius: float = 0.44
 var _window_anchor: Vector2 = Vector2(0.22, 0.34)
 var _has_window: bool = false
 var _exposure: float = 1.0
@@ -69,12 +52,6 @@ func _ready() -> void:
 
 	_mid = _make_layer("Midground")
 	_fore = _make_layer("Foreground")
-
-	_anomaly = ANOMALY_LAYER.new()
-	_anomaly.name = "Anomalies"
-	_anomaly.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIKit.fill(_anomaly)
-	add_child(_anomaly)
 
 	_variant_tint = ColorRect.new()
 	_variant_tint.name = "VariantTint"
@@ -123,8 +100,6 @@ func _ready() -> void:
 	_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.fill(_light)
 	if ResourceLoader.exists(ROOM_LIGHT_SHADER):
-		# The shader declares blend_mul itself; a CanvasItem only carries one
-		# material, so the multiply blend has to live in render_mode.
 		_light_material = ShaderMaterial.new()
 		_light_material.shader = load(ROOM_LIGHT_SHADER)
 		_light.material = _light_material
@@ -137,24 +112,6 @@ func _ready() -> void:
 		_light.color = Color(0.5, 0.5, 0.5, 1.0)
 	add_child(_light)
 
-	_flashlight = ColorRect.new()
-	_flashlight.name = "Flashlight"
-	_flashlight.color = Color(1, 1, 1, 1)
-	_flashlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flashlight.visible = false
-	UIKit.fill(_flashlight)
-	if ResourceLoader.exists(FLASHLIGHT_SHADER):
-		_flashlight_material = ShaderMaterial.new()
-		_flashlight_material.shader = load(FLASHLIGHT_SHADER)
-		_flashlight.material = _flashlight_material
-	add_child(_flashlight)
-
-	_entity_layer = Control.new()
-	_entity_layer.name = "EntityLayer"
-	_entity_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIKit.fill(_entity_layer)
-	add_child(_entity_layer)
-
 	_hotspot_layer = Control.new()
 	_hotspot_layer.name = "Hotspots"
 	_hotspot_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -162,9 +119,9 @@ func _ready() -> void:
 	add_child(_hotspot_layer)
 
 	gui_input.connect(_on_gui_input)
-	if Settings.applied.is_connected(_on_settings_applied) == false:
+	if not Settings.applied.is_connected(_on_settings_applied):
 		Settings.applied.connect(_on_settings_applied)
-	if EnvironmentController.room_changed.is_connected(_on_environment_changed) == false:
+	if not EnvironmentController.room_changed.is_connected(_on_environment_changed):
 		EnvironmentController.room_changed.connect(_on_environment_changed)
 
 
@@ -188,9 +145,7 @@ func show_room(room: String, data: Dictionary) -> void:
 	_layers = typeof(layers) == TYPE_DICTIONARY and not (layers as Dictionary).is_empty()
 	if _dust:
 		_dust.emitting = _layers and not bool(Settings.get_value("reduce_motion"))
-	var back_path := path
-	if _layers:
-		back_path = str((layers as Dictionary).get("back", path))
+	var back_path := str((layers as Dictionary).get("back", path)) if _layers else path
 	if ResourceLoader.exists(back_path):
 		_bg.texture = load(back_path)
 	else:
@@ -203,24 +158,22 @@ func show_room(room: String, data: Dictionary) -> void:
 	else:
 		_mid.visible = false
 		_fore.visible = false
-	hide_entity()
 	var weather := str(data.get("weather", ""))
 	_rain.modulate.a = 1.0 if weather == "rain" else 0.0
-	_fog.modulate.a = clampf(float(data.get("fog", 0.0)), 0.0, 1.0) if not _layers else 0.09
+	if _layers:
+		_fog.modulate.a = 0.09
+	else:
+		_fog.modulate.a = clampf(float(data.get("fog", 0.0)), 0.0, 1.0) if weather == "fog" else 0.0
 	_rebuild_hotspots()
 	_place_lights()
-	# The eye arrives dark-adjusted from the corridor, not from a bright room.
 	_exposure = 0.86
 	set_sanity(GameState.sanity_ratio())
-	if EnvironmentController:
-		apply_environment(EnvironmentController.room_state(room))
+	apply_environment(EnvironmentController.room_state(room))
 	_material.set_shader_parameter("breathing", 0.0 if bool(Settings.get_value("reduce_motion")) else 0.3)
 	_parallax_target = Vector2.ZERO
 	_parallax_current = Vector2.ZERO
 
 
-## Apply an authored room variant (figure, glow, fog/tint). Hotspots are never
-## moved by this system: a player can always find the authored interaction.
 func apply_variant(variant: Dictionary) -> void:
 	if _variant_figure != null and is_instance_valid(_variant_figure):
 		_variant_figure.queue_free()
@@ -320,10 +273,6 @@ func set_hotspot_visibility(on: bool) -> void:
 		hotspot.set_reveal(on)
 
 
-# ---------------------------------------------------------------------------
-# Layered camera and environment
-# ---------------------------------------------------------------------------
-
 func _process(delta: float) -> void:
 	if _layers and not _headless and not bool(Settings.get_value("reduce_motion")):
 		var viewport_size := get_viewport_rect().size
@@ -331,29 +280,19 @@ func _process(delta: float) -> void:
 			var mouse := get_viewport().get_mouse_position() / viewport_size
 			var target := Vector2((mouse.x - 0.5) * 2.0, (mouse.y - 0.5) * 2.0)
 			_parallax_target = target.limit_length(1.0)
-		_parallax_current = _parallax_current.lerp(_parallax_target, clampf(delta * 2.2, 0.0, 1.0))
-		_shift(_bg, -_parallax_current * 4.0)
-		_shift(_mid, -_parallax_current * 11.0)
-		_shift(_fore, -_parallax_current * 22.0)
-	if _flashlight_on and _flashlight_material:
-		var vp := get_viewport_rect().size
-		if vp.x > 1.0 and vp.y > 1.0:
-			var pointer := get_viewport().get_mouse_position() / vp
-			_flashlight_material.set_shader_parameter("center", Vector2(clampf(pointer.x, 0.0, 1.0), clampf(pointer.y, 0.0, 1.0)))
+			_parallax_current = _parallax_current.lerp(_parallax_target, clampf(delta * 2.2, 0.0, 1.0))
+			_shift(_bg, -_parallax_current * 4.0)
+			_shift(_mid, -_parallax_current * 11.0)
+			_shift(_fore, -_parallax_current * 22.0)
 	_flicker_time += delta
-	# Gradual darkness adaptation: the eye adjusts over a couple of seconds, so a
-	# deliberately dark room becomes navigable without ever becoming bright.
 	_exposure = move_toward(_exposure, _exposure_target, delta * 0.34)
 	if _light_material:
 		_light_material.set_shader_parameter("exposure", _exposure)
 		if bool(Settings.get_value("reduce_flashing")):
-			if _flicker_amount > 0.0 and _light_material.get_shader_parameter("flicker") != 0.0:
-				_light_material.set_shader_parameter("flicker", 0.0)
+			_light_material.set_shader_parameter("flicker", 0.0)
 		else:
 			var amount := clampf(_flicker_amount, 0.0, 1.0)
 			if amount > 0.0:
-				# Two out-of-phase sine terms give an unsteady ballast without the
-				# strobe that a square wave would produce.
 				var wobble := 0.55 + 0.45 * sin(_flicker_time * 2.3) * sin(_flicker_time * 7.1)
 				_light_material.set_shader_parameter("flicker", amount * wobble)
 			elif _light_material.get_shader_parameter("flicker") != 0.0:
@@ -370,14 +309,10 @@ func _shift(rect: TextureRect, delta: Vector2) -> void:
 
 
 func apply_environment(state: Dictionary) -> void:
-	_environment = state.duplicate(true)
 	var light := clampf(float(state.get("light", 1.0)), 0.0, 1.0)
 	var window_open := clampf(float(state.get("window", 0.0)), 0.0, 1.0)
 	var damp := clampf(float(state.get("damp", 0.0)), 0.0, 1.0)
 	var emergency := clampf(float(state.get("emergency", 0.0)), 0.0, 1.0)
-	# The plate itself is only gently graded. Shaping the darkness is the light
-	# pass's job; darkening the texture as well was what crushed the room to
-	# black in the previous build.
 	var tint := Color(0.90 - damp * 0.10, 0.94 - damp * 0.04, 0.99, 1.0)
 	var brightness := 0.82 + light * 0.18 + window_open * 0.05
 	var base_tint := tint
@@ -386,8 +321,6 @@ func apply_environment(state: Dictionary) -> void:
 	_bg.modulate = Color(base_tint.r * brightness, base_tint.g * brightness, base_tint.b * brightness, 1.0)
 	_mid.modulate = _bg.modulate
 	_fore.modulate = Color(base_tint.r * 0.94, base_tint.g * 0.95, base_tint.b * 0.97, 1.0)
-	if _anomaly:
-		_anomaly.configure(state, _room_data)
 	if _rain:
 		var rain_level := clampf(float(_room_data.get("rain", 0.0)) if _room_data.has("rain") else (1.0 if str(_room_data.get("weather", "")) == "rain" else 0.0), 0.0, 1.0)
 		_rain.modulate.a = rain_level * (1.0 - window_open * 0.75)
@@ -395,8 +328,6 @@ func apply_environment(state: Dictionary) -> void:
 	var ambient := 0.40 + light * 0.44
 	if emergency > 0.5:
 		ambient = 0.34
-	# Dark rooms adapt the eye towards a slightly higher exposure; bright rooms
-	# settle back so the practical still reads as the brightest thing.
 	_exposure_target = 1.0 + (1.0 - light) * 0.30
 	if _light_material:
 		_light_material.set_shader_parameter("light", light)
@@ -417,13 +348,10 @@ func _moon_level() -> float:
 	return 0.30
 
 
-## Place the key light on a real fixture in the room, and the moon on a real
-## window, so the light pool and any shaft agree with the painted props.
 func _place_lights() -> void:
 	_key_anchor = Vector2(0.5, 0.24)
 	_window_anchor = Vector2(0.22, 0.34)
 	_has_window = false
-	_key_radius = 0.44
 	var raw: Variant = _room_data.get("hotspots", [])
 	if typeof(raw) != TYPE_ARRAY:
 		return
@@ -444,78 +372,12 @@ func _place_lights() -> void:
 			_window_anchor = centre
 		elif ident in LIGHT_SOURCES:
 			_key_anchor = centre
-			_key_radius = clampf(maxf(float((rect as Array)[2]), float((rect as Array)[3])) * 0.9, 0.24, 0.70)
-
-
-func set_flashlight(on: bool) -> void:
-	_flashlight_on = on
-	if _flashlight == null:
-		return
-	_flashlight.visible = on
-	if _flashlight_material:
-		_flashlight_material.set_shader_parameter("darkness", 0.0 if bool(Settings.get_value("reduce_flashing")) else 0.82)
-		_flashlight_material.set_shader_parameter("radius", 0.24)
-	if not on:
-		return
-	var tween := create_tween()
-	_flashlight.modulate.a = 0.0
-	tween.tween_property(_flashlight, "modulate:a", 1.0, 0.28)
-
-
-func is_flashlight_on() -> bool:
-	return _flashlight_on
 
 
 func _on_environment_changed(changed_room: String, state: Dictionary) -> void:
 	if changed_room == room_id:
 		apply_environment(state)
 
-
-# ---------------------------------------------------------------------------
-# Entity
-# ---------------------------------------------------------------------------
-
-func show_entity(display_name: String, node_id: String) -> void:
-	hide_entity()
-	if node_id.is_empty():
-		return
-	var anchor := Vector2(0.56, 0.34)
-	var scale_value := 1.0
-	var raw: Variant = _room_data.get("entity_anchor", [])
-	if typeof(raw) == TYPE_ARRAY and (raw as Array).size() >= 3:
-		anchor = Vector2(float((raw as Array)[0]), float((raw as Array)[1]))
-		scale_value = float((raw as Array)[2])
-	_entity = ENTITY_PRESENCE.new()
-	_entity.name = "EntityPresence"
-	_entity.configure(display_name, node_id, anchor, scale_value, EntityController.behavior())
-	UIKit.fill(_entity)
-	_entity.activated.connect(_on_entity_activated)
-	_entity.hover_state.connect(_on_hotspot_hover_raw)
-	_entity_layer.add_child(_entity)
-
-
-func hide_entity() -> void:
-	if _entity and is_instance_valid(_entity):
-		_entity.queue_free()
-	_entity = null
-
-
-func has_entity() -> bool:
-	return _entity != null and is_instance_valid(_entity)
-
-
-func _on_entity_activated(node_id: String) -> void:
-	hide_entity()
-	entity_clicked.emit(node_id)
-
-
-func _on_hotspot_hover_raw(text: String, active: bool) -> void:
-	hover_label.emit(text, active)
-
-
-# ---------------------------------------------------------------------------
-# Input and hotspots
-# ---------------------------------------------------------------------------
 
 func _on_settings_applied() -> void:
 	if _material:

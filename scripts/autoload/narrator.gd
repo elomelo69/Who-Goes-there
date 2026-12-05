@@ -16,7 +16,7 @@ signal line_finished(line_id: String)
 signal queue_changed(pending: int)
 signal ducking_changed(ducked: bool)
 
-const NARRATION_DIR := "res://data/narration/"
+const NARRATION_DIR := "res://data/lokkotha/stories/"
 const BUS := "Narration"
 const DUCK_DB := -9.0
 const MIN_READ_SECONDS := 2.2
@@ -83,7 +83,7 @@ func _on_setting_changed(key: String, _value: Variant) -> void:
 func load_episode(episode_id: String) -> bool:
 	_lines.clear()
 	_episode_id = episode_id
-	var path := NARRATION_DIR + episode_id + ".json"
+	var path := NARRATION_DIR + episode_id + "/narration.json"
 	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
 		push_warning("Narrator: no narration script for '%s'" % episode_id)
 		return false
@@ -144,6 +144,12 @@ func stats() -> Dictionary:
 func say(line_id: String, priority: int = 0) -> void:
 	if line_id.is_empty():
 		return
+	# A scene may speak before its controller has loaded the episode; recover
+	# from the active chapter rather than dropping the line.
+	if _lines.is_empty():
+		var chapter := str(GameState.chapter_id)
+		if not chapter.is_empty():
+			load_episode(chapter)
 	if not _lines.has(line_id):
 		push_warning("Narrator: unknown line '%s'" % line_id)
 		return

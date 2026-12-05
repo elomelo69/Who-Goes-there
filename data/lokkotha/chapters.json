@@ -1,0 +1,23 @@
+{
+  "chapters": [
+    {
+      "id": "folk_01",
+      "order": 1,
+      "episode": "folk_01",
+      "title_key": "chapter.folk_01.title",
+      "subtitle_key": "chapter.folk_01.subtitle",
+      "file": "res://data/lokkotha/stories/folk_01/story.json",
+      "start": "shk_open",
+      "start_room": "shak_angin",
+      "clock": "19:20",
+      "unlocked": true,
+      "rooms": [
+        "shak_angin",
+        "shak_kitchen",
+        "shak_ghar",
+        "shak_ghat"
+      ],
+      "rooms_file": "res://data/lokkotha/stories/folk_01/rooms.json"
+    }
+  ]
+}

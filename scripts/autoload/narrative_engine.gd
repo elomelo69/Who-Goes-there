@@ -1,25 +1,11 @@
 extends Node
-## Data-driven narrative engine.
+## Data-driven narrative engine for লোককথা.
 ##
-## Chapters live in data/narrative/*.json. A chapter is a graph of nodes with a
-## start node, optional room binding, text, choices, conditions and effects.
-## The engine owns the graph walk; scenes only render the view it returns.
+## One tale is one authored graph. The engine walks nodes and exposes a view to
+## the scene; it never knows how a room is painted or how the narrator sounds.
 ##
-## Node schema (all keys optional unless noted):
-##   "type": "narration" | "dialogue" | "choice" | "ending" | "auto"
-##   "text": "..." | {"en": "...", "bn": "..."}       (required for most nodes)
-##   "text_low": same shape, shown when composure is low
-##   "speaker": "..." (literal or localization key)
-##   "room": "bedroom"
-##   "next": "node_id"
-##   "choices": [{"text": ..., "next": ..., "requires": {..}, "effects": [..]}]
-##   "effects": [{"type": "flag", ...}, ...]
-##   "set": {"flag": true}
-##   "sanity": -5
-##   "sfx": ["knock"]
-##   "ambience": "res://assets/audio/ambience/rain_loop.wav"
-##   "checkpoint": true
-##   "ending": {"id": "...", "title": ..., "epilogue": ..., "unlocks": ["..."]}
+## Node keys: type, text (string or {bn,en}), speaker, room, next, choices,
+## requires, effects, set, sanity, sfx, ambience, checkpoint, ending.
 
 signal node_entered(view: Dictionary)
 signal chapter_started(chapter_id: String)
@@ -28,8 +14,7 @@ signal conversation_closed
 signal checkpoint_requested
 signal room_change_requested(room_id: String)
 
-const CHAPTERS_PATH := "res://data/narrative/chapters.json"
-const LOW_SANITY := 45.0
+const CHAPTERS_PATH := "res://data/lokkotha/chapters.json"
 
 const SFX_ALIASES := {
 	"knock_single": "res://assets/audio/sfx/knock_single.wav",
@@ -38,39 +23,19 @@ const SFX_ALIASES := {
 	"footsteps": "res://assets/audio/sfx/footsteps.wav",
 	"whisper": "res://assets/audio/sfx/whisper_1.wav",
 	"whisper_1": "res://assets/audio/sfx/whisper_1.wav",
-	"knock_three": "res://assets/audio/sfx/knock_triple.wav",
-	"wind_loop": "res://assets/audio/ambience/wind_loop.wav",
 	"whisper_2": "res://assets/audio/sfx/whisper_2.wav",
 	"whisper_3": "res://assets/audio/sfx/whisper_3.wav",
-	"thunder": "res://assets/audio/sfx/thunder_close.wav",
-	"thunder_far": "res://assets/audio/sfx/thunder_far.wav",
+	"wind": "res://assets/audio/ambience/wind_loop.wav",
+	"wind_loop": "res://assets/audio/ambience/wind_loop.wav",
+	"wind_gust": "res://assets/audio/sfx/wind_gust.wav",
 	"door_creak": "res://assets/audio/sfx/door_creak.wav",
-	"chain": "res://assets/audio/sfx/chain_rattle.wav",
 	"lock": "res://assets/audio/sfx/lock_click.wav",
-	"static": "res://assets/audio/sfx/tv_static.wav",
 	"heartbeat": "res://assets/audio/sfx/heartbeat.wav",
 	"drip": "res://assets/audio/sfx/drip.wav",
 	"switch": "res://assets/audio/sfx/switch.wav",
 	"stinger": "res://assets/audio/sfx/stinger.wav",
 	"swell": "res://assets/audio/sfx/ending_swell.wav",
-	"phone_vibrate": "res://assets/audio/sfx/phone_vibrate.wav",
-	"phone_ping": "res://assets/audio/sfx/phone_ping.wav",
-	"phone_dial": "res://assets/audio/sfx/phone_dial.wav",
-	"lift_chime": "res://assets/audio/sfx/lift_chime.wav",
-	"camera_switch": "res://assets/audio/sfx/camera_switch.wav",
-	"task_chime": "res://assets/audio/sfx/task_chime.wav",
-	"entity_breath": "res://assets/audio/ambience/entity_breath.wav",
-	"pipe_knock": "res://assets/audio/sfx/pipe_knock.wav",
-	"buzz": "res://assets/audio/ambience/fluorescent_buzz.wav",
-	"breathing": "res://assets/audio/ambience/breathing.wav",
-	"ventilation": "res://assets/audio/sfx/ventilation.wav",
-	"wind": "res://assets/audio/ambience/wind_loop.wav",
-	"wind_gust": "res://assets/audio/sfx/wind_gust.wav",
-	"distant_footsteps": "res://assets/audio/sfx/distant_footsteps.wav",
-	"whisper_crowd": "res://assets/audio/sfx/whisper_crowd.wav",
-	"phone_interference": "res://assets/audio/sfx/phone_interference.wav",
 	"page": "res://assets/audio/ui/page.wav",
-	"type": "res://assets/audio/ui/type.wav",
 }
 
 var chapters: Array = []
@@ -84,7 +49,7 @@ func _ready() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Chapter registry
+# Registry
 # ---------------------------------------------------------------------------
 
 func load_chapters() -> bool:
@@ -109,12 +74,7 @@ func load_chapters() -> bool:
 
 
 func get_chapters() -> Array:
-	var out: Array = []
-	for chapter: Dictionary in chapters:
-		var item := chapter.duplicate(true)
-		item["unlocked"] = GameState.unlocked_chapters.has(str(chapter.get("id", "")))
-		out.append(item)
-	return out
+	return chapters.duplicate(true)
 
 
 func get_chapter(chapter_id: String) -> Dictionary:
@@ -134,15 +94,14 @@ func get_chapter_title(chapter_id: String, include_subtitle: bool = false) -> St
 func load_chapter_data(chapter_id: String) -> bool:
 	var chapter := get_chapter(chapter_id)
 	if chapter.is_empty():
-		push_error("Narrative: unknown chapter '%s'" % chapter_id)
+		push_error("Narrative: unknown tale '%s'" % chapter_id)
 		return false
-	var path := str(chapter.get("file", ""))
-	var data: Variant = DataLoader.read_json(path)
+	var data: Variant = DataLoader.read_json(str(chapter.get("file", "")))
 	if typeof(data) != TYPE_DICTIONARY:
 		return false
 	var dict: Dictionary = data
 	if typeof(dict.get("nodes")) != TYPE_DICTIONARY:
-		push_error("Narrative: chapter '%s' has no nodes" % chapter_id)
+		push_error("Narrative: tale '%s' has no nodes" % chapter_id)
 		return false
 	chapter_data = dict
 	return true
@@ -152,45 +111,23 @@ func load_chapter_data(chapter_id: String) -> bool:
 # Flow
 # ---------------------------------------------------------------------------
 
-func start_chapter(chapter_id: String, node_override: String = "", apply_effects: bool = true) -> bool:
+func start_chapter(chapter_id: String, node_override: String = "", apply_entry: bool = true) -> bool:
 	if not load_chapter_data(chapter_id):
 		return false
 	GameState.chapter_id = chapter_id
 	chapter_started.emit(chapter_id)
-	if apply_effects:
-		var chapter_clock := str(get_chapter(chapter_id).get("clock", ""))
-		if not chapter_clock.is_empty():
-			GameState.set_clock(chapter_clock)
-
-	var start_id := node_override
-	if start_id.is_empty():
-		# Chapters may open on different nodes depending on the previous chapter's
-		# outcome. Routes are evaluated in order; the first match wins.
-		# Routes may live in the chapter file or in the chapter registry; the
-		# registry keeps cross-chapter routing next to the chapter metadata.
-		var routes: Variant = chapter_data.get("entry_routes", [])
-		if typeof(routes) != TYPE_ARRAY or (routes as Array).is_empty():
-			routes = get_chapter(chapter_id).get("entry_routes", [])
-		if typeof(routes) == TYPE_ARRAY:
-			for route: Variant in routes:
-				if typeof(route) != TYPE_DICTIONARY:
-					continue
-				var route_data: Dictionary = route
-				var target := str(route_data.get("node", ""))
-				if target.is_empty() or not has_story_node(target):
-					continue
-				if evaluate(route_data.get("requires", {})):
-					start_id = target
-					break
-	if start_id.is_empty():
-		start_id = str(chapter_data.get("start", ""))
+	var chapter := get_chapter(chapter_id)
+	var chapter_clock := str(chapter.get("clock", ""))
+	if not chapter_clock.is_empty():
+		GameState.set_clock(chapter_clock)
+	var start_id := node_override if not node_override.is_empty() else str(chapter_data.get("start", ""))
 	if start_id.is_empty() or not has_story_node(start_id):
 		push_error("Narrative: invalid start node '%s' in '%s'" % [start_id, chapter_id])
 		return false
-	var initial_room := str(chapter_data.get("start_room", ""))
-	if not initial_room.is_empty():
-		GameState.mark_room(initial_room)
-	return enter_node(start_id, apply_effects)
+	var room := str(chapter_data.get("start_room", chapter.get("start_room", "")))
+	if not room.is_empty():
+		GameState.mark_room(room)
+	return enter_node(start_id, apply_entry)
 
 
 func resume_from_state() -> bool:
@@ -245,10 +182,6 @@ func ending_ids(chapter_id: String = "") -> Array[String]:
 	return out
 
 
-func count_endings(chapter_id: String = "") -> int:
-	return ending_ids(chapter_id).size()
-
-
 func enter_node(node_id: String, apply_entry: bool = true) -> bool:
 	if not has_story_node(node_id):
 		push_error("Narrative: missing node '%s' (from '%s')" % [node_id, current_node_id])
@@ -272,9 +205,6 @@ func enter_node(node_id: String, apply_entry: bool = true) -> bool:
 
 func get_view() -> Dictionary:
 	var node := current_node()
-	var text_key := "text"
-	if GameState.sanity <= LOW_SANITY and node.has("text_low"):
-		text_key = "text_low"
 	var choices_out: Array = []
 	var raw_choices: Variant = node.get("choices", [])
 	if typeof(raw_choices) == TYPE_ARRAY:
@@ -290,14 +220,14 @@ func get_view() -> Dictionary:
 				"index": i,
 				"text": Loc.resolve((choice as Dictionary).get("text", ""), "…"),
 				"enabled": allowed,
-				"requires_text": _requires_hint(requires),
+				"requires_text": _requires_hint(requires) if not allowed else "",
 			})
 	var ending: Variant = node.get("ending", {})
 	return {
 		"node_id": current_node_id,
 		"type": str(node.get("type", "narration")),
 		"speaker": _speaker_text(str(node.get("speaker", ""))),
-		"text": Loc.resolve(node.get(text_key, ""), ""),
+		"text": Loc.resolve(node.get("text", ""), ""),
 		"choices": choices_out,
 		"is_ending": typeof(ending) == TYPE_DICTIONARY and not (ending as Dictionary).is_empty(),
 		"ending": ending if typeof(ending) == TYPE_DICTIONARY else {},
@@ -346,9 +276,6 @@ func choose(index: int) -> bool:
 	apply_effects(dict.get("effects", []))
 	var next := str(dict.get("next", ""))
 	if next.is_empty():
-		# Authored "step away / leave" choices deliberately end the
-		# conversation and return the player to the room. This is a valid
-		# destination, not a broken link.
 		conversation_closed.emit()
 		return true
 	return enter_node(next)
@@ -395,14 +322,11 @@ func apply_effects(effects: Variant) -> void:
 				if not room.is_empty():
 					GameState.mark_room(room)
 					room_change_requested.emit(room)
-			"unlock_chapter":
-				GameState.unlock_chapter(str(e.get("id", "")))
 			"ending":
 				_finish_ending({
 					"id": str(e.get("id", "")),
 					"title": e.get("title", ""),
 					"epilogue": e.get("epilogue", ""),
-					"unlocks": e.get("unlocks", []),
 				})
 			"audio":
 				play_alias(str(e.get("id", "")), float(e.get("volume_db", -5.0)))
@@ -416,39 +340,7 @@ func apply_effects(effects: Variant) -> void:
 				)
 			"checkpoint":
 				checkpoint_requested.emit()
-			"task":
-				ShiftTasks.complete(str(e.get("id", "")))
-			"evidence":
-				EvidenceManager.collect(str(e.get("id", "")))
-			"cctv_log":
-				var camera_id := str(e.get("camera", ""))
-				var note := Loc.resolve(e.get("note", ""), "")
-				CCTVSystem.log_anomaly(camera_id, note)
-			"environment":
-				EnvironmentController.set_value(
-					str(e.get("room", GameState.room_id)),
-					str(e.get("key", "")),
-					e.get("value", 0.0)
-				)
-			"entity_stage":
-				EntityController.set_stage(int(e.get("stage", 1)))
-			"entity_withdraw":
-				EntityController.withdraw()
-			"entity_appear":
-				EntityController.appear(
-					str(e.get("room", GameState.room_id)),
-					str(e.get("node", ""))
-				)
-			"behavior":
-				EntityController.set_behavior(str(e.get("id", "observing")))
-			"psych":
-				PsychologicalSystem.add(float(e.get("amount", 0.0)))
-			"psych_anchor":
-				PsychologicalSystem.anchor(float(e.get("amount", 12.0)))
-			"intensity":
-				HorrorDirector.add_intensity(float(e.get("amount", 0.0)))
 			"narrate":
-				# Anthology narration: the storyteller speaks over the scene.
 				var narrator := get_node_or_null("/root/Narrator")
 				if narrator and narrator.has_method("say"):
 					narrator.say(str(e.get("line", "")), int(e.get("priority", 0)))
@@ -466,7 +358,6 @@ func evaluate(condition: Variant) -> bool:
 		var value: Variant = cond[key]
 		match key:
 			"flag":
-				# {"flag": "flag_name"} or {"flag": {"key": "name", "value": X}}
 				var flag_name := ""
 				var expected: Variant = true
 				if typeof(value) == TYPE_STRING:
@@ -475,7 +366,6 @@ func evaluate(condition: Variant) -> bool:
 					flag_name = str((value as Dictionary).get("key", ""))
 					expected = (value as Dictionary).get("value", true)
 				else:
-					push_error("Narrative: malformed flag condition in '%s'" % current_node_id)
 					return false
 				if GameState.get_flag(flag_name) != expected:
 					return false
@@ -493,27 +383,6 @@ func evaluate(condition: Variant) -> bool:
 					return false
 			"sanity_above":
 				if GameState.sanity <= float(value):
-					return false
-			"chapter_unlocked":
-				if not GameState.unlocked_chapters.has(str(value)):
-					return false
-			"task_done":
-				if not ShiftTasks.is_done(str(value)):
-					return false
-			"evidence":
-				if not EvidenceManager.has(str(value)):
-					return false
-			"evidence_count":
-				if EvidenceManager.count() < int(value):
-					return false
-			"entity_stage":
-				if EntityController.stage() < int(value):
-					return false
-			"intensity_above":
-				if HorrorDirector.intensity() <= float(value):
-					return false
-			"cctv_logged":
-				if not CCTVSystem.logged_camera(str(value)):
 					return false
 			"all":
 				if typeof(value) == TYPE_ARRAY:
@@ -552,10 +421,6 @@ func _requires_hint(requires: Variant) -> String:
 		return Loc.t("choice.requires_item")
 	if req.has("sanity_below") or req.has("sanity_above"):
 		return Loc.t("choice.requires_composure")
-	if req.has("task_done"):
-		return Loc.t("choice.requires_task")
-	if req.has("evidence") or req.has("evidence_count"):
-		return Loc.t("choice.requires_evidence")
 	return Loc.t("choice.locked")
 
 
@@ -571,10 +436,6 @@ func _finish_ending(raw: Dictionary) -> void:
 		"choices": GameState.choices.duplicate(true),
 	}
 	GameState.unlock_ending(ending_id)
-	var unlocks: Variant = raw.get("unlocks", [])
-	if typeof(unlocks) == TYPE_ARRAY:
-		for chapter_id: Variant in unlocks:
-			GameState.unlock_chapter(str(chapter_id))
 	GameState.pending_ending = ending
 	ending_reached.emit(ending)
 
@@ -593,7 +454,7 @@ func play_alias(alias: String, volume_db: float = -5.0) -> void:
 	if alias.is_empty():
 		return
 	var path := str(SFX_ALIASES.get(alias, alias))
-	if path.begins_with("res://"):
+	if path.begins_with("res://") and ResourceLoader.exists(path):
 		Audio.play_sfx(path, volume_db)
 
 
