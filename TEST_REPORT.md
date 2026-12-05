@@ -14,7 +14,7 @@ godot --path . --rendering-method gl_compatibility tests/perf.tscn
 python tools/validate_audio.py --root . --out artifacts/qa/audio.json
 ```
 
-**Result (Phase 8 / Chapter 9, local desktop):** exit code **0** — **2,471 checks, 0 failures**; Chapter 9 ("The Building Remembers") added with 44 nodes, 4 endings, 3 new rooms, 5 new evidence entries; 9 new screenshots captured; Windows export not re-run this pass. Performance not re-measured.
+**Result (Phase 8 / Chapter 10, local desktop):** exit code **0** — **2,558 checks, 0 failures**; Chapter 10 ("The Last Watch") added with 32 nodes, 7 definitive endings, 3 new rooms, 3 new evidence entries; audio 54/54; Windows export 250 MB; perf median 6.96 ms.
 
 **Result (Phase 6, historical):** exit code **0** — **1,832 checks, 0 failures**; **32/32 rendered screenshots** captured at 1440×810 on the real GPU; **54/54 audio files** pass the technical validator; Windows export succeeded. No leaked GPU textures, no `RenderingServer` shutdown errors, no ObjectDB warnings in the graphical run.
 
