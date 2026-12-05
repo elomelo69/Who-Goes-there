@@ -526,5 +526,20 @@
 	"hotspot.origin_room.walls": "দেয়াল",
 	"hotspot.origin_room.threshold": "থ্রেশহোল্ড",
 	"chapter.ch9.title": "বাড়িটা মনে রাখে",
-	"chapter.ch9.subtitle": "দেখার সবসময় একজন সাক্ষী ছিল।"
+	"chapter.ch9.subtitle": "দেখার সবসময় একজন সাক্ষী ছিল।",
+	"room.origin_core": "অরিজিন কোর",
+	"room.final_threshold": "ফাইনাল থ্রেশহোল্ড",
+	"room.witness_origin": "উইটনেস অরিজিন",
+	"hotspot.origin_core.plinth": "প্লিন্থ",
+	"hotspot.origin_core.names": "নামগুলো",
+	"hotspot.origin_core.marks": "দাগগুলো",
+	"hotspot.origin_core.ring": "ইস্পাতের রিং",
+	"hotspot.final_threshold.stone": "পাথর",
+	"hotspot.final_threshold.door": "দরজা",
+	"hotspot.final_threshold.field": "মাঠ",
+	"hotspot.witness_origin.book": "বই",
+	"hotspot.witness_origin.pen": "কলম",
+	"hotspot.witness_origin.page": "ঢিলা পাতা",
+	"chapter.ch10.title": "শেষ দেখা",
+	"chapter.ch10.subtitle": "দেখা যেখানে শুরু, সেখানেই শেষ।"
 }

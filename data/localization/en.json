@@ -526,5 +526,20 @@
 	"hotspot.origin_room.walls": "Walls",
 	"hotspot.origin_room.threshold": "Threshold",
 	"chapter.ch9.title": "The Building Remembers",
-	"chapter.ch9.subtitle": "The watch has always had a witness."
+	"chapter.ch9.subtitle": "The watch has always had a witness.",
+	"room.origin_core": "Origin core",
+	"room.final_threshold": "Final threshold",
+	"room.witness_origin": "Witness origin",
+	"hotspot.origin_core.plinth": "Plinth",
+	"hotspot.origin_core.names": "Names",
+	"hotspot.origin_core.marks": "Marks",
+	"hotspot.origin_core.ring": "Iron ring",
+	"hotspot.final_threshold.stone": "Stone",
+	"hotspot.final_threshold.door": "Door",
+	"hotspot.final_threshold.field": "Field",
+	"hotspot.witness_origin.book": "The book",
+	"hotspot.witness_origin.pen": "The pen",
+	"hotspot.witness_origin.page": "Loose page",
+	"chapter.ch10.title": "The Last Watch",
+	"chapter.ch10.subtitle": "The watch ends where it began."
 }

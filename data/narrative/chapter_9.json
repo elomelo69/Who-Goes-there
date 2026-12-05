@@ -732,7 +732,9 @@
 					"en": "You leave. The building keeps its witness, and the watch continues without you.",
 					"bn": "তুমি চলে যাও। বাড়ি তার সাক্ষী রাখে, আর দেখা তোমাকে ছাড়াই চলতে থাকে।"
 				},
-				"unlocks": [],
+				"unlocks": [
+					"chapter_10"
+				],
 				"set": {
 					"ch9_outcome_leave": true
 				}

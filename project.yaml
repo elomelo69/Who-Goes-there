@@ -13,7 +13,7 @@ framework:
 
 project:
   name: "WHO GOES THERE?"
-  version: "0.8.0"
+  version: "0.9.0"
   genre: "Psychological Horror"
   kind: game
   stage: Production

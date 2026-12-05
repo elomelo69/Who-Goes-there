@@ -3885,6 +3885,207 @@
 					}
 				}
 			]
+		},
+		"origin_core": {
+			"name_key": "room.origin_core",
+			"background": "res://assets/textures/rooms/anomaly_chamber.png",
+			"ambience": "res://assets/audio/ambience/room_drone.wav",
+			"fog": 0.2,
+			"entity_anchor": [
+				0.5,
+				0.3,
+				1.1
+			],
+			"exits": [
+				{
+					"label_key": "room.final_threshold",
+					"room": "final_threshold"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "plinth",
+					"label_key": "hotspot.origin_core.plinth",
+					"rect": [
+						0.4,
+						0.55,
+						0.2,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_core_intro"
+					}
+				},
+				{
+					"id": "names",
+					"label_key": "hotspot.origin_core.names",
+					"rect": [
+						0.1,
+						0.2,
+						0.14,
+						0.4
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_names"
+					}
+				},
+				{
+					"id": "marks",
+					"label_key": "hotspot.origin_core.marks",
+					"rect": [
+						0.76,
+						0.6,
+						0.18,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_marks"
+					}
+				},
+				{
+					"id": "ring",
+					"label_key": "hotspot.origin_core.ring",
+					"rect": [
+						0.44,
+						0.4,
+						0.12,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_ring"
+					}
+				}
+			]
+		},
+		"final_threshold": {
+			"name_key": "room.final_threshold",
+			"background": "res://assets/textures/rooms/false_exit.png",
+			"ambience": "res://assets/audio/ambience/ventilation.wav",
+			"fog": 0.28,
+			"entity_anchor": [
+				0.5,
+				0.34,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.origin_core",
+					"room": "origin_core"
+				},
+				{
+					"label_key": "room.witness_origin",
+					"room": "witness_origin"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "stone",
+					"label_key": "hotspot.final_threshold.stone",
+					"rect": [
+						0.38,
+						0.48,
+						0.24,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_stone_read"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.final_threshold.door",
+					"rect": [
+						0.82,
+						0.26,
+						0.12,
+						0.4
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_step"
+					}
+				},
+				{
+					"id": "field",
+					"label_key": "hotspot.final_threshold.field",
+					"rect": [
+						0.12,
+						0.3,
+						0.16,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_threshold_intro"
+					}
+				}
+			]
+		},
+		"witness_origin": {
+			"name_key": "room.witness_origin",
+			"background": "res://assets/textures/rooms/anomaly_chamber.png",
+			"ambience": "res://assets/audio/ambience/entity_breath.wav",
+			"fog": 0.32,
+			"entity_anchor": [
+				0.5,
+				0.3,
+				1.1
+			],
+			"exits": [
+				{
+					"label_key": "room.final_threshold",
+					"room": "final_threshold"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "book",
+					"label_key": "hotspot.witness_origin.book",
+					"rect": [
+						0.38,
+						0.48,
+						0.24,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_witness_origin"
+					}
+				},
+				{
+					"id": "pen",
+					"label_key": "hotspot.witness_origin.pen",
+					"rect": [
+						0.3,
+						0.4,
+						0.12,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_witness_origin"
+					}
+				},
+				{
+					"id": "page",
+					"label_key": "hotspot.witness_origin.page",
+					"rect": [
+						0.62,
+						0.2,
+						0.18,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch10_secret_check"
+					}
+				}
+			]
 		}
 	}
 }

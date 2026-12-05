@@ -404,6 +404,59 @@
 					"node": "ch9_arrive_default"
 				}
 			]
+		},
+		{
+			"id": "chapter_10",
+			"order": 10,
+			"title_key": "chapter.ch10.title",
+			"subtitle_key": "chapter.ch10.subtitle",
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_10.json",
+			"start": "ch10_arrive_default",
+			"start_room": "origin_core",
+			"clock": "07:30",
+			"caretaker": true,
+			"rooms": [
+				"origin_core",
+				"final_threshold",
+				"witness_origin"
+			],
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "ch9_outcome_map"
+					},
+					"node": "ch10_arrive_map"
+				},
+				{
+					"requires": {
+						"flag": "ch9_outcome_sign"
+					},
+					"node": "ch10_arrive_sign"
+				},
+				{
+					"requires": {
+						"flag": "ch9_outcome_refuse"
+					},
+					"node": "ch10_arrive_refuse"
+				},
+				{
+					"requires": {
+						"flag": "ch9_outcome_witness"
+					},
+					"node": "ch10_arrive_witness"
+				},
+				{
+					"requires": {
+						"flag": "ch9_outcome_leave"
+					},
+					"node": "ch10_arrive_leave"
+				},
+				{
+					"requires": {},
+					"node": "ch10_arrive_default"
+				}
+			]
 		}
 	]
 }

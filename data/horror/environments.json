@@ -118,6 +118,18 @@
 			"light": 0.22,
 			"damp": 0.25,
 			"sealed": 1.0
+		},
+		"origin_core": {
+			"light": 0.4,
+			"fog": 0.15
+		},
+		"final_threshold": {
+			"light": 0.35,
+			"damp": 0.3
+		},
+		"witness_origin": {
+			"light": 0.2,
+			"sealed": 1.0
 		}
 	}
 }

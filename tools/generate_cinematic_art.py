@@ -129,6 +129,9 @@ ROOM_PALETTE = {
     "witness_chamber": "office",
     "first_foundation": "sealed",
     "origin_room": "sealed",
+    "origin_core": "sealed",
+    "final_threshold": "sealed",
+    "witness_origin": "sealed",
 }
 
 # Architectural family per room. Changes the shell, not the props.
@@ -160,6 +163,9 @@ ROOM_FORM = {
     "witness_chamber": "office",
     "first_foundation": "sealed",
     "origin_room": "sealed",
+    "origin_core": "sealed",
+    "final_threshold": "sealed",
+    "witness_origin": "sealed",
 }
 
 

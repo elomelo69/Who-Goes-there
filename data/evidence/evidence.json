@@ -1589,6 +1589,42 @@
 				"bn": "কেয়ারটেকার সি-০৪ — সাক্ষী — নিযুক্ত। চল্লিশটা নাম কাটা। তোমারটা নয়।"
 			},
 			"room": "origin_room"
+		},
+		{
+			"id": "ch10_names",
+			"title": {
+				"en": "The forty-one names",
+				"bn": "একচল্লিশটা নাম"
+			},
+			"body": {
+				"en": "C-01 to C-40, and then C-04 again and again. C-04 is not a number. It is a door.",
+				"bn": "সি-০১ থেকে সি-৪০, আর তারপর সি-০৪ বারবার। সি-০৪ নম্বর নয়। এটা একটা দরজা।"
+			},
+			"room": "origin_core"
+		},
+		{
+			"id": "ch10_marks",
+			"title": {
+				"en": "The teeth in the floor",
+				"bn": "মেঝের দাঁত"
+			},
+			"body": {
+				"en": "Forty-one teeth set into the floor. The building has been chewing the watch for fifty years.",
+				"bn": "মেঝেতে বসানো একচল্লিশটা দাঁত। বাড়ি পঞ্চাশ বছর ধরে দেখা চিবাচ্ছে।"
+			},
+			"room": "origin_core"
+		},
+		{
+			"id": "ch10_stone",
+			"title": {
+				"en": "The stone at the threshold",
+				"bn": "থ্রেশহোল্ডের পাথর"
+			},
+			"body": {
+				"en": "THE WATCHER IS THE WATCHED. THE WATCHED IS THE WATCHER. THE DOOR IS THE MOUTH.",
+				"bn": "দেখন দেখা হয়। দেখা দেখন। দরজা মুখ।"
+			},
+			"room": "final_threshold"
 		}
 	],
 	"conclusions": [
