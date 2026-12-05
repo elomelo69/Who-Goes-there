@@ -135,8 +135,9 @@ func _build_fx() -> void:
 	_subtitle_rule.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_subtitle_rule.offset_left = -37
 	_subtitle_rule.offset_right = 37
-	_subtitle_rule.offset_top = -196
-	_subtitle_rule.offset_bottom = -194
+	# Kept above the dialogue panel, which occupies the bottom band.
+	_subtitle_rule.offset_top = -322
+	_subtitle_rule.offset_bottom = -320
 	_subtitle_rule.visible = false
 	add_child(_subtitle_rule)
 
@@ -153,8 +154,8 @@ func _build_fx() -> void:
 	_subtitle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_subtitle.offset_left = -420
 	_subtitle.offset_right = 420
-	_subtitle.offset_top = -232
-	_subtitle.offset_bottom = -150
+	_subtitle.offset_top = -358
+	_subtitle.offset_bottom = -276
 	_subtitle.visible = false
 	add_child(_subtitle)
 
