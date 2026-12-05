@@ -5,12 +5,12 @@ A first-person, fixed-camera psychological and supernatural horror game for **Wi
 > 3:13 AM. Someone is knocking at your front door.
 > Your phone buzzes. The message is from your own number.
 
-**Phases 1–6** deliver five complete, playable chapters — **Someone at the Door**, **The Stairwell**, **Night Shift**, **The Resident Who Never Left** and **Behind the Sealed Door** — on top of a data-driven narrative engine, layered fixed-camera rooms, a behaviour-driven entity, a hidden psychological layer, an interactive eight-camera CCTV console, an audio system, save/load with integrity checks, English/Bengali localization, and — in Phase 6 — a data-driven environmental puzzle engine, a live building electrical system, a resident-mimicry investigation, connective evidence conclusions, an attention-driven entity director and five interactive horror sequences. The headless suite now runs 1,832 checks.
+**Phases 1–7** deliver eight complete, playable chapters — **Someone at the Door**, **The Stairwell**, **Night Shift**, **The Resident Who Never Left** and **Behind the Sealed Door** — on top of a data-driven narrative engine, layered fixed-camera rooms, a behaviour-driven entity, a hidden psychological layer, an interactive eight-camera CCTV console, an audio system, save/load with integrity checks, English/Bengali localization, and — in Phase 6 — a data-driven environmental puzzle engine, a live building electrical system, a resident-mimicry investigation, connective evidence conclusions, an attention-driven entity director and five interactive horror sequences. The headless suite now runs 1,832 checks.
 
-- **Version:** 0.6.0
+- **Version:** 0.7.0
 - **Engine:** Godot 4.4.x (GL Compatibility renderer)
 - **Studio:** Studio Mire
-- **Branch:** `phase-6/interactive-horror`
+- **Branch:** `phase-7/descent-into-madness`
 
 ---
 
@@ -370,3 +370,21 @@ Three new duties join the shift sheet (balance the board, identify the resident,
 ### Accessibility
 
 Puzzle overlays are keyboard- and mouse-driven, every interactive control is at least 44 px, hints are opt-in (`settings.hints`), and reduced-flashing and horror-intensity settings apply to the new sequences as well. Puzzle state, electrical state, mimic verdicts, sequence outcomes and conclusions all serialize with the save.
+
+---
+
+## Phase 7 — The Descent into Madness
+
+Three new chapters continue the caretaker's shift below and then above the building she knows:
+
+| Chapter | Title | What it adds |
+| --- | --- | --- |
+| 6 | **Beneath the Building** | Level B: a maintenance complex built a year before the building opened, a flooded corridor, a generator board, a store, an abandoned office and a bricked vent tunnel. Electrical restoration, pump valves, a manifest for a floor that never officially existed. |
+| 7 | **The Forgotten Residents** | The third floor at 3 ¾: eleven flats, one tenant's name on all of them, a caretaker's flat, a records office, the communal room and the last flat. Identity investigation, altered photographs, impossible dates, a recorded call. |
+| 8 | **The Building Is Alive** | Ground-floor corridor, repeating stair, inverted flat, distorted security office, false exit and the chamber. Doors change, floors disagree, the feed runs ahead. The entity is named; the strongest revelations are held back. |
+
+**New content:** 17 environments, 150 narrative nodes, 18 puzzles (32 total), 6 interactive sequences (11 total), 4 endings per chapter, 55 evidence records and 4 conclusions, 10 electrical circuits, and full English/Bengali parity for every new string.
+
+**New systems on the Phase 6 framework:** chapter entry routes driven by Chapter 5/6/7 outcome flags, a save-schema migration (v1 → v2), breaker puzzles that must shed load before the standby generator can run, evidence-gated conclusions for the underground level, the witness line and the false exit, and a ch7 sequence that runs on a live room plate rather than a separate cutscene.
+
+**Verification:** headless QA **2,379 checks, 0 failures**; rendered capture on the real GPU; performance probe median **~6.9 ms**; Windows export succeeds. Details in `TEST_REPORT.md`, `DEVELOPMENT_LOG.md` and `NARRATIVE_CONTINUITY.md`.

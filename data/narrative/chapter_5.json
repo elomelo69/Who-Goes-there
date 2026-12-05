@@ -791,6 +791,12 @@
 				"epilogue": {
 					"en": "You press the paper back across the frame and hold it until the warmth leaves your palm.\n\nAt six, the morning caretaker finds you asleep at the archive desk with the ledger open. He does not wake you. He signs the line under your name, and the line is already dry.",
 					"bn": "তুমি কাগজটা আবার ফ্রেমের ওপর চেপে ধরো, তালুর উষ্ণতা চলে যাওয়া পর্যন্ত ছাড়ো না।\n\nছটায় সকালের কেয়ারটেকার তোমাকে আর্কাইভের ডেস্কে ঘুমিয়ে দেখে, খাতা খোলা। সে তোমাকে ডাকে না। তোমার নামের নিচের লাইনে সই করে, আর লাইনটা আগেই শুকনো।"
+				},
+				"unlocks": [
+					"chapter_6"
+				],
+				"set": {
+					"ch5_outcome_seal": true
 				}
 			},
 			"set": {
@@ -814,6 +820,12 @@
 				"epilogue": {
 					"en": "You sign. The building takes the name the way a lock takes a key: without thanks, without complaint.\n\nAmira walks down the stairs into the rain and does not look back. You stay at the table, because someone has to keep the shift warm, and the cup is still steaming.",
 					"bn": "তুমি সই করো। বাড়িটা নামটা তালার চাবির মতো নেয়: ধন্যবাদ ছাড়া, অভিযোগ ছাড়া।\n\nআমিরা সিঁড়ি দিয়ে বৃষ্টিতে নেমে যায়, পেছনে তাকায় না। তুমি টেবিলে থেকে যাও, কারণ কাউকে শিফট উষ্ণ রাখতে হবে, আর কাপটা এখনও বাষ্প ছাড়ছে।"
+				},
+				"unlocks": [
+					"chapter_6"
+				],
+				"set": {
+					"ch5_outcome_name": true
 				}
 			},
 			"set": {
@@ -843,6 +855,12 @@
 				"epilogue": {
 					"en": "The woman in the caretaker's coat walks out of the building at 05:58 and the street accepts her as if she had only stepped out for milk.\n\nThe flat behind her is empty. The ledger has a tenancy again: AMIRA RAHMAN, terminated by hand. Under it, the building has added a second line. It is waiting for a signature.",
 					"bn": "কেয়ারটেকারের কোটে নারী ০৫:৫৮-এ বাড়ি ছাড়ে, আর রাস্তা তাকে এমনভাবে গ্রহণ করে যেন সে শুধু দুধ আনতে বেরিয়েছিল।\n\nতার পেছনের ফ্ল্যাট খালি। খাতায় আবার ভাড়াটানা: আমিরা রহমান, হাতে সমাপ্ত। তার নিচে বাড়ি দ্বিতীয় লাইন যোগ করেছে। সেটা স্বাক্ষরের অপেক্ষায়।"
+				},
+				"unlocks": [
+					"chapter_6"
+				],
+				"set": {
+					"ch5_outcome_four_a": true
 				}
 			},
 			"set": {
@@ -871,6 +889,12 @@
 				"epilogue": {
 					"en": "You sit on the wet steps until the housing office opens, with the ledger against your chest and the camera log in your coat.\n\nThey take everything. They do not open 4A. But at nine, a van arrives with a new seal, and the seal has a case number on it, and the case number is not the building's.",
 					"bn": "তুমি ভেজা সিঁড়িতে বসে থাকো হাউজিং অফিস খোলা পর্যন্ত, বুকে খাতা আর কোটে ক্যামেরার লগ।\n\nতারা সব নিয়ে নেয়। তারা ৪এ খোলে না। কিন্তু ন'টায় একটা ভ্যান নতুন সিল নিয়ে আসে, সিলে একটা মামলা নম্বর, আর মামলা নম্বরটা বাড়িটার নয়।"
+				},
+				"unlocks": [
+					"chapter_6"
+				],
+				"set": {
+					"ch5_outcome_morning": true
 				}
 			},
 			"set": {

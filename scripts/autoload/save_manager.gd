@@ -15,7 +15,7 @@ const SAVE_DIR := "user://saves"
 const SLOT_PATH := "user://saves/slot_1.json"
 const AUTO_PATH := "user://saves/autosave.json"
 const PROFILE_PATH := "user://saves/profile.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 
 func _ready() -> void:
@@ -131,9 +131,23 @@ func load_game(path: String = SLOT_PATH) -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		_fail("save payload is invalid")
 		return false
-	GameState.deserialize(parsed)
+	var state: Dictionary = _migrate(parsed, int(env.get("version", 1)))
+	GameState.deserialize(state)
 	game_loaded.emit(target)
 	return true
+
+
+# Version 2 only adds state containers that older payloads never wrote. Missing
+# containers deserialize as empty dictionaries, so older saves keep playing; the
+# migration is what makes that guarantee explicit and testable.
+func _migrate(state: Dictionary, from_version: int) -> Dictionary:
+	var migrated := state.duplicate(true)
+	if from_version < 2:
+		for key: String in ["flags", "puzzle_state", "electrical_state", "sequence_state", "mimic_state", "environment_state"]:
+			if not (migrated.get(key) is Dictionary):
+				migrated[key] = {}
+		migrated["save_schema"] = 2
+	return migrated
 
 
 func delete_slot(path: String = SLOT_PATH) -> void:

@@ -9,10 +9,101 @@
 		"sealed": 0.0
 	},
 	"rooms": {
-		"lobby": {"light": 0.72, "damp": 0.15},
-		"security_office": {"light": 0.85, "screen": 1.0},
-		"night_landing": {"light": 0.55, "flicker": 0.35, "sealed": 1.0},
-		"plant_room": {"light": 0.42, "damp": 0.55},
-		"sealed_4a": {"light": 0.18, "damp": 0.4, "sealed": 1.0}
+		"lobby": {
+			"light": 0.72,
+			"damp": 0.15
+		},
+		"security_office": {
+			"light": 0.85,
+			"screen": 1.0
+		},
+		"night_landing": {
+			"light": 0.55,
+			"flicker": 0.35,
+			"sealed": 1.0
+		},
+		"plant_room": {
+			"light": 0.42,
+			"damp": 0.55
+		},
+		"sealed_4a": {
+			"light": 0.18,
+			"damp": 0.4,
+			"sealed": 1.0
+		},
+		"basement_plant_stair": {
+			"light": 0.3,
+			"damp": 0.55,
+			"flicker": 0.25
+		},
+		"flooded_corridor": {
+			"light": 0.25,
+			"damp": 0.95,
+			"flicker": 0.3
+		},
+		"generator_room": {
+			"light": 0.45,
+			"damp": 0.2
+		},
+		"underground_store": {
+			"light": 0.38,
+			"damp": 0.35
+		},
+		"maintenance_office": {
+			"light": 0.55,
+			"damp": 0.2
+		},
+		"sealed_tunnel": {
+			"light": 0.18,
+			"damp": 0.3,
+			"sealed": 1.0
+		},
+		"forgotten_floor": {
+			"light": 0.52,
+			"damp": 0.15,
+			"flicker": 0.2
+		},
+		"old_caretaker_flat": {
+			"light": 0.62,
+			"damp": 0.1
+		},
+		"records_office": {
+			"light": 0.6,
+			"damp": 0.1
+		},
+		"communal_room": {
+			"light": 0.58,
+			"screen": 1.0
+		},
+		"child_bedroom": {
+			"light": 0.4,
+			"damp": 0.1
+		},
+		"endless_corridor": {
+			"light": 0.48,
+			"flicker": 0.4
+		},
+		"repeating_stair": {
+			"light": 0.35,
+			"flicker": 0.3
+		},
+		"inverted_apartment": {
+			"light": 0.3,
+			"damp": 0.2
+		},
+		"distorted_office": {
+			"light": 0.42,
+			"screen": 1.0,
+			"flicker": 0.35
+		},
+		"false_exit": {
+			"light": 0.5,
+			"door_open": 1.0
+		},
+		"anomaly_chamber": {
+			"light": 0.22,
+			"damp": 0.25,
+			"sealed": 1.0
+		}
 	}
 }

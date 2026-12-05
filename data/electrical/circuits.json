@@ -120,6 +120,34 @@
 			],
 			"default": false,
 			"kind": "light"
+		},
+		{
+			"id": "generator",
+			"name": {
+				"en": "Standby generator",
+				"bn": "স্ট্যান্ডবাই জেনারেটর"
+			},
+			"amps": 6,
+			"rooms": [
+				"generator_room"
+			],
+			"default": false,
+			"kind": "equipment"
+		},
+		{
+			"id": "emergency_lights",
+			"name": {
+				"en": "Emergency lighting",
+				"bn": "ইমার্জেন্সি আলো"
+			},
+			"amps": 2,
+			"rooms": [
+				"basement_plant_stair",
+				"flooded_corridor",
+				"sealed_tunnel"
+			],
+			"default": true,
+			"kind": "light"
 		}
 	],
 	"anomalies": [

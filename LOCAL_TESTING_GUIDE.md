@@ -284,3 +284,40 @@ python tools/generate_cinematic_art.py
 ```
 
 The renderer reads `data/rooms/rooms.json`, so if you move a hotspot the object is redrawn to match. Re-import in Godot afterwards.
+
+---
+
+## Phase 7 — what to check by hand
+
+**Content pipeline.** Chapters 6–8 are generated from `tools/p7_*.py`. After editing any of them:
+
+```bash
+cd tools
+python build_phase7.py          # rewrites data/*.json and the art palette registration
+python validate_phase7.py       # structural check outside Godot: reachability, hotspots, locale parity
+cd ..
+python tools/generate_cinematic_art.py   # only if you added or moved a room/hotspot
+```
+
+Then re-import in Godot (`--headless --editor --quit`) before running the suite.
+
+**Chapter transitions.** Play Chapter 5 to any ending and confirm Chapter 6 starts at the matching route:
+
+| Chapter 5 ending | Chapter 6 opens at |
+| --- | --- |
+| `ch5_seal` (sealed door) | `ch6_arrive_seal` — at the steel door |
+| `ch5_name` (signed the name) | `ch6_arrive_name` — already suspected |
+| `ch5_four_a` (through 4A) | `ch6_arrive_four_a` — in the tunnel |
+| `ch5_morning` (waited for six) | `ch6_arrive_morning` — after the shift |
+
+The same table exists for 6→7 (`ch6_outcome_*`) and 7→8 (`ch7_outcome_*`).
+
+**Puzzles.** The breaker board (`p_underground_power`) cannot be solved by switching the generator on alone: shed the 4B ring first, then bring `generator` and `emergency_lights` up. The pump (`p_flood_pump`) needs intake, return and both drains open with the two bypasses shut. Hints appear only after repeated attempts and are controlled by `settings.hints`.
+
+**Transformations.** Chapter 8's changing doors and returning stairs are authored states. If a corridor ever stops offering a working exit, that is a bug, not atmosphere — the navigation suite should have caught it; note the room and the seed.
+
+**Saves.** Phase 7 bumps the envelope to version 2. A version 1 save must still load; the QA suite writes one and loads it. If you have an old save, copy it aside first, load it, and confirm the chapter and evidence survive.
+
+**Bengali.** New room names, hotspot labels, chapter titles, 150 nodes, 18 puzzles, 6 sequences and 55 evidence records all have Bengali text. Check line wrapping in puzzle prompts (some are long) and confirm the Noto Sans Bengali fallback is used in the evidence body.
+
+**Audio.** Level B is deliberately quiet. If the flooded corridor's pump or the chamber's silence clips or drops out, run `python tools/validate_audio.py --root . --out artifacts/qa/audio.json` and compare with the committed report.

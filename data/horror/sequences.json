@@ -733,6 +733,964 @@
 					"flag": "closed_file"
 				}
 			}
+		},
+		{
+			"id": "seq_underground_phone",
+			"room": "flooded_corridor",
+			"title": {
+				"en": "The telephone in the water",
+				"bn": "পানির মধ্যে টেলিফোন"
+			},
+			"requires": {
+				"flag": "ch6_cable"
+			},
+			"steps": [
+				{
+					"kind": "text",
+					"text": {
+						"en": "The telephone is a wall handset with its cable cut a metre from the junction box. It rings.\n\nYou can see both ends of the cable. Neither of them is connected to anything.",
+						"bn": "টেলিফোনটা দেয়ালের হ্যান্ডসেট, তারটা জাংশন বাক্স থেকে এক মিটার দূরে কাটা। এটা বাজছে।\n\nতারার দুই মাথাই দেখা যাচ্ছে। কোনোটাই কিছুর সঙ্গে লাগানো নেই।"
+					}
+				},
+				{
+					"kind": "observe",
+					"prompt": {
+						"en": "Find what the handset is resting on.",
+						"bn": "হ্যান্ডসেটটা কীসের ওপর রাখা তা খোঁজো।"
+					},
+					"image": "res://assets/textures/rooms/flooded_corridor.png",
+					"regions": [
+						{
+							"id": "dry_patch",
+							"rect": [
+								0.5,
+								0.62,
+								0.1,
+								0.08
+							],
+							"correct": true,
+							"label": {
+								"en": "A dry patch",
+								"bn": "শুকনো জায়গা"
+							}
+						},
+						{
+							"id": "cable",
+							"rect": [
+								0.28,
+								0.44,
+								0.06,
+								0.12
+							],
+							"correct": true,
+							"label": {
+								"en": "The cut cable",
+								"bn": "কাটা তার"
+							}
+						},
+						{
+							"id": "pipes",
+							"rect": [
+								0.06,
+								0.32,
+								0.08,
+								0.14
+							],
+							"label": {
+								"en": "The pipes",
+								"bn": "পাইপ"
+							}
+						},
+						{
+							"id": "door",
+							"rect": [
+								0.84,
+								0.32,
+								0.06,
+								0.2
+							],
+							"label": {
+								"en": "The far door",
+								"bn": "দূরের দরজা"
+							}
+						},
+						{
+							"id": "water",
+							"rect": [
+								0.4,
+								0.78,
+								0.14,
+								0.1
+							],
+							"label": {
+								"en": "The water",
+								"bn": "পানি"
+							}
+						}
+					],
+					"required": 2,
+					"wrong_text": {
+						"en": "That is wet like everything else.",
+						"bn": "ওটা বাকি সবের মতোই ভেজা।"
+					}
+				},
+				{
+					"kind": "choice",
+					"prompt": {
+						"en": "It rings a fourth time.",
+						"bn": "চতুর্থবার বাজে।"
+					},
+					"options": [
+						{
+							"outcome": "answer",
+							"text": {
+								"en": "Answer it.",
+								"bn": "ধরো।"
+							}
+						},
+						{
+							"outcome": "unplug",
+							"text": {
+								"en": "Pull the cut end out of the water.",
+								"bn": "কাটা মাথাটা পানি থেকে তোলো।"
+							}
+						},
+						{
+							"outcome": "leave",
+							"text": {
+								"en": "Step away and let it ring.",
+								"bn": "সরে গিয়ে বাজতে দাও।"
+							}
+						}
+					]
+				}
+			],
+			"outcomes": {
+				"answer": {
+					"text": {
+						"en": "A woman asks whether the level is dry yet. When you say no, she says, “Then I will keep ringing.” The dial tone goes on for a long time.",
+						"bn": "এক নারী জিজ্ঞেস করে লেভেল শুকনো হয়েছে কি না। তুমি না বললে সে বলে, “তাহলে বাজাতেই থাকব।” ডায়াল টোন অনেকক্ষণ থাকে।"
+					},
+					"evidence": "dead_extension",
+					"flag": "ch6_answered_phone",
+					"psych": 10.0,
+					"sanity": -3.0
+				},
+				"unplug": {
+					"text": {
+						"en": "The handset comes up with a metre of dead cable and a small brass plate screwed to its base: B-LEVEL EXTENSION 3 ¾. The ringing continues from under the water.",
+						"bn": "হ্যান্ডসেট ওঠে এক মিটার মৃত তার আর তলায় স্ক্রু করা ছোট পিতলের প্লেট নিয়ে: বি-লেভেল এক্সটেনশন ৩ ¾। বাজনা পানির নিচ থেকে চলতে থাকে।"
+					},
+					"evidence": "dead_extension",
+					"flag": "ch6_unplugged_phone",
+					"sanity": -2.0
+				},
+				"leave": {
+					"text": {
+						"en": "You walk to the far door. The ringing follows you at the same distance, and stops when you close it, and starts again on the other side, quieter, as if it has learned the room.",
+						"bn": "তুমি দূরের দরজার দিকে হাঁটো। বাজনা একই দূরত্বে সঙ্গে আসে, দরজা বন্ধ করলে থামে, আবার ওপারে শুরু হয়, আরও চুপে, যেন ঘরটা শিখে গেছে।"
+					},
+					"flag": "ch6_ignored_phone",
+					"psych": 6.0
+				}
+			}
+		},
+		{
+			"id": "seq_sea_tunnel",
+			"room": "sealed_tunnel",
+			"title": {
+				"en": "The tunnel listens back",
+				"bn": "টানেল পাল্টা শোনে"
+			},
+			"requires": {
+				"flag": "ch6_sea"
+			},
+			"steps": [
+				{
+					"kind": "text",
+					"text": {
+						"en": "You put your ear to the pressure door. The sea is there, at the distance of a long corridor, and under it a conversation you almost recognise.",
+						"bn": "প্রেশার ডোরে কান রাখো। সমুদ্র আছে, লম্বা করিডোরের দূরত্বে, তার নিচে এমন কথাবার্তা যা প্রায় চেনা।"
+					}
+				},
+				{
+					"kind": "observe",
+					"prompt": {
+						"en": "Find the two places where the door is not sealed.",
+						"bn": "দরজার যে দুটো জায়গা সিল করা নেই খোঁজো।"
+					},
+					"image": "res://assets/textures/rooms/sealed_tunnel.png",
+					"regions": [
+						{
+							"id": "hinge",
+							"rect": [
+								0.4,
+								0.4,
+								0.05,
+								0.14
+							],
+							"correct": true,
+							"label": {
+								"en": "The top hinge",
+								"bn": "উপরের হিঞ্জ"
+							}
+						},
+						{
+							"id": "dog",
+							"rect": [
+								0.58,
+								0.54,
+								0.06,
+								0.08
+							],
+							"correct": true,
+							"label": {
+								"en": "The lower dog",
+								"bn": "নিচের ডগ"
+							}
+						},
+						{
+							"id": "wheel",
+							"rect": [
+								0.48,
+								0.44,
+								0.06,
+								0.06
+							],
+							"label": {
+								"en": "The wheel",
+								"bn": "চাকা"
+							}
+						},
+						{
+							"id": "plate",
+							"rect": [
+								0.3,
+								0.3,
+								0.06,
+								0.06
+							],
+							"label": {
+								"en": "The warning plate",
+								"bn": "সতর্কতা প্লেট"
+							}
+						},
+						{
+							"id": "floor",
+							"rect": [
+								0.44,
+								0.78,
+								0.14,
+								0.1
+							],
+							"label": {
+								"en": "The floor",
+								"bn": "মেঝে"
+							}
+						}
+					],
+					"required": 2,
+					"wrong_text": {
+						"en": "That is sealed. The draught is coming from somewhere else.",
+						"bn": "ওটা সিল করা। বাতাস অন্য জায়গা থেকে আসছে।"
+					}
+				},
+				{
+					"kind": "choice",
+					"prompt": {
+						"en": "The conversation stops. Someone on the other side is waiting for you to speak.",
+						"bn": "কথাবার্তা থামে। ওপারের কেউ তোমার কথা বলার অপেক্ষায়।"
+					},
+					"options": [
+						{
+							"outcome": "speak",
+							"text": {
+								"en": "Say your name.",
+								"bn": "তোমার নাম বলো।"
+							}
+						},
+						{
+							"outcome": "knock",
+							"text": {
+								"en": "Knock four times.",
+								"bn": "চারবার ঠকঠক করো।"
+							}
+						},
+						{
+							"outcome": "step_back",
+							"text": {
+								"en": "Step back from the door.",
+								"bn": "দরজা থেকে সরে যাও।"
+							}
+						}
+					]
+				}
+			],
+			"outcomes": {
+				"speak": {
+					"text": {
+						"en": "You give your name. On the other side, a child's voice repeats it carefully, learning the shape of it, and then says: “That is what she calls the next one.”",
+						"bn": "তুমি নাম বলো। ওপারে শিশুর গলা সেটা সাবধানে আবার বলে, আকৃতিটা শেখে, তারপর বলে: “পরেরজনকে সে এটাই বলে।”"
+					},
+					"evidence": "core_sounds",
+					"flag": "ch6_named_tunnel",
+					"sanity": -4.0
+				},
+				"knock": {
+					"text": {
+						"en": "Four knocks. Four knocks back, in the same rhythm, and then a fifth, which is not a knock but a key turning in a lock that is not on this door.",
+						"bn": "চারটে ঠকঠক। একই ছন্দে চারটে উত্তর, তারপর পঞ্চম, যা ঠকঠক নয়, বরং চাবি ঘোরার শব্দ, এমন তালায় যা এই দরজায় নেই।"
+					},
+					"evidence": "vent_tunnel_notice",
+					"flag": "ch6_knocked_tunnel",
+					"psych": 9.0
+				},
+				"step_back": {
+					"text": {
+						"en": "You step back, and the sea goes quiet, and the door's brass plate is warm when you put your hand on it, and cold again a second later.",
+						"bn": "তুমি সরে যাও, সমুদ্র চুপ হয়, দরজার পিতলের প্লেটে হাত রাখলে উষ্ণ, এক সেকেন্ড পর আবার ঠান্ডা।"
+					},
+					"flag": "ch6_left_tunnel"
+				}
+			}
+		},
+		{
+			"id": "seq_waiting_decades",
+			"room": "old_caretaker_flat",
+			"title": {
+				"en": "Fifty-two years",
+				"bn": "বাহান্ন বছর"
+			},
+			"requires": {
+				"flag": "ch7_met_amira"
+			},
+			"steps": [
+				{
+					"kind": "text",
+					"text": {
+						"en": "The woman at the table has not asked you to sit. She has asked you the time, twice, and both times she has not listened to the answer.\n\nThe flat is warm. The window is painted shut.",
+						"bn": "টেবিলের নারী তোমাকে বসতে বলেনি। সময় জিজ্ঞেস করেছে দুইবার, দুইবারই উত্তর শোনেনি।\n\nফ্ল্যাট উষ্ণ। জানালা রঙে আটকানো।"
+					}
+				},
+				{
+					"kind": "observe",
+					"prompt": {
+						"en": "Two things in this room belong to a child.",
+						"bn": "এই ঘরে দুটো জিনিস শিশুর।"
+					},
+					"image": "res://assets/textures/rooms/old_caretaker_flat.png",
+					"regions": [
+						{
+							"id": "coat",
+							"rect": [
+								0.06,
+								0.44,
+								0.08,
+								0.12
+							],
+							"correct": true,
+							"label": {
+								"en": "A small coat",
+								"bn": "ছোট কোট"
+							}
+						},
+						{
+							"id": "chair",
+							"rect": [
+								0.3,
+								0.44,
+								0.08,
+								0.14
+							],
+							"correct": true,
+							"label": {
+								"en": "A low chair at the table",
+								"bn": "টেবিলে নিচু চেয়ার"
+							}
+						},
+						{
+							"id": "mirror",
+							"rect": [
+								0.58,
+								0.24,
+								0.1,
+								0.16
+							],
+							"label": {
+								"en": "The mirror",
+								"bn": "আয়না"
+							}
+						},
+						{
+							"id": "wardrobe",
+							"rect": [
+								0.78,
+								0.34,
+								0.1,
+								0.2
+							],
+							"label": {
+								"en": "The wardrobe",
+								"bn": "ওয়ারড্রোব"
+							}
+						},
+						{
+							"id": "bed",
+							"rect": [
+								0.1,
+								0.5,
+								0.14,
+								0.18
+							],
+							"label": {
+								"en": "The bed",
+								"bn": "বিছানা"
+							}
+						}
+					],
+					"required": 2,
+					"wrong_text": {
+						"en": "The room is furnished for one adult, except where it is not.",
+						"bn": "ঘরটা এক প্রাপ্তবয়স্কের জন্য সাজানো, শুধু যেখানে নয় সেখানে ছাড়া।"
+					}
+				},
+				{
+					"kind": "choice",
+					"prompt": {
+						"en": "She stops asking the time.",
+						"bn": "সে সময় জিজ্ঞেস করা থামায়।"
+					},
+					"options": [
+						{
+							"outcome": "ask",
+							"text": {
+								"en": "Ask her how long she has waited.",
+								"bn": "জিজ্ঞেস করো সে কতদিন অপেক্ষা করেছে।"
+							}
+						},
+						{
+							"outcome": "tea",
+							"text": {
+								"en": "Pour the second cup.",
+								"bn": "দ্বিতীয় কাপ ঢালো।"
+							}
+						},
+						{
+							"outcome": "leave_room",
+							"text": {
+								"en": "Say you have to finish the shift.",
+								"bn": "বলো শিফট শেষ করতে হবে।"
+							}
+						}
+					]
+				}
+			],
+			"outcomes": {
+				"ask": {
+					"text": {
+						"en": "\\\"Fifty-two years by the clock in the corridor,\\\" she says. \\\"Twelve years by the rent book. Four hours by the kettle.\\\" She smiles at the last one. \\\"The kettle is the only honest clock in this building.\\\"",
+						"bn": "\\\"করিডোরের ঘড়িতে বাহান্ন বছর,\\\" সে বলে। \\\"ভাড়ার খাতায় বারো বছর। কেটলিতে চার ঘণ্টা।\\\" শেষটায় সে হাসে। \\\"এই বাড়ির একমাত্র সৎ ঘড়ি কেটলি।\\\""
+					},
+					"evidence": "amira_testimony",
+					"flag": "ch7_waited_told",
+					"sanity": -3.0
+				},
+				"tea": {
+					"text": {
+						"en": "You pour. The tea comes out of the pot already cold, and the cup fills to the same height as the one on the table, and when you set it down the steaming cup is the second one and yours has gone cold.",
+						"bn": "তুমি ঢালো। চা কেটলি থেকেই ঠান্ডা আসে, কাপ টেবিলের কাপের সমান উচ্চতা পর্যন্ত ভরে, রাখলে বাষ্পীয় কাপটা হয়ে যায় দ্বিতীয়টা, তোমারটা ঠান্ডা।"
+					},
+					"flag": "ch7_poured_tea",
+					"psych": 10.0
+				},
+				"leave_room": {
+					"text": {
+						"en": "\\\"Go on then,\\\" she says, without looking up. \\\"The sheet is on the desk. You can sign it on your way out. You always do.\\\"",
+						"bn": "\\\"তাহলে যাও,\\\" সে না তাকিয়ে বলে। \\\"শিটটা ডেস্কে। বেরোনোর সময় সই করে যেতে পারো। সবসময় করে যাও।\\\""
+					},
+					"flag": "ch7_left_flat"
+				}
+			}
+		},
+		{
+			"id": "seq_you_entering",
+			"room": "communal_room",
+			"title": {
+				"en": "You, entering",
+				"bn": "তুমি, ঢুকছে"
+			},
+			"requires": {
+				"flag": "ch7_feed"
+			},
+			"steps": [
+				{
+					"kind": "text",
+					"text": {
+						"en": "The television is showing the corridor. You are in the frame, at the lift, with a bag. You are not carrying a bag.\n\nThe you in the frame walks past the communal door and into the records office, and the records office has no door on this corridor.",
+						"bn": "টেলিভিশনে করিডোর দেখাচ্ছে। ফ্রেমে তুমি, লিফটের কাছে, ব্যাগ হাতে। তোমার হাতে ব্যাগ নেই।\n\nফ্রেমের তুমি কমিউনাল দরজা পাশ কাটিয়ে রেকর্ড অফিসে ঢোকে, আর এই করিডোরের রেকর্ড অফিসের কোনো দরজা নেই।"
+					}
+				},
+				{
+					"kind": "observe",
+					"prompt": {
+						"en": "Find the two details in the feed that are not true of this corridor.",
+						"bn": "ফিডে যে দুটো খুঁটিনাটি এই করিডোরের নয় সেগুলো খোঁজো।"
+					},
+					"image": "res://assets/textures/rooms/communal_room.png",
+					"regions": [
+						{
+							"id": "bag",
+							"rect": [
+								0.56,
+								0.34,
+								0.08,
+								0.1
+							],
+							"correct": true,
+							"label": {
+								"en": "The bag",
+								"bn": "ব্যাগ"
+							}
+						},
+						{
+							"id": "door",
+							"rect": [
+								0.72,
+								0.36,
+								0.06,
+								0.12
+							],
+							"correct": true,
+							"label": {
+								"en": "A door that is not there",
+								"bn": "যে দরজা নেই"
+							}
+						},
+						{
+							"id": "tv",
+							"rect": [
+								0.5,
+								0.3,
+								0.08,
+								0.08
+							],
+							"label": {
+								"en": "The television",
+								"bn": "টেলিভিশন"
+							}
+						},
+						{
+							"id": "chair",
+							"rect": [
+								0.26,
+								0.52,
+								0.08,
+								0.1
+							],
+							"label": {
+								"en": "The armchair",
+								"bn": "আর্মচেয়ার"
+							}
+						},
+						{
+							"id": "tea",
+							"rect": [
+								0.3,
+								0.54,
+								0.06,
+								0.06
+							],
+							"label": {
+								"en": "The tea service",
+								"bn": "টি-সেট"
+							}
+						}
+					],
+					"required": 2,
+					"wrong_text": {
+						"en": "That is in the room and in the feed.",
+						"bn": "ওটা ঘরেও আছে, ফিডেও।"
+					}
+				},
+				{
+					"kind": "choice",
+					"prompt": {
+						"en": "The you in the feed turns round.",
+						"bn": "ফিডের তুমি ঘুরে দাঁড়ায়।"
+					},
+					"options": [
+						{
+							"outcome": "watch",
+							"text": {
+								"en": "Keep watching.",
+								"bn": "দেখতে থাকো।"
+							}
+						},
+						{
+							"outcome": "switch_off",
+							"text": {
+								"en": "Switch the television off.",
+								"bn": "টেলিভিশন বন্ধ করো।"
+							}
+						},
+						{
+							"outcome": "mirror",
+							"text": {
+								"en": "Look at the screen's reflection instead.",
+								"bn": "পর্দার প্রতিফলন দেখো।"
+							}
+						}
+					]
+				}
+			],
+			"outcomes": {
+				"watch": {
+					"text": {
+						"en": "The you in the feed looks straight out of the screen and says, in your voice, \\\"You are late.\\\" Then the feed shows the communal room, empty, from the corner where you are sitting.",
+						"bn": "ফিডের তুমি সোজা পর্দা থেকে তাকিয়ে তোমার গলায় বলে, \\\"তুমি দেরি করেছ।\\\" তারপর ফিড কমিউনাল ঘর দেখায়, খালি, যে কোণে তুমি বসে আছ সেখান থেকে।"
+					},
+					"evidence": "corridor_feed",
+					"flag": "ch7_watched_feed",
+					"sanity": -4.0
+				},
+				"switch_off": {
+					"text": {
+						"en": "The screen goes dark. In the dark glass, the corridor behind you is full of people walking in the same direction, and the room is empty, and you are alone in it.",
+						"bn": "পর্দা অন্ধকার হয়। অন্ধকার কাচে তোমার পেছনের করিডোর একই দিকে হাঁটা মানুষের ভরা, ঘর খালি, তুমি একা।"
+					},
+					"evidence": "corridor_feed",
+					"flag": "ch7_killed_feed",
+					"psych": 8.0
+				},
+				"mirror": {
+					"text": {
+						"en": "In the reflection, the screen shows the room you are sitting in, and the reflection of you is watching the reflection of the screen, and neither of them is looking at the corridor.",
+						"bn": "প্রতিফলনে পর্দা যে ঘরে তুমি বসে আছ সেটাই দেখায়, আর তোমার প্রতিচ্ছবি পর্দার প্রতিফলন দেখছে, দুজনেই করিডোর দেখছে না।"
+					},
+					"flag": "ch7_reflected_feed",
+					"psych": 6.0
+				}
+			}
+		},
+		{
+			"id": "seq_stair_loop",
+			"room": "repeating_stair",
+			"title": {
+				"en": "The stair that returns",
+				"bn": "যে সিঁড়ি ফিরিয়ে আনে"
+			},
+			"requires": {
+				"flag": "ch8_stair_loop"
+			},
+			"steps": [
+				{
+					"kind": "text",
+					"text": {
+						"en": "You have gone down four flights and arrived on the fourth floor. The landing window shows the light well, and the light well shows the landing.\n\nThere is a fifth flight now, going down, and the fifth flight has your coat on the rail.",
+						"bn": "তুমি চার তলা নেমে চতুর্থ তলায় পৌঁছেছ। ল্যান্ডিংয়ের জানালা আলোক কূপ দেখায়, আর আলোক কূপ ল্যান্ডিং দেখায়।\n\nএখন পঞ্চম ফ্লাইট, নিচের দিকে, আর পঞ্চম ফ্লাইটের রেলে তোমার কোট।"
+					}
+				},
+				{
+					"kind": "observe",
+					"prompt": {
+						"en": "Find the two things on this landing that belong to a lower floor.",
+						"bn": "এই ল্যান্ডিংয়ে যে দুটো জিনিস নিচের তলার খোঁজো।"
+					},
+					"image": "res://assets/textures/rooms/repeating_stair.png",
+					"regions": [
+						{
+							"id": "coat",
+							"rect": [
+								0.28,
+								0.44,
+								0.07,
+								0.12
+							],
+							"correct": true,
+							"label": {
+								"en": "Your coat on the rail",
+								"bn": "রেলে তোমার কোট"
+							}
+						},
+						{
+							"id": "plate",
+							"rect": [
+								0.62,
+								0.3,
+								0.06,
+								0.06
+							],
+							"correct": true,
+							"label": {
+								"en": "A ground-floor plate",
+								"bn": "নিচতলার প্লেট"
+							}
+						},
+						{
+							"id": "window",
+							"rect": [
+								0.7,
+								0.24,
+								0.1,
+								0.14
+							],
+							"label": {
+								"en": "The landing window",
+								"bn": "ল্যান্ডিংয়ের জানালা"
+							}
+						},
+						{
+							"id": "door",
+							"rect": [
+								0.08,
+								0.32,
+								0.07,
+								0.2
+							],
+							"label": {
+								"en": "The fire door",
+								"bn": "ফায়ার ডোর"
+							}
+						},
+						{
+							"id": "lamp",
+							"rect": [
+								0.52,
+								0.18,
+								0.05,
+								0.06
+							],
+							"label": {
+								"en": "The cage light",
+								"bn": "খাঁচার বাতি"
+							}
+						}
+					],
+					"required": 2,
+					"wrong_text": {
+						"en": "That belongs on this landing. It is in every version of it.",
+						"bn": "ওটা এই ল্যান্ডিংয়েরই। প্রতিটা সংস্করণে আছে।"
+					}
+				},
+				{
+					"kind": "choice",
+					"prompt": {
+						"en": "The stair waits.",
+						"bn": "সিঁড়ি অপেক্ষা করে।"
+					},
+					"options": [
+						{
+							"outcome": "descend",
+							"text": {
+								"en": "Go down the fifth flight.",
+								"bn": "পঞ্চম ফ্লাইট দিয়ে নামো।"
+							}
+						},
+						{
+							"outcome": "up",
+							"text": {
+								"en": "Climb back up.",
+								"bn": "আবার উঠো।"
+							}
+						},
+						{
+							"outcome": "wait",
+							"text": {
+								"en": "Stand still and count floors.",
+								"bn": "দাঁড়িয়ে তলা গোনো।"
+							}
+						}
+					]
+				}
+			],
+			"outcomes": {
+				"descend": {
+					"text": {
+						"en": "The fifth flight goes down past the basement and into the level with the wet lime, and the landing at the bottom has the steel door, and the steel door has your handprint in the rust, fresh.",
+						"bn": "পঞ্চম ফ্লাইট বেসমেন্ট পেরিয়ে ভেজা চুনের লেভেলে যায়, নিচের ল্যান্ডিংয়ে ইস্পাতের দরজা, দরজার মরচে তোমার হাতের ছাপ, সদ্য।"
+					},
+					"evidence": "stair_loop",
+					"flag": "ch8_descended_fifth",
+					"sanity": -3.0
+				},
+				"up": {
+					"text": {
+						"en": "You climb. Four flights up, the door opens on the ground floor, and the ground floor is the fourth floor, and the lift indicator says 4, and the rain outside is going up.",
+						"bn": "তুমি ওঠো। চার তলা ওপরে দরজা নিচতলায় খোলে, নিচতলা চতুর্থ তলা, ইন্ডিকেটরে ৪, বাইরের বৃষ্টি ওপরে যাচ্ছে।"
+					},
+					"evidence": "stair_loop",
+					"flag": "ch8_climbed_loop",
+					"psych": 8.0
+				},
+				"wait": {
+					"text": {
+						"en": "You stand still. The building settles around you, one floor at a time, and when it stops, the stairwell has five flights and you are at the top of none of them.",
+						"bn": "তুমি দাঁড়িয়ে থাকো। বাড়ি তোমার চারপাশে তলা তলা করে বসে, থামলে সিঁড়িঘরে পাঁচটা ফ্লাইট, তুমি কোনোটার মাথায় নও।"
+					},
+					"flag": "ch8_waited_stair",
+					"sanity": -2.0
+				}
+			}
+		},
+		{
+			"id": "seq_false_bedroom",
+			"room": "false_exit",
+			"title": {
+				"en": "The exit that is a bedroom",
+				"bn": "যে বেরোনোর পথ শোবার ঘর"
+			},
+			"requires": {
+				"flag": "ch8_false_loop"
+			},
+			"steps": [
+				{
+					"kind": "text",
+					"text": {
+						"en": "The fire exit opens, and beyond it is not the street. It is your bedroom, at 3:13, with the lamp on and the door to the hall open and someone standing in the doorway with their back to you.\n\nThe rain is on the window. It is the right rain.",
+						"bn": "ফায়ার এগজিট খোলে, ওপারে রাস্তা নয়। তোমার শোবার ঘর, ৩:১৩, বাতি জ্বলছে, হলের দরজা খোলা, কেউ দরজায় পিঠ ফিরে দাঁড়িয়ে।\n\nজানালায় বৃষ্টি। সঠিক বৃষ্টি।"
+					}
+				},
+				{
+					"kind": "observe",
+					"prompt": {
+						"en": "Find the two things in this bedroom that are from the building, not the flat.",
+						"bn": "এই শোবার ঘরে যে দুটো জিনিস বাড়ির, ফ্ল্যাটের নয় সেগুলো খোঁজো."
+					},
+					"image": "res://assets/textures/rooms/bedroom.png",
+					"regions": [
+						{
+							"id": "clock",
+							"rect": [
+								0.46,
+								0.16,
+								0.06,
+								0.08
+							],
+							"correct": true,
+							"label": {
+								"en": "The corridor clock",
+								"bn": "করিডোরের ঘড়ি"
+							}
+						},
+						{
+							"id": "coat",
+							"rect": [
+								0.1,
+								0.42,
+								0.07,
+								0.12
+							],
+							"correct": true,
+							"label": {
+								"en": "A caretaker's coat",
+								"bn": "কেয়ারটেকারের কোট"
+							}
+						},
+						{
+							"id": "bed",
+							"rect": [
+								0.24,
+								0.5,
+								0.18,
+								0.18
+							],
+							"label": {
+								"en": "The bed",
+								"bn": "বিছানা"
+							}
+						},
+						{
+							"id": "lamp",
+							"rect": [
+								0.66,
+								0.3,
+								0.06,
+								0.08
+							],
+							"label": {
+								"en": "The lamp",
+								"bn": "বাতি"
+							}
+						},
+						{
+							"id": "window",
+							"rect": [
+								0.74,
+								0.24,
+								0.1,
+								0.16
+							],
+							"label": {
+								"en": "The window",
+								"bn": "জানালা"
+							}
+						}
+					],
+					"required": 2,
+					"wrong_text": {
+						"en": "That is yours. It was always yours.",
+						"bn": "ওটা তোমার। সবসময় তোমার ছিল।"
+					}
+				},
+				{
+					"kind": "choice",
+					"prompt": {
+						"en": "The person in the doorway does not turn round.",
+						"bn": "দরজার লোকটা ঘোরে না।"
+					},
+					"options": [
+						{
+							"outcome": "speak",
+							"text": {
+								"en": "Say hello.",
+								"bn": "হ্যালো বলো।"
+							}
+						},
+						{
+							"outcome": "touch",
+							"text": {
+								"en": "Put your hand on their shoulder.",
+								"bn": "কাঁধে হাত রাখো।"
+							}
+						},
+						{
+							"outcome": "close",
+							"text": {
+								"en": "Close the fire exit and go back.",
+								"bn": "ফায়ার এগজিট বন্ধ করে ফিরে যাও।"
+							}
+						}
+					]
+				}
+			],
+			"outcomes": {
+				"speak": {
+					"text": {
+						"en": "They answer without turning: \\\"You are early.\\\" It is your voice at the end of a shift. On the bed, the covers are turned back on the wrong side.",
+						"bn": "সে না ঘুরেই উত্তর দেয়: \\\"তুমি আগে এসেছ।\\\" শিফট শেষের তোমার গলা। বিছানায় চাদর উল্টো দিক থেকে ভাঁজ করা।"
+					},
+					"evidence": "false_exit",
+					"flag": "ch8_spoke_bedroom",
+					"sanity": -4.0
+				},
+				"touch": {
+					"text": {
+						"en": "Your hand goes through the shoulder and the room goes out like a lamp, and you are standing in the fire exit with your palm flat on the push bar and the street door in front of you, open, and the rain has not moved.",
+						"bn": "তোমার হাত কাঁধ ভেদ করে যায়, ঘর বাতির মতো নিভে যায়, তুমি ফায়ার এগজিটে দাঁড়িয়ে, তালু পুশ বারে, সামনে রাস্তার দরজা খোলা, বৃষ্টি নড়েনি।"
+					},
+					"evidence": "false_exit",
+					"flag": "ch8_touched_bedroom",
+					"psych": 12.0
+				},
+				"close": {
+					"text": {
+						"en": "You close the door on your own bedroom. Through the gap, before it shuts, the person in the doorway turns round, and you do not see the face, and you will not be able to stop thinking about that.",
+						"bn": "নিজের শোবার ঘরের দরজা বন্ধ করো। ফাঁক দিয়ে, বন্ধ হওয়ার আগে, দরজার লোকটা ঘোরে, মুখ দেখা যায় না, আর তুমি ভাবা থামাতে পারবে না।"
+					},
+					"flag": "ch8_closed_bedroom",
+					"psych": 6.0
+				}
+			}
 		}
 	]
 }

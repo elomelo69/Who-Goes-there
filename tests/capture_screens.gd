@@ -63,6 +63,15 @@ const ROOM_SHOTS := [
 	["chapter_2", "bathroom"], ["chapter_2", "corridor"], ["chapter_3", "lobby"],
 	["chapter_3", "security_office"], ["chapter_3", "plant_room"], ["chapter_4", "stairwell"],
 	["chapter_4", "archive"], ["chapter_5", "sealed_4a"], ["chapter_5", "flat_4b"],
+	["chapter_6", "basement_plant_stair"], ["chapter_6", "flooded_corridor"],
+	["chapter_6", "generator_room"], ["chapter_6", "underground_store"],
+	["chapter_6", "maintenance_office"], ["chapter_6", "sealed_tunnel"],
+	["chapter_7", "forgotten_floor"], ["chapter_7", "old_caretaker_flat"],
+	["chapter_7", "records_office"], ["chapter_7", "communal_room"],
+	["chapter_7", "child_bedroom"], ["chapter_8", "endless_corridor"],
+	["chapter_8", "repeating_stair"], ["chapter_8", "inverted_apartment"],
+	["chapter_8", "distorted_office"], ["chapter_8", "false_exit"],
+	["chapter_8", "anomaly_chamber"],
 ]
 
 
@@ -143,7 +152,8 @@ func _capture_interactive_horror() -> void:
 	var chapter := Narrative.get_chapter("chapter_3")
 	var start_room := str(chapter.get("start_room", "lobby"))
 
-	var puzzles := ["p_lock_kitchen", "p_breaker_balance", "p_mirror_observe", "p_doc_match"]
+	var puzzles := ["p_lock_kitchen", "p_breaker_balance", "p_mirror_observe", "p_doc_match",
+		"p_underground_power", "p_flood_pump", "p_tenancy_pairs", "p_drawings", "p_child_dial", "p_core_sigil"]
 	for i: int in puzzles.size():
 		var puzzle_id := str(puzzles[i])
 		var game := await _spawn_game("chapter_3", start_room)
@@ -171,6 +181,22 @@ func _capture_interactive_horror() -> void:
 		sequence_game.queue_free()
 		await get_tree().process_frame
 
+	var ch7_game := await _spawn_game("chapter_7", "old_caretaker_flat")
+	if ch7_game != null:
+		ch7_game.call("_open_sequence", "seq_waiting_decades")
+		await get_tree().create_timer(1.0).timeout
+		await _shot("28_sequence_seven_narration", 0.0)
+		var seven_overlay: Variant = ch7_game.get("_sequence")
+		if seven_overlay != null and is_instance_valid(seven_overlay):
+			seven_overlay.call("_on_continue")
+			await get_tree().create_timer(0.8).timeout
+			await _shot("29_sequence_seven_observe", 0.0)
+			seven_overlay.call("_on_continue")
+			await get_tree().create_timer(0.8).timeout
+			await _shot("30_sequence_seven_decision", 0.0)
+		ch7_game.queue_free()
+		await get_tree().process_frame
+
 
 func _capture_ending() -> void:
 	GameState.pending_ending = {
@@ -182,7 +208,17 @@ func _capture_ending() -> void:
 		"playtime": 3725.0,
 		"choices": [],
 	}
-	await _capture_scene(ENDING_SCENE, "30_ending_morning", 0.8)
+	await _capture_scene(ENDING_SCENE, "31_ending_morning", 0.8)
+	GameState.pending_ending = {
+		"id": "ch8_witness",
+		"chapter": "chapter_8",
+		"title": "The Witness",
+		"epilogue": "You write it down in one sitting. The building listens, and for the first time in fifty-two years it is the one that is afraid.",
+		"sanity": 22.0,
+		"playtime": 7420.0,
+		"choices": [],
+	}
+	await _capture_scene(ENDING_SCENE, "32_ending_ch8_witness", 0.8)
 	GameState.pending_ending = {}
 
 

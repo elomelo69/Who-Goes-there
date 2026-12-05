@@ -682,6 +682,853 @@
 			"links": [
 				"mimic_confession"
 			]
+		},
+		{
+			"id": "level_b_plate",
+			"title": {
+				"en": "Level B plate",
+				"bn": "লেভেল বি প্লেট"
+			},
+			"body": {
+				"en": "A brass plate screwed on upside down: LEVEL B — MAINTENANCE — 1973. The building opened in 1974.",
+				"bn": "উল্টো করে স্ক্রু করা পিতলের প্লেট: লেভেল বি — মেইনটেন্যান্স — ১৯৭৩। বাড়ি খোলে ১৯৭৪-এ।"
+			},
+			"source": "service stair",
+			"category": "building",
+			"links": [
+				"missing_floor_manifest"
+			]
+		},
+		{
+			"id": "flood_marks",
+			"title": {
+				"en": "Waterline dates",
+				"bn": "পানির দাগের তারিখ"
+			},
+			"body": {
+				"en": "Height marks painted on the corridor wall, dated 1974, 1981, 1993 and 2007. Each is higher than the last.",
+				"bn": "করিডোরের দেয়ালে উচ্চতার দাগ, তারিখ ১৯৭৪, ১৯৮১, ১৯৯৩, ২০০৭। প্রতিটা আগেরটার চেয়ে উঁচু।"
+			},
+			"source": "flooded corridor",
+			"category": "building",
+			"links": [
+				"pump_cycle_log"
+			]
+		},
+		{
+			"id": "pump_cycle_log",
+			"title": {
+				"en": "Pump cycle log",
+				"bn": "পাম্প চক্রের লগ"
+			},
+			"body": {
+				"en": "The pump runs and stops on a cycle that matches no timer, and the float switch has been tied up with wire so it can never run.",
+				"bn": "পাম্প এমন চক্রে চলে আর থামে যা কোনো টাইমারের সঙ্গে মেলে না, আর ফ্লোট সুইচ তারে বাঁধা যাতে কখনও চলে না।"
+			},
+			"source": "flooded corridor",
+			"category": "record"
+		},
+		{
+			"id": "dead_extension",
+			"title": {
+				"en": "Extension 3 ¾",
+				"bn": "এক্সটেনশন ৩ ¾"
+			},
+			"body": {
+				"en": "A wall handset on Level B with a cut cable and a plate reading B-LEVEL EXTENSION 3 ¾. It rings while disconnected.",
+				"bn": "লেভেল বি-তে দেয়ালের হ্যান্ডসেট, কাটা তার, প্লেটে লেখা বি-লেভেল এক্সটেনশন ৩ ¾। বিচ্ছিন্ন অবস্থাতেও বাজে।"
+			},
+			"source": "flooded corridor",
+			"category": "anomaly",
+			"links": [
+				"three_three_quarters"
+			]
+		},
+		{
+			"id": "fuel_log",
+			"title": {
+				"en": "Fuel log",
+				"bn": "ফুয়েল লগ"
+			},
+			"body": {
+				"en": "Deliveries recorded from 1973 to last Tuesday, all signed C-04. The last line reads: DELIVERY REFUSED. UNIT RUNS WITHOUT FUEL.",
+				"bn": "১৯৭৩ থেকে গত মঙ্গলবার পর্যন্ত ডেলিভারি, সব সই সি-০৪। শেষ লাইন: ডেলিভারি প্রত্যাখ্যাত। ইউনিট জ্বালানি ছাড়াই চলে।"
+			},
+			"source": "generator room",
+			"category": "record",
+			"links": [
+				"caretaker_register"
+			]
+		},
+		{
+			"id": "return_meter",
+			"title": {
+				"en": "The return meter",
+				"bn": "রিটার্ন মিটার"
+			},
+			"body": {
+				"en": "A second ammeter labelled RETURN reads the same load backwards, and a card taped over it says DO NOT SYNCHRONISE WITH THE HOUSE.",
+				"bn": "RETURN লেখা দ্বিতীয় অ্যামিটার একই লোড উল্টো পড়ে, তার ওপর টেপ করা কার্ড: বাড়ির সঙ্গে সিনক্রোনাইজ কোরো না।"
+			},
+			"source": "generator room",
+			"category": "anomaly",
+			"links": [
+				"three_plans"
+			]
+		},
+		{
+			"id": "spare_plates",
+			"title": {
+				"en": "Spare numeral plates",
+				"bn": "অতিরিক্ত সংখ্যা ফলক"
+			},
+			"body": {
+				"en": "Thirty-two brass 4A numerals in a crate, each worn at the screw holes, labelled: SPARE PLATES — FOR REISSUE.",
+				"bn": "ক্রেটে বত্রিশটা পিতলের ৪এ সংখ্যা, প্রতিটা স্ক্রুর জায়গায় ক্ষয়া, লেবেল: স্পেয়ার প্লেট — পুনরায় ইস্যুর জন্য।"
+			},
+			"source": "underground store",
+			"category": "building"
+		},
+		{
+			"id": "child_coat",
+			"title": {
+				"en": "A child's coat",
+				"bn": "একটা শিশুর কোট"
+			},
+			"body": {
+				"en": "A red coat on a nail, dry in a wet room, labelled R. H. with a height in centimetres. One pocket holds a music-box key.",
+				"bn": "পেরেকে লাল কোট, ভেজা ঘরে শুকনো, লেবেলে আর. এইচ. আর সেন্টিমিটারে উচ্চতা। এক পকেটে মিউজিক বক্সের চাবি।"
+			},
+			"source": "underground store",
+			"category": "resident",
+			"links": [
+				"rukhsana_exercise_book"
+			]
+		},
+		{
+			"id": "missing_floor_manifest",
+			"title": {
+				"en": "Manifest for a fifth floor",
+				"bn": "পঞ্চম তলার ম্যানিফেস্ট"
+			},
+			"body": {
+				"en": "A 1973 delivery manifest for four floors and a caretaker's flat, with a pencilled fifth line: ONE FURTHER FLOOR — SHELL ONLY — DO NOT SCHEDULE.",
+				"bn": "১৯৭৩-এর ম্যানিফেস্ট, চার তলা আর কেয়ারটেকারের ফ্ল্যাট, পেনসিলে পঞ্চম লাইন: আরও এক তলা — শুধু শেল — শিডিউল কোরো না।"
+			},
+			"source": "underground store",
+			"category": "document",
+			"links": [
+				"level_b_plate"
+			]
+		},
+		{
+			"id": "maint_log",
+			"title": {
+				"en": "Maintenance log",
+				"bn": "মেইনটেন্যান্স লগ"
+			},
+			"body": {
+				"en": "One line per visit since 1974, every visit signed C-04, with an eleven-month gap in 1974 and a last entry three nights ago: TENANT STILL AWAKE. DO NOT LET HER SIGN.",
+				"bn": "১৯৭৪ থেকে প্রতি ভিজিটে এক লাইন, প্রতিটা সই সি-০৪, ১৯৭৪-এ এগারো মাসের ফাঁক, তিন রাত আগের শেষ এন্ট্রি: ভাড়াটে এখনও জেগে। তাকে সই করতে দিও না।"
+			},
+			"source": "maintenance office",
+			"category": "record",
+			"links": [
+				"caretaker_register"
+			]
+		},
+		{
+			"id": "three_plans",
+			"title": {
+				"en": "Three sets of plans",
+				"bn": "তিন সেট নকশা"
+			},
+			"body": {
+				"en": "1973 plans show five floors; 1974 plans show four and no basement level; 1993 plans are stamped AS BUILT. All are signed by the same surveyor.",
+				"bn": "১৯৭৩-এর নকশায় পাঁচ তলা; ১৯৭৪-এ চার তলা, বেসমেন্ট নেই; ১৯৯৩-এ সিল তৈরি অনুযায়ী। সবেতেই একই সার্ভেয়ারের সই।"
+			},
+			"source": "maintenance office",
+			"category": "document",
+			"links": [
+				"missing_floor_manifest"
+			]
+		},
+		{
+			"id": "amira_and_rukhi",
+			"title": {
+				"en": "Amira and Rukhi",
+				"bn": "আমিরা ও রুখি"
+			},
+			"body": {
+				"en": "A 1974 staff photograph with eight faces scratched out. The ninth is Amira; beside her, a child whose face has been folded under the frame. The back reads: AMIRA & RUKHI, SUMMER.",
+				"bn": "১৯৭৪-এর স্টাফ ফটো, আটটা মুখ কাটা। নবমজন আমিরা; পাশে শিশু, মুখ ফ্রেমের নিচে ভাঁজ করা। পেছনে: আমিরা ও রুখি, গ্রীষ্ম।"
+			},
+			"source": "maintenance office",
+			"category": "resident",
+			"links": [
+				"child_coat"
+			]
+		},
+		{
+			"id": "tomorrow_duty_sheet",
+			"title": {
+				"en": "Tomorrow's duty sheet",
+				"bn": "কালকের ডিউটি শিট"
+			},
+			"body": {
+				"en": "A duty sheet dated tomorrow, caretaker line blank. The typewriter completes your initial without being touched.",
+				"bn": "কাল তারিখের ডিউটি শিট, কেয়ারটেকারের লাইন ফাঁকা। টাইপরাইটার ছোঁয়া ছাড়াই তোমার নামের আদ্যক্ষর টাইপ করে।"
+			},
+			"source": "maintenance office",
+			"category": "anomaly"
+		},
+		{
+			"id": "vent_tunnel_notice",
+			"title": {
+				"en": "Vent tunnel notice",
+				"bn": "ভেন্ট টানেলের নোটিশ"
+			},
+			"body": {
+				"en": "A stencilled notice for a forty-metre vent tunnel to the adjoining plot, and below it in chalk: RUKHI WENT THIS WAY.",
+				"bn": "পাশের প্লটে চল্লিশ মিটার ভেন্ট টানেলের স্টেনসিল নোটিশ, নিচে চকে: রুখি এই দিক দিয়ে গেছে।"
+			},
+			"source": "sealed tunnel",
+			"category": "document",
+			"links": [
+				"child_coat"
+			]
+		},
+		{
+			"id": "return_conduit",
+			"title": {
+				"en": "The return conduit",
+				"bn": "রিটার্ন কন্ডুইট"
+			},
+			"body": {
+				"en": "Water leaves the corridor by climbing a wall into a conduit marked RETURN. The pump is not what keeps Level B dry.",
+				"bn": "পানি দেয়াল বেয়ে RETURN লেখা কন্ডুইটে উঠে করিডোর ছাড়ে। লেভেল বি শুকনো রাখে পাম্প নয়।"
+			},
+			"source": "flooded corridor",
+			"category": "anomaly",
+			"links": [
+				"return_meter"
+			]
+		},
+		{
+			"id": "bricked_tunnel",
+			"title": {
+				"en": "The bricked turn",
+				"bn": "ইটে বন্ধ বাঁক"
+			},
+			"body": {
+				"en": "The vent tunnel ends at a bricked turn with fresh mortar, and a brass plate at chest height: 4A — TENANT — DO NOT KNOCK.",
+				"bn": "ভেন্ট টানেল নতুন মশলার ইটে বন্ধ বাঁকে শেষ, বুকের উচ্চতায় পিতলের প্লেট: ৪এ — ভাড়াটে — ঠকঠক কোরো না।"
+			},
+			"source": "sealed tunnel",
+			"category": "building",
+			"links": [
+				"seal_photo"
+			]
+		},
+		{
+			"id": "missing_third_floor",
+			"title": {
+				"en": "The third floor on paper",
+				"bn": "কাগজে তৃতীয় তলা"
+			},
+			"body": {
+				"en": "A photographed plan showing eleven flats on a third floor that the building's registry and lift panel do not have.",
+				"bn": "তোলা নকশায় তৃতীয় তলায় এগারোটা ফ্ল্যাট, যা বাড়ির রেজিস্ট্রি আর লিফট প্যানেলে নেই।"
+			},
+			"source": "housing office",
+			"category": "document",
+			"links": [
+				"three_plans"
+			]
+		},
+		{
+			"id": "three_three_quarters",
+			"title": {
+				"en": "Flat 3 ¾",
+				"bn": "ফ্ল্যাট ৩ ¾"
+			},
+			"body": {
+				"en": "The lift's fifth button is blank brass and the metal beneath it is cut with 3 ¾. The lift stops at a remainder, not a floor.",
+				"bn": "লিফটের পঞ্চম বোতাম ফাঁকা পিতল, তার নিচের ধাতুতে খোদাই ৩ ¾। লিফট তলায় থামে না, ভাগশেষে থামে।"
+			},
+			"source": "third floor",
+			"category": "anomaly"
+		},
+		{
+			"id": "eleven_amiras",
+			"title": {
+				"en": "Eleven nameplates",
+				"bn": "এগারোটা নামফলক"
+			},
+			"body": {
+				"en": "Eleven plates turned to the wall, all carrying the same name in the ledger's hand: AMIRA RAHMAN — 3 ¾ — 1974.",
+				"bn": "দেয়ালের দিকে ঘোরানো এগারোটা ফলক, সবেতেই খাতার হাতে একই নাম: আমিরা রহমান — ৩ ¾ — ১৯৭৪।"
+			},
+			"source": "third floor",
+			"category": "resident",
+			"links": [
+				"amira_testimony"
+			]
+		},
+		{
+			"id": "corridor_feed",
+			"title": {
+				"en": "The corridor feed",
+				"bn": "করিডোরের ফিড"
+			},
+			"body": {
+				"en": "The communal television shows a live feed of the corridor with you in it, carrying a bag you do not have, entering a door that is not there.",
+				"bn": "কমিউনাল টেলিভিশনে করিডোরের লাইভ ফিড, তাতে তুমি, এমন ব্যাগ হাতে যা তোমার নেই, এমন দরজায় ঢুকছ যা নেই।"
+			},
+			"source": "communal room",
+			"category": "anomaly",
+			"links": [
+				"feed_of_you"
+			]
+		},
+		{
+			"id": "used_teacup",
+			"title": {
+				"en": "The used cup",
+				"bn": "ব্যবহৃত কাপ"
+			},
+			"body": {
+				"en": "One of eight cups is used, cold, with lipstick on the rim and a chip on the handle: the same cup as in Amira's photograph.",
+				"bn": "আট কাপের একটা ব্যবহৃত, ঠান্ডা, কিনারায় লিপস্টিক, হাতলে ফাটা: আমিরার ছবির একই কাপ।"
+			},
+			"source": "communal room",
+			"category": "resident",
+			"links": [
+				"amira_testimony"
+			]
+		},
+		{
+			"id": "radio_announcement",
+			"title": {
+				"en": "The radio announcement",
+				"bn": "রেডিওর ঘোষণা"
+			},
+			"body": {
+				"en": "A calm woman's voice between stations reminds the tenant of 3 ¾ that the caretaker signs at 04:10 and is always the last to leave.",
+				"bn": "স্টেশনের মাঝে শান্ত নারীর গলা ৩ ¾-এর ভাড়াটেকে মনে করায় কেয়ারটেকার ০৪:১০-এ সই করে আর সবসময় শেষে বেরোয়।"
+			},
+			"source": "communal room",
+			"category": "anomaly",
+			"links": [
+				"stopped_clock"
+			]
+		},
+		{
+			"id": "seating_plan",
+			"title": {
+				"en": "The seating plan",
+				"bn": "বসার বিন্যাস"
+			},
+			"body": {
+				"en": "A laminated 1974 seating plan: eleven flats, eleven names, and a twelfth chair marked STAFF, scratched out and overwritten RUKHI.",
+				"bn": "১৯৭৪-এর লেমিনেটেড বসার বিন্যাস: এগারো ফ্ল্যাট, এগারো নাম, দ্বাদশ চেয়ারে স্টাফ, কেটে ওপরে লেখা রুখি।"
+			},
+			"source": "communal room",
+			"category": "resident",
+			"links": [
+				"child_coat"
+			]
+		},
+		{
+			"id": "caretaker_coats",
+			"title": {
+				"en": "Eleven coats",
+				"bn": "এগারোটা কোট"
+			},
+			"body": {
+				"en": "Eleven caretaker coats hung one behind another on the flat door, oldest at the back. The last is a 1970s overcoat with the morning caretaker's name in the collar.",
+				"bn": "ফ্ল্যাটের দরজায় একটার পেছনে আরেকটা এগারোটা কেয়ারটেকার কোট, পেছনেরটা পুরোনো। শেষটা সত্তরের ওভারকোট, কলারে সকালের কেয়ারটেকারের নাম।"
+			},
+			"source": "caretaker's flat",
+			"category": "resident",
+			"links": [
+				"caretaker_register"
+			]
+		},
+		{
+			"id": "rukhsana_exercise_book",
+			"title": {
+				"en": "Rukhsana's exercise book",
+				"bn": "রুকসানার খাতা"
+			},
+			"body": {
+				"en": "A 1974 school book, name RUKHSANA HAQUE, class four. The last page is pressed through: I AM STILL HERE, written until the pen tore the paper.",
+				"bn": "১৯৭৪-এর স্কুল খাতা, নাম রুকসানা হক, চতুর্থ শ্রেণি। শেষ পাতা ফুটে গেছে: আমি এখনও এখানে, কলম কাগজ ছিঁড়া পর্যন্ত লেখা।"
+			},
+			"source": "caretaker's flat",
+			"category": "resident",
+			"links": [
+				"child_coat"
+			]
+		},
+		{
+			"id": "mirror_old_woman",
+			"title": {
+				"en": "The woman in the mirror",
+				"bn": "আয়নার নারী"
+			},
+			"body": {
+				"en": "Beneath the tea towel, the mirror shows the flat with the bed unmade and an old woman at the table writing in a ledger, unreflected.",
+				"bn": "চায়ের তোয়ালের নিচে আয়না ফ্ল্যাট দেখায়, বিছানা এলোমেলো, টেবিলে বৃদ্ধা খাতায় লিখছেন, প্রতিফলিত নন।"
+			},
+			"source": "caretaker's flat",
+			"category": "anomaly",
+			"links": [
+				"amira_testimony"
+			]
+		},
+		{
+			"id": "uniform_sizes",
+			"title": {
+				"en": "Uniforms in three sizes",
+				"bn": "তিন সাইজের ইউনিফর্ম"
+			},
+			"body": {
+				"en": "Three caretaker uniforms, one pattern, all marked C-04, and a shoebox of flat keys including a small brass crank labelled 3 ¾.",
+				"bn": "তিনটে কেয়ারটেকার ইউনিফর্ম, এক প্যাটার্ন, সবেতেই সি-০৪, আর ফ্ল্যাটের চাবির শোবক্স, তাতে ৩ ¾ লেখা ছোট পিতলের ক্র্যাংক।"
+			},
+			"source": "caretaker's flat",
+			"category": "building"
+		},
+		{
+			"id": "amira_testimony",
+			"title": {
+				"en": "Amira's account",
+				"bn": "আমিরার বিবরণ"
+			},
+			"body": {
+				"en": "\"I am the tenant. I have been the tenant since the summer they bricked the turn. The caretaker signs and goes home. The tenant stays.\"",
+				"bn": "\"আমি ভাড়াটে। যে গ্রীষ্মে বাঁকটা ইটে বন্ধ হলো, তার পর থেকে আমি ভাড়াটে। কেয়ারটেকার সই করে বাড়ি যায়। ভাড়াটে থাকে।\""
+			},
+			"source": "caretaker's flat",
+			"category": "resident",
+			"links": [
+				"amira_and_rukhi"
+			]
+		},
+		{
+			"id": "rukhi_tunnel_story",
+			"title": {
+				"en": "What happened to Rukhi",
+				"bn": "রুখির কী হয়েছিল"
+			},
+			"body": {
+				"en": "Rukhsana went down the tunnel to fetch a dropped fuse. The level door closed on the level, not on her, leaving her on the wrong side.",
+				"bn": "রুখসানা ফেলে দেওয়া ফিউজ আনতে টানেলে নেমেছিল। দরজা লেভেলে বন্ধ হলো, তার ওপর নয়, তাকে ভুল দিকে রেখে।"
+			},
+			"source": "caretaker's flat",
+			"category": "resident",
+			"links": [
+				"child_coat"
+			]
+		},
+		{
+			"id": "amira_bargain",
+			"title": {
+				"en": "The bargain",
+				"bn": "চুক্তি"
+			},
+			"body": {
+				"en": "\"If I sign again the building takes the signature and lets me go, and the next one stays instead.\"",
+				"bn": "\"আমি আবার সই করলে বাড়ি সইটা নিয়ে আমাকে ছেড়ে দেবে, আর পরেরজন থেকে যাবে।\""
+			},
+			"source": "caretaker's flat",
+			"category": "resident",
+			"links": [
+				"caretaker_contract"
+			]
+		},
+		{
+			"id": "eleven_folders",
+			"title": {
+				"en": "Eleven folders, one tenant",
+				"bn": "এগারো ফোল্ডার, এক ভাড়াটে"
+			},
+			"body": {
+				"en": "Eleven tenancy folders for one floor, all in Amira's name, all with different dates of birth. The eleventh is empty but for a photograph of a girl holding a fuse.",
+				"bn": "এক তলার এগারোটা ভাড়াটানা ফোল্ডার, সবেতেই আমিরার নাম, সবেতেই আলাদা জন্মতারিখ। এগারোতম খালি, শুধু ফিউজ হাতে মেয়ের ছবি।"
+			},
+			"source": "records office",
+			"category": "document",
+			"links": [
+				"eleven_amiras"
+			]
+		},
+		{
+			"id": "caretaker_register",
+			"title": {
+				"en": "The caretaker register",
+				"bn": "কেয়ারটেকার রেজিস্টার"
+			},
+			"body": {
+				"en": "The terminal lists forty-one caretakers since 1974, all numbered C-04, all with the same composite photograph.",
+				"bn": "টার্মিনালে ১৯৭৪ থেকে একচল্লিশজন কেয়ারটেকার, সবাই সি-০৪, সবেতেই একই যৌগিক ফটো।"
+			},
+			"source": "records office",
+			"category": "record",
+			"links": [
+				"maint_log"
+			]
+		},
+		{
+			"id": "no_further_action",
+			"title": {
+				"en": "No further action",
+				"bn": "পরবর্তী পদক্ষেপ নেই"
+			},
+			"body": {
+				"en": "Every tenancy folder on the floor has been amended by hand to Amira's name, with the same housing note: OCCUPANT NOT DISTURBED.",
+				"bn": "তলার প্রতিটা ভাড়াটানা ফোল্ডার হাতে আমিরার নামে সংশোধিত, একই হাউজিং নোট: বাসিন্দাকে বিরক্ত করা হয়নি।"
+			},
+			"source": "records office",
+			"category": "document"
+		},
+		{
+			"id": "first_ledger",
+			"title": {
+				"en": "The first ledger",
+				"bn": "প্রথম খাতা"
+			},
+			"body": {
+				"en": "The same ledger in a different binding: first page 1974, first signature Amira's, second the morning caretaker's, third yours.",
+				"bn": "একই খাতা অন্য বাঁধাইয়ে: প্রথম পাতা ১৯৭৪, প্রথম সই আমিরার, দ্বিতীয় সকালের কেয়ারটেকারের, তৃতীয় তোমার।"
+			},
+			"source": "records office",
+			"category": "document",
+			"links": [
+				"archive_ledger"
+			]
+		},
+		{
+			"id": "child_drawings",
+			"title": {
+				"en": "Thirty drawings",
+				"bn": "ত্রিশটা ছবি"
+			},
+			"body": {
+				"en": "Drawings dated 1974-1976 and then 2019-2021 in an unchanging child's hand. In the newest, two women stand outside the door, and one of them is you.",
+				"bn": "১৯৭৪-৭৬ আর তারপর ২০১৯-২১ তারিখের ছবি, শিশুর হাত বদলায় না। নতুনটায় দরজার বাইরে দুই নারী, একজন তুমি।"
+			},
+			"source": "child's bedroom",
+			"category": "resident",
+			"links": [
+				"child_coat"
+			]
+		},
+		{
+			"id": "music_box",
+			"title": {
+				"en": "The music box",
+				"bn": "মিউজিক বক্স"
+			},
+			"body": {
+				"en": "A music box with a square socket, no key, and four notes that end on the sound the pump makes when it starts.",
+				"bn": "চৌকো সকেটের মিউজিক বক্স, চাবি নেই, চার স্বরের শেষটা পাম্প চালু হওয়ার শব্দ।"
+			},
+			"source": "child's bedroom",
+			"category": "anomaly",
+			"links": [
+				"pump_cycle_log"
+			]
+		},
+		{
+			"id": "child_duty_sheet",
+			"title": {
+				"en": "A duty sheet for 1974",
+				"bn": "১৯৭৪ সালের ডিউটি শিট"
+			},
+			"body": {
+				"en": "Under the child's pillow: tonight's duty sheet, signed with your signature, dated 1974, still wet.",
+				"bn": "শিশুর বালিশের নিচে: আজ রাতের ডিউটি শিট, তোমার সই, তারিখ ১৯৭৪, এখনও ভেজা।"
+			},
+			"source": "child's bedroom",
+			"category": "anomaly",
+			"links": [
+				"tomorrow_duty_sheet"
+			]
+		},
+		{
+			"id": "eleven_doors",
+			"title": {
+				"en": "Eleven doors",
+				"bn": "এগারোটা দরজা"
+			},
+			"body": {
+				"en": "The ground-floor corridor has eleven doors tonight instead of seven, and the count changes when you turn round.",
+				"bn": "নিচতলার করিডোরে আজ সাতটার বদলে এগারোটা দরজা, ঘুরলে সংখ্যা বদলায়।"
+			},
+			"source": "endless corridor",
+			"category": "anomaly"
+		},
+		{
+			"id": "stopped_clock",
+			"title": {
+				"en": "The stopped clock",
+				"bn": "থেমে যাওয়া ঘড়ি"
+			},
+			"body": {
+				"en": "A clock with no hands and a plate behind the glass: THIS CLOCK IS SET AT THE HOUR THE BUILDING STOPPED — 1974 — 06:00.",
+				"bn": "কাঁটাহীন ঘড়ি, কাচের পেছনে প্লেট: এই ঘড়ি সেই ঘণ্টায় সেট যা বাড়ি থেমে গিয়েছিল — ১৯৭৪ — ০৬:০০।"
+			},
+			"source": "endless corridor",
+			"category": "building",
+			"links": [
+				"radio_announcement"
+			]
+		},
+		{
+			"id": "own_note",
+			"title": {
+				"en": "The note in your flat",
+				"bn": "তোমার ফ্ল্যাটের নোট"
+			},
+			"body": {
+				"en": "A note in your handwriting on a table set for one: DO NOT GO DOWN, and under it, newer: THE WAY OUT IS THE WAY THE WATER GOES.",
+				"bn": "একজনের সাজানো টেবিলে তোমার হাতে নোট: নিচে যেয়ো না, নিচে নতুন: বেরোনোর পথ সেই পথে যা পানি নেয়।"
+			},
+			"source": "your flat",
+			"category": "anomaly",
+			"links": [
+				"return_conduit"
+			]
+		},
+		{
+			"id": "inverted_reflection",
+			"title": {
+				"en": "The inverted room",
+				"bn": "উল্টো ঘর"
+			},
+			"body": {
+				"en": "The bathroom mirror shows the flat upside down, with a woman standing on the ceiling in your coat, her hair falling upwards.",
+				"bn": "বাথরুমের আয়না ফ্ল্যাট উল্টো দেখায়, ছাদে নারী তোমার কোটে, চুল ওপরে পড়ছে।"
+			},
+			"source": "your flat",
+			"category": "anomaly"
+		},
+		{
+			"id": "b_level_cable",
+			"title": {
+				"en": "The B-Level cable",
+				"bn": "বি-লেভেল তার"
+			},
+			"body": {
+				"en": "In the riser cupboard, one telephone cable is still connected and labelled B-LEVEL. It rings once against your palm.",
+				"bn": "রাইজার ক্যাবিনেটে একটা টেলিফোন তার এখনও লাগানো, লেবেল বি-লেভেল। তালুর বিরুদ্ধে একবার বাজে।"
+			},
+			"source": "endless corridor",
+			"category": "anomaly",
+			"links": [
+				"dead_extension"
+			]
+		},
+		{
+			"id": "stair_loop",
+			"title": {
+				"en": "The returning stair",
+				"bn": "ফিরে আসা সিঁড়ি"
+			},
+			"body": {
+				"en": "Four flights down end on the fourth floor. The light well shows the landing you are standing on.",
+				"bn": "চার তলা নিচে গিয়ে চতুর্থ তলায় শেষ। আলোক কূপ যে ল্যান্ডিংয়ে দাঁড়িয়ে সেটাই দেখায়।"
+			},
+			"source": "repeating stair",
+			"category": "anomaly"
+		},
+		{
+			"id": "everyone_went",
+			"title": {
+				"en": "Everyone went this way",
+				"bn": "সবাই এই দিক দিয়ে গেছে"
+			},
+			"body": {
+				"en": "Under the child's chalk on the fire door, newer adult handwriting: SO DID EVERYONE ELSE.",
+				"bn": "ফায়ার ডোরে শিশুর চকের নিচে, নতুন প্রাপ্তবয়স্কের হাতে: সবাই গেছে।"
+			},
+			"source": "repeating stair",
+			"category": "record",
+			"links": [
+				"vent_tunnel_notice"
+			]
+		},
+		{
+			"id": "log_ahead",
+			"title": {
+				"en": "The log ahead",
+				"bn": "লগ আগে"
+			},
+			"body": {
+				"en": "The security log contains entries for the next nine minutes, including SIGNED and SIGNED AGAIN, in two different versions of your hand.",
+				"bn": "সিকিউরিটি লগে পরের নয় মিনিটের এন্ট্রি, তাতে সই আর আবার সই, তোমার হাতের দুই সংস্করণে।"
+			},
+			"source": "security office",
+			"category": "anomaly",
+			"links": [
+				"tomorrow_duty_sheet"
+			]
+		},
+		{
+			"id": "feed_of_you",
+			"title": {
+				"en": "The feed of you",
+				"bn": "তোমার ফিড"
+			},
+			"body": {
+				"en": "The office camera shows you leaving through a door that is not in the room, while you stand still.",
+				"bn": "অফিসের ক্যামেরা দেখায় তুমি এমন দরজা দিয়ে বেরোচ্ছ যা ঘরে নেই, অথচ তুমি স্থির দাঁড়িয়ে।"
+			},
+			"source": "security office",
+			"category": "anomaly",
+			"links": [
+				"corridor_feed"
+			]
+		},
+		{
+			"id": "chair_outline",
+			"title": {
+				"en": "The door-shaped shadow",
+				"bn": "দরজার আকৃতির ছাপ"
+			},
+			"body": {
+				"en": "Lifting the bolted chair from the wall leaves a door-shaped outline that is warm to the touch.",
+				"bn": "দেয়াল থেকে বোল্ট করা চেয়ার নামালে দরজার আকৃতির ছাপ পড়ে, যা ছুঁলে উষ্ণ।"
+			},
+			"source": "security office",
+			"category": "anomaly"
+		},
+		{
+			"id": "exit_sign_address",
+			"title": {
+				"en": "The exit's address",
+				"bn": "এগজিটের ঠিকানা"
+			},
+			"body": {
+				"en": "A fire exit sign whose small print gives this building's address, with the building number 4A.",
+				"bn": "ফায়ার এগজিট সাইনের ছোট অক্ষরে এই বাড়ির ঠিকানা, বাড়ির নম্বর ৪এ।"
+			},
+			"source": "false exit",
+			"category": "document",
+			"links": [
+				"seal_photo"
+			]
+		},
+		{
+			"id": "taxi_fare",
+			"title": {
+				"en": "The waiting taxi",
+				"bn": "অপেক্ষারত ট্যাক্সি"
+			},
+			"body": {
+				"en": "A taxi at the exit with a sleeping driver, a fare in old money, and a destination card reading 3 ¾. A child's coat is folded on the back seat.",
+				"bn": "এগজিটে ট্যাক্সি, ঘুমন্ত ড্রাইভার, পুরোনো মুদ্রায় ভাড়া, গন্তব্যের কার্ডে ৩ ¾। পেছনের সিটে ভাঁজ করা শিশুর কোট।"
+			},
+			"source": "false exit",
+			"category": "anomaly",
+			"links": [
+				"child_coat"
+			]
+		},
+		{
+			"id": "false_exit",
+			"title": {
+				"en": "The exit that is a wall",
+				"bn": "যে এগজিট দেয়াল"
+			},
+			"body": {
+				"en": "The fire exit opens into the lobby, not the street, and becomes a wall behind you.",
+				"bn": "ফায়ার এগজিট রাস্তায় নয়, লবিতে খোলে, আর তোমার পেছনে দেয়াল হয়ে যায়।"
+			},
+			"source": "lobby",
+			"category": "anomaly"
+		},
+		{
+			"id": "witness_line",
+			"title": {
+				"en": "A sentence in Amira's hand",
+				"bn": "আমিরার হাতে একটা বাক্য"
+			},
+			"body": {
+				"en": "Under forty-one signatures: THE BUILDING DOES NOT WANT A CARETAKER. IT WANTS A WITNESS.",
+				"bn": "একচল্লিশটা সইয়ের নিচে: বাড়ি কেয়ারটেকার চায় না। সাক্ষী চায়।"
+			},
+			"source": "lobby",
+			"category": "document",
+			"links": [
+				"first_ledger"
+			]
+		},
+		{
+			"id": "caretaker_ring",
+			"title": {
+				"en": "The brass ring",
+				"bn": "পিতলের রিং"
+			},
+			"body": {
+				"en": "Forty-one caretaker numbers scratched into brass, C-04 eleven times, the bright one yours, and beside it: WITNESS. There is room for a forty-second.",
+				"bn": "পিতলে একচল্লিশটা কেয়ারটেকার নম্বর, সি-০৪ এগারোবার, উজ্জ্বলটা তোমার, পাশে: সাক্ষী। বিয়াল্লিশের জায়গা আছে।"
+			},
+			"source": "anomaly chamber",
+			"category": "building",
+			"links": [
+				"caretaker_register"
+			]
+		},
+		{
+			"id": "core_sounds",
+			"title": {
+				"en": "The flat in the air",
+				"bn": "বাতাসের ফ্ল্যাট"
+			},
+			"body": {
+				"en": "In the chamber's cold column: a kettle, a radio, a child called in for tea, and underneath, tonight's version of the same sounds.",
+				"bn": "চেম্বারের ঠান্ডা স্তম্ভে: কেটলি, রেডিও, চা-এ ডাকা শিশু, তার নিচে আজ রাতের একই শব্দ।"
+			},
+			"source": "anomaly chamber",
+			"category": "anomaly",
+			"links": [
+				"mirror_old_woman"
+			]
+		},
+		{
+			"id": "core_figure",
+			"title": {
+				"en": "The figure in the chamber",
+				"bn": "চেম্বারের মূর্তি"
+			},
+			"body": {
+				"en": "Amira, or what has been wearing her since the turn was bricked, stepped out of the air with a girl holding a fuse behind her.",
+				"bn": "আমিরা, বা বাঁক ইটে বন্ধ হওয়ার পর থেকে যা তাকে পরে আছে, বাতাস থেকে বেরিয়ে এল, পেছনে ফিউজ হাতে মেয়ে।"
+			},
+			"source": "anomaly chamber",
+			"category": "resident",
+			"links": [
+				"amira_testimony"
+			]
+		},
+		{
+			"id": "witness_record",
+			"title": {
+				"en": "The witness record",
+				"bn": "সাক্ষীর রেকর্ড"
+			},
+			"body": {
+				"en": "Everything written down in one sitting: plate, manifest, forty-one numbers, names, dates, waterline. The building listened and was afraid.",
+				"bn": "এক বসায় সব লেখা: প্লেট, ম্যানিফেস্ট, একচল্লিশটা নম্বর, নাম, তারিখ, পানির দাগ। বাড়ি শুনেছিল, ভয় পেয়েছিল।"
+			},
+			"source": "anomaly chamber",
+			"category": "document",
+			"links": [
+				"witness_line"
+			]
 		}
 	],
 	"conclusions": [
@@ -792,6 +1639,78 @@
 			"flag": "concluded_presence",
 			"sanity": 3.0,
 			"contradiction": false
+		},
+		{
+			"id": "c_level_b",
+			"title": {
+				"en": "A level that was built and unbuilt",
+				"bn": "তৈরি হওয়া আর মুছে ফেলা লেভেল"
+			},
+			"body": {
+				"en": "The 1973 plate, the manifest for a fifth floor and the three conflicting plans describe the same thing: a level that existed before the building opened and was removed from every official drawing afterwards.",
+				"bn": "১৯৭৩-এর প্লেট, পঞ্চম তলার ম্যানিফেস্ট আর তিনটে বিরোধী নকশা একই কথা বলে: বাড়ি খোলার আগেই এমন লেভেল ছিল, যা পরে প্রতিটা সরকারি নকশা থেকে মুছে ফেলা হয়েছে।"
+			},
+			"requires": [
+				"level_b_plate",
+				"missing_floor_manifest"
+			],
+			"flag": "concluded_level_b",
+			"sanity": 4.0,
+			"contradiction": true
+		},
+		{
+			"id": "c_witnessed_shift",
+			"title": {
+				"en": "The shift has always had a witness",
+				"bn": "শিফটের সাক্ষী সবসময় ছিল"
+			},
+			"body": {
+				"en": "Forty-one caretaker numbers, one repeated signature and a ledger that names a witness rather than an employee: the building has never needed a caretaker. It has needed someone to see it.",
+				"bn": "একচল্লিশটা কেয়ারটেকার নম্বর, একই সই বারবার, আর এমন খাতা যা কর্মীর বদলে সাক্ষীর নাম লেখে: বাড়ির কখনও কেয়ারটেকার দরকার হয়নি। দরকার হয়েছে কাউকে দেখতে।"
+			},
+			"requires": [
+				"caretaker_ring",
+				"witness_line"
+			],
+			"flag": "concluded_witness",
+			"sanity": 3.0,
+			"contradiction": false
+		},
+		{
+			"id": "c_rukhi",
+			"title": {
+				"en": "The child in the coat",
+				"bn": "কোটের শিশু"
+			},
+			"body": {
+				"en": "A dry coat, a school book and a photograph name Rukhsana Haque, who went down the vent tunnel in 1974 and was never registered as missing, because no register ever admitted she lived there.",
+				"bn": "শুকনো কোট, স্কুলের খাতা আর একটা ছবি রুকসানা হকের নাম বলে, যে ১৯৭৪-এ ভেন্ট টানেলে নেমেছিল, নিখোঁজের তালিকায় ওঠেনি, কারণ কোনো রেজিস্ট্রি কখনও স্বীকার করেনি সে সেখানে থাকত।"
+			},
+			"requires": [
+				"child_coat",
+				"rukhsana_exercise_book"
+			],
+			"flag": "concluded_rukhi",
+			"sanity": 4.0,
+			"contradiction": false
+		},
+		{
+			"id": "c_false_exit",
+			"title": {
+				"en": "The exit is inside",
+				"bn": "বেরোনোর পথ ভেতরে"
+			},
+			"body": {
+				"en": "An exit sign with this building's address, a taxi waiting for 3 ¾ and a fire exit that opens into the lobby: the ways out are part of the architecture, not a way past it.",
+				"bn": "এই বাড়ির ঠিকানা লেখা এজিট সাইন, ৩ ¾-এর জন্য অপেক্ষারত ট্যাক্সি, আর লবিতে খোলা ফায়ার এজিট: বেরোনোর পথগুলো স্থাপত্যের অংশ, স্থাপত্যের বাইরে যাওয়ার উপায় নয়।"
+			},
+			"requires": [
+				"exit_sign_address",
+				"taxi_fare"
+			],
+			"flag": "concluded_false_exit",
+			"sanity": 2.0,
+			"contradiction": true
 		}
 	]
 }

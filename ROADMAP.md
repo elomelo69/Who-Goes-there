@@ -203,4 +203,18 @@ Delivered on `phase-6/interactive-horror`:
 - [x] 1,832-check headless QA suite, 0 failures; 32 rendered screenshots; Windows export
 - [x] Documentation updated across all six project documents
 
-**Not started:** Chapters 6–10. Their story content, rooms and endings remain unbuilt by design; Phase 6 supplies the reusable systems those chapters will use.
+## Phase 7 — The Descent into Madness (complete)
+
+- [x] Narrative continuity audit of Chapters 1–5 (`NARRATIVE_CONTINUITY.md`): mysteries, contradictions, relationships, documents, decisions, entity rules, evidence dependencies
+- [x] Chapter 6 **Beneath the Building**: Level B complex, electrical restoration, flood pump, fuel and return-meter records, manifest for an unlisted floor, bricked vent tunnel; 4 endings with outcome flags
+- [x] Chapter 7 **The Forgotten Residents**: 3 ¾, eleven flats under one name, caretaker's flat, records office, communal room, the last flat; identity investigation and a recorded call; 4 endings
+- [x] Chapter 8 **The Building Is Alive**: endless corridor, returning stair, inverted flat, distorted office, false exit, chamber; controlled transformations that stay navigable; 4 endings, no unlock
+- [x] 17 new environments, 150 new narrative nodes, 18 new puzzles (32 total), 6 new sequences (11 total), 55 evidence records and 4 conclusions
+- [x] Chapter 5 endings gain `unlocks` and outcome flags; Chapter 6/7 endings hand over to 7/8; entry routes tested end to end
+- [x] Save schema v2 with a v1 migration; puzzle/electrical/sequence state still round-trips
+- [x] Electrical board extended to 10 circuits (standby generator, emergency lighting) with the default load still exactly at capacity
+- [x] English/Bengali parity for all new strings; touch targets, hints, reduced flashing and horror intensity unchanged
+- [x] QA expanded to **2,379 checks, 0 failures**; screenshots for every new room, six new puzzle overlays and two new sequences
+- [x] All seven project documents updated
+
+**Not started (by design):** Chapters 9–10 and the definitive endings. Phase 7 names the entity's function and the witness relationship but withholds the last two revelations.

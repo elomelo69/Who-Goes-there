@@ -1567,6 +1567,20 @@
 						"type": "inspect",
 						"node": "ch3_drain"
 					}
+				},
+				{
+					"id": "hatch",
+					"label_key": "hotspot.plant_room.hatch",
+					"rect": [
+						0.3,
+						0.72,
+						0.2,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_hatch"
+					}
 				}
 			],
 			"exits": [
@@ -2177,6 +2191,1464 @@
 					"action": {
 						"type": "go",
 						"room": "stair_5"
+					}
+				}
+			]
+		},
+		"basement_plant_stair": {
+			"name_key": "room.basement_plant_stair",
+			"background": "res://assets/textures/rooms/basement_plant_stair.png",
+			"ambience": "res://assets/audio/ambience/ventilation.wav",
+			"fog": 0.2,
+			"entity_anchor": [
+				0.62,
+				0.34,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.plant_room",
+					"room": "plant_room"
+				},
+				{
+					"label_key": "room.flooded_corridor",
+					"room": "flooded_corridor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "door",
+					"label_key": "hotspot.basement_plant_stair.door",
+					"rect": [
+						0.4,
+						0.28,
+						0.13,
+						0.36
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_door_listen"
+					}
+				},
+				{
+					"id": "panel",
+					"label_key": "hotspot.basement_plant_stair.panel",
+					"rect": [
+						0.08,
+						0.4,
+						0.11,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_board_hint"
+					}
+				},
+				{
+					"id": "fuse",
+					"label_key": "hotspot.basement_plant_stair.fuse",
+					"rect": [
+						0.2,
+						0.36,
+						0.09,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_board_hint",
+						"puzzle": "p_underground_power"
+					}
+				},
+				{
+					"id": "notice",
+					"label_key": "hotspot.basement_plant_stair.notice",
+					"rect": [
+						0.74,
+						0.29,
+						0.1,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_plate"
+					}
+				},
+				{
+					"id": "stairs",
+					"label_key": "hotspot.basement_plant_stair.stairs",
+					"rect": [
+						0.6,
+						0.58,
+						0.3,
+						0.3
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_stair_intro"
+					}
+				}
+			]
+		},
+		"flooded_corridor": {
+			"name_key": "room.flooded_corridor",
+			"background": "res://assets/textures/rooms/flooded_corridor.png",
+			"ambience": "res://assets/audio/ambience/ventilation.wav",
+			"fog": 0.24,
+			"entity_anchor": [
+				0.5,
+				0.3,
+				0.95
+			],
+			"exits": [
+				{
+					"label_key": "room.basement_plant_stair",
+					"room": "basement_plant_stair"
+				},
+				{
+					"label_key": "room.generator_room",
+					"room": "generator_room"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "drain",
+					"label_key": "hotspot.flooded_corridor.drain",
+					"rect": [
+						0.46,
+						0.7,
+						0.1,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_pump",
+						"puzzle": "p_flood_pump"
+					}
+				},
+				{
+					"id": "pipes",
+					"label_key": "hotspot.flooded_corridor.pipes",
+					"rect": [
+						0.05,
+						0.3,
+						0.12,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_waterline"
+					}
+				},
+				{
+					"id": "phone",
+					"label_key": "hotspot.flooded_corridor.phone",
+					"rect": [
+						0.28,
+						0.44,
+						0.08,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"sequence": "seq_underground_phone",
+						"node": "ch6_cable"
+					}
+				},
+				{
+					"id": "damp",
+					"label_key": "hotspot.flooded_corridor.damp",
+					"rect": [
+						0.6,
+						0.52,
+						0.16,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_drain"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.flooded_corridor.door",
+					"rect": [
+						0.82,
+						0.3,
+						0.1,
+						0.34
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_generator_door"
+					}
+				}
+			]
+		},
+		"generator_room": {
+			"name_key": "room.generator_room",
+			"background": "res://assets/textures/rooms/generator_room.png",
+			"ambience": "res://assets/audio/ambience/ventilation.wav",
+			"fog": 0.22,
+			"entity_anchor": [
+				0.3,
+				0.32,
+				1.05
+			],
+			"exits": [
+				{
+					"label_key": "room.flooded_corridor",
+					"room": "flooded_corridor"
+				},
+				{
+					"label_key": "room.underground_store",
+					"room": "underground_store"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "boiler",
+					"label_key": "hotspot.generator_room.generator",
+					"rect": [
+						0.34,
+						0.36,
+						0.22,
+						0.26
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_gen_panel"
+					}
+				},
+				{
+					"id": "pipes",
+					"label_key": "hotspot.generator_room.exhaust",
+					"rect": [
+						0.62,
+						0.3,
+						0.14,
+						0.22
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_exhaust"
+					}
+				},
+				{
+					"id": "cabinet",
+					"label_key": "hotspot.generator_room.logs",
+					"rect": [
+						0.76,
+						0.44,
+						0.12,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_gen_panel",
+						"puzzle": "p_fuel_log"
+					}
+				},
+				{
+					"id": "gauge",
+					"label_key": "hotspot.generator_room.gauge",
+					"rect": [
+						0.18,
+						0.32,
+						0.09,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_gen_panel",
+						"puzzle": "p_return_meter"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.generator_room.door",
+					"rect": [
+						0.06,
+						0.3,
+						0.1,
+						0.34
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_store_door"
+					}
+				}
+			]
+		},
+		"underground_store": {
+			"name_key": "room.underground_store",
+			"background": "res://assets/textures/rooms/underground_store.png",
+			"ambience": "res://assets/audio/ambience/archive_hum.wav",
+			"fog": 0.16,
+			"entity_anchor": [
+				0.58,
+				0.3,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.generator_room",
+					"room": "generator_room"
+				},
+				{
+					"label_key": "room.maintenance_office",
+					"room": "maintenance_office"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "shelves",
+					"label_key": "hotspot.underground_store.crates",
+					"rect": [
+						0.05,
+						0.18,
+						0.24,
+						0.52
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_crates"
+					}
+				},
+				{
+					"id": "cabinet",
+					"label_key": "hotspot.underground_store.coat",
+					"rect": [
+						0.4,
+						0.38,
+						0.1,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_child_coat"
+					}
+				},
+				{
+					"id": "ledger",
+					"label_key": "hotspot.underground_store.manifest",
+					"rect": [
+						0.64,
+						0.36,
+						0.13,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_manifest",
+						"puzzle": "p_store_manifest"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.underground_store.door",
+					"rect": [
+						0.84,
+						0.26,
+						0.1,
+						0.4
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_office_door"
+					}
+				}
+			]
+		},
+		"maintenance_office": {
+			"name_key": "room.maintenance_office",
+			"background": "res://assets/textures/rooms/maintenance_office.png",
+			"ambience": "res://assets/audio/ambience/ventilation.wav",
+			"fog": 0.18,
+			"entity_anchor": [
+				0.5,
+				0.34,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.underground_store",
+					"room": "underground_store"
+				},
+				{
+					"label_key": "room.sealed_tunnel",
+					"room": "sealed_tunnel"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "desk",
+					"label_key": "hotspot.maintenance_office.log",
+					"rect": [
+						0.36,
+						0.5,
+						0.24,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_maint_log"
+					}
+				},
+				{
+					"id": "drawer",
+					"label_key": "hotspot.maintenance_office.plans",
+					"rect": [
+						0.08,
+						0.26,
+						0.12,
+						0.28
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_plans",
+						"puzzle": "p_three_plans"
+					}
+				},
+				{
+					"id": "photos",
+					"label_key": "hotspot.maintenance_office.staff_photo",
+					"rect": [
+						0.68,
+						0.22,
+						0.12,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_staff_photo"
+					}
+				},
+				{
+					"id": "console",
+					"label_key": "hotspot.maintenance_office.typewriter",
+					"rect": [
+						0.66,
+						0.48,
+						0.12,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_typewriter"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.maintenance_office.door",
+					"rect": [
+						0.86,
+						0.26,
+						0.1,
+						0.4
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_tunnel_door"
+					}
+				}
+			]
+		},
+		"sealed_tunnel": {
+			"name_key": "room.sealed_tunnel",
+			"background": "res://assets/textures/rooms/sealed_tunnel.png",
+			"ambience": "res://assets/audio/ambience/entity_breath.wav",
+			"fog": 0.28,
+			"entity_anchor": [
+				0.46,
+				0.3,
+				1.1
+			],
+			"exits": [
+				{
+					"label_key": "room.maintenance_office",
+					"room": "maintenance_office"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "door",
+					"label_key": "hotspot.sealed_tunnel.keypad",
+					"rect": [
+						0.42,
+						0.28,
+						0.16,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_tunnel_door",
+						"puzzle": "p_tunnel_keypad"
+					}
+				},
+				{
+					"id": "pipes",
+					"label_key": "hotspot.sealed_tunnel.warning",
+					"rect": [
+						0.22,
+						0.3,
+						0.1,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_tunnel_warning"
+					}
+				},
+				{
+					"id": "phone",
+					"label_key": "hotspot.sealed_tunnel.listen",
+					"rect": [
+						0.66,
+						0.38,
+						0.09,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"sequence": "seq_sea_tunnel",
+						"node": "ch6_tunnel_listen"
+					}
+				},
+				{
+					"id": "notice",
+					"label_key": "hotspot.sealed_tunnel.stock",
+					"rect": [
+						0.4,
+						0.52,
+						0.18,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch6_final"
+					}
+				}
+			]
+		},
+		"forgotten_floor": {
+			"name_key": "room.forgotten_floor",
+			"background": "res://assets/textures/rooms/forgotten_floor.png",
+			"ambience": "res://assets/audio/ambience/night_lobby.wav",
+			"fog": 0.18,
+			"entity_anchor": [
+				0.52,
+				0.32,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.lobby",
+					"room": "lobby"
+				},
+				{
+					"label_key": "room.communal_room",
+					"room": "communal_room"
+				},
+				{
+					"label_key": "room.records_office",
+					"room": "records_office"
+				},
+				{
+					"label_key": "room.old_caretaker_flat",
+					"room": "old_caretaker_flat"
+				},
+				{
+					"label_key": "room.child_bedroom",
+					"room": "child_bedroom"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "notice",
+					"label_key": "hotspot.forgotten_floor.nameplates",
+					"rect": [
+						0.16,
+						0.52,
+						0.08,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_nameplates"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.forgotten_floor.caretaker_door",
+					"rect": [
+						0.42,
+						0.28,
+						0.1,
+						0.36
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_flat_door"
+					}
+				},
+				{
+					"id": "lift",
+					"label_key": "hotspot.forgotten_floor.lift",
+					"rect": [
+						0.8,
+						0.3,
+						0.13,
+						0.34
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_lift_panel"
+					}
+				},
+				{
+					"id": "clock",
+					"label_key": "hotspot.forgotten_floor.clock",
+					"rect": [
+						0.46,
+						0.16,
+						0.07,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_floor_intro"
+					}
+				},
+				{
+					"id": "photos",
+					"label_key": "hotspot.forgotten_floor.drawings",
+					"rect": [
+						0.26,
+						0.26,
+						0.1,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_final"
+					}
+				}
+			]
+		},
+		"old_caretaker_flat": {
+			"name_key": "room.old_caretaker_flat",
+			"background": "res://assets/textures/rooms/old_caretaker_flat.png",
+			"ambience": "res://assets/audio/ambience/flat_hum.wav",
+			"fog": 0.14,
+			"entity_anchor": [
+				0.44,
+				0.3,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.forgotten_floor",
+					"room": "forgotten_floor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "ledger",
+					"label_key": "hotspot.old_caretaker_flat.exercise_book",
+					"rect": [
+						0.28,
+						0.55,
+						0.16,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_exercise_book",
+						"puzzle": "p_exercise_book"
+					}
+				},
+				{
+					"id": "mirror",
+					"label_key": "hotspot.old_caretaker_flat.mirror",
+					"rect": [
+						0.58,
+						0.24,
+						0.13,
+						0.22
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_mirror"
+					}
+				},
+				{
+					"id": "wardrobe",
+					"label_key": "hotspot.old_caretaker_flat.wardrobe",
+					"rect": [
+						0.78,
+						0.34,
+						0.13,
+						0.32
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_wardrobe",
+						"puzzle": "p_flat_lock"
+					}
+				},
+				{
+					"id": "chair",
+					"label_key": "hotspot.old_caretaker_flat.chair",
+					"rect": [
+						0.32,
+						0.44,
+						0.1,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"sequence": "seq_waiting_decades",
+						"node": "ch7_sit"
+					}
+				},
+				{
+					"id": "bed",
+					"label_key": "hotspot.old_caretaker_flat.bed",
+					"rect": [
+						0.08,
+						0.48,
+						0.18,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_flat_inside"
+					}
+				}
+			]
+		},
+		"records_office": {
+			"name_key": "room.records_office",
+			"background": "res://assets/textures/rooms/records_office.png",
+			"ambience": "res://assets/audio/ambience/archive_hum.wav",
+			"fog": 0.14,
+			"entity_anchor": [
+				0.48,
+				0.3,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.forgotten_floor",
+					"room": "forgotten_floor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "cabinet",
+					"label_key": "hotspot.records_office.cabinets",
+					"rect": [
+						0.06,
+						0.28,
+						0.13,
+						0.3
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_cabinets"
+					}
+				},
+				{
+					"id": "shelves",
+					"label_key": "hotspot.records_office.index",
+					"rect": [
+						0.78,
+						0.2,
+						0.12,
+						0.32
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_cabinets",
+						"puzzle": "p_records_index"
+					}
+				},
+				{
+					"id": "console",
+					"label_key": "hotspot.records_office.terminal",
+					"rect": [
+						0.64,
+						0.32,
+						0.12,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_terminal"
+					}
+				},
+				{
+					"id": "desk",
+					"label_key": "hotspot.records_office.folders",
+					"rect": [
+						0.38,
+						0.52,
+						0.24,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_folders",
+						"puzzle": "p_tenancy_pairs"
+					}
+				}
+			]
+		},
+		"communal_room": {
+			"name_key": "room.communal_room",
+			"background": "res://assets/textures/rooms/communal_room.png",
+			"ambience": "res://assets/audio/ambience/flat_hum.wav",
+			"fog": 0.12,
+			"entity_anchor": [
+				0.56,
+				0.32,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.forgotten_floor",
+					"room": "forgotten_floor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "tv",
+					"label_key": "hotspot.communal_room.tv",
+					"rect": [
+						0.54,
+						0.32,
+						0.16,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"sequence": "seq_you_entering",
+						"node": "ch7_tv"
+					}
+				},
+				{
+					"id": "table",
+					"label_key": "hotspot.communal_room.tea",
+					"rect": [
+						0.28,
+						0.55,
+						0.16,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_tea"
+					}
+				},
+				{
+					"id": "console",
+					"label_key": "hotspot.communal_room.radio",
+					"rect": [
+						0.14,
+						0.44,
+						0.08,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_radio"
+					}
+				},
+				{
+					"id": "notice",
+					"label_key": "hotspot.communal_room.seating",
+					"rect": [
+						0.76,
+						0.28,
+						0.09,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_seating"
+					}
+				}
+			]
+		},
+		"child_bedroom": {
+			"name_key": "room.child_bedroom",
+			"background": "res://assets/textures/rooms/child_bedroom.png",
+			"ambience": "res://assets/audio/ambience/flat_hum.wav",
+			"fog": 0.16,
+			"entity_anchor": [
+				0.5,
+				0.3,
+				0.95
+			],
+			"exits": [
+				{
+					"label_key": "room.forgotten_floor",
+					"room": "forgotten_floor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "photos",
+					"label_key": "hotspot.child_bedroom.drawings",
+					"rect": [
+						0.68,
+						0.22,
+						0.15,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_drawings",
+						"puzzle": "p_drawings"
+					}
+				},
+				{
+					"id": "cabinet",
+					"label_key": "hotspot.child_bedroom.toybox",
+					"rect": [
+						0.48,
+						0.56,
+						0.13,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_toybox",
+						"puzzle": "p_toybox"
+					}
+				},
+				{
+					"id": "bed",
+					"label_key": "hotspot.child_bedroom.bed",
+					"rect": [
+						0.12,
+						0.5,
+						0.24,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_bed"
+					}
+				},
+				{
+					"id": "window",
+					"label_key": "hotspot.child_bedroom.music_box",
+					"rect": [
+						0.42,
+						0.24,
+						0.11,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_window",
+						"puzzle": "p_child_dial"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.child_bedroom.window",
+					"rect": [
+						0.84,
+						0.26,
+						0.09,
+						0.3
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch7_window"
+					}
+				}
+			]
+		},
+		"endless_corridor": {
+			"name_key": "room.endless_corridor",
+			"background": "res://assets/textures/rooms/endless_corridor.png",
+			"ambience": "res://assets/audio/ambience/stairwell_hum.wav",
+			"fog": 0.22,
+			"entity_anchor": [
+				0.5,
+				0.3,
+				0.9
+			],
+			"exits": [
+				{
+					"label_key": "room.repeating_stair",
+					"room": "repeating_stair"
+				},
+				{
+					"label_key": "room.inverted_apartment",
+					"room": "inverted_apartment"
+				},
+				{
+					"label_key": "room.distorted_office",
+					"room": "distorted_office"
+				},
+				{
+					"label_key": "room.lobby",
+					"room": "lobby"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "door",
+					"label_key": "hotspot.endless_corridor.eleventh_door",
+					"rect": [
+						0.06,
+						0.28,
+						0.1,
+						0.36
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_eleventh_door"
+					}
+				},
+				{
+					"id": "clock",
+					"label_key": "hotspot.endless_corridor.clock",
+					"rect": [
+						0.46,
+						0.16,
+						0.07,
+						0.1
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_clock",
+						"puzzle": "p_floor_numbers"
+					}
+				},
+				{
+					"id": "panel",
+					"label_key": "hotspot.endless_corridor.riser",
+					"rect": [
+						0.62,
+						0.4,
+						0.1,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_riser"
+					}
+				},
+				{
+					"id": "photos",
+					"label_key": "hotspot.endless_corridor.doors",
+					"rect": [
+						0.8,
+						0.3,
+						0.12,
+						0.22
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_count"
+					}
+				}
+			]
+		},
+		"repeating_stair": {
+			"name_key": "room.repeating_stair",
+			"background": "res://assets/textures/rooms/repeating_stair.png",
+			"ambience": "res://assets/audio/ambience/stairwell_hum.wav",
+			"fog": 0.24,
+			"entity_anchor": [
+				0.34,
+				0.3,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.endless_corridor",
+					"room": "endless_corridor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "stairs",
+					"label_key": "hotspot.repeating_stair.stairs",
+					"rect": [
+						0.28,
+						0.3,
+						0.28,
+						0.5
+					],
+					"action": {
+						"type": "inspect",
+						"sequence": "seq_stair_loop",
+						"node": "ch8_stair_loop"
+					}
+				},
+				{
+					"id": "window",
+					"label_key": "hotspot.repeating_stair.window",
+					"rect": [
+						0.7,
+						0.24,
+						0.13,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_stair_window"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.repeating_stair.door",
+					"rect": [
+						0.08,
+						0.32,
+						0.1,
+						0.34
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_landing_door"
+					}
+				},
+				{
+					"id": "lamp",
+					"label_key": "hotspot.repeating_stair.light",
+					"rect": [
+						0.52,
+						0.18,
+						0.06,
+						0.08
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_stair_intro"
+					}
+				}
+			]
+		},
+		"inverted_apartment": {
+			"name_key": "room.inverted_apartment",
+			"background": "res://assets/textures/rooms/inverted_apartment.png",
+			"ambience": "res://assets/audio/ambience/entity_breath.wav",
+			"fog": 0.2,
+			"entity_anchor": [
+				0.5,
+				0.36,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.endless_corridor",
+					"room": "endless_corridor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "mirror",
+					"label_key": "hotspot.inverted_apartment.mirror",
+					"rect": [
+						0.6,
+						0.54,
+						0.13,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_note",
+						"puzzle": "p_inverted_object"
+					}
+				},
+				{
+					"id": "table",
+					"label_key": "hotspot.inverted_apartment.table",
+					"rect": [
+						0.28,
+						0.18,
+						0.18,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_note"
+					}
+				},
+				{
+					"id": "bed",
+					"label_key": "hotspot.inverted_apartment.bed",
+					"rect": [
+						0.08,
+						0.16,
+						0.2,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_eleventh_door"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.inverted_apartment.door",
+					"rect": [
+						0.42,
+						0.26,
+						0.1,
+						0.34
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_corridor_intro"
+					}
+				}
+			]
+		},
+		"distorted_office": {
+			"name_key": "room.distorted_office",
+			"background": "res://assets/textures/rooms/distorted_office.png",
+			"ambience": "res://assets/audio/ambience/entity_breath.wav",
+			"fog": 0.22,
+			"entity_anchor": [
+				0.4,
+				0.28,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.false_exit",
+					"room": "false_exit"
+				},
+				{
+					"label_key": "room.endless_corridor",
+					"room": "endless_corridor"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "monitors",
+					"label_key": "hotspot.distorted_office.monitors",
+					"rect": [
+						0.28,
+						0.1,
+						0.32,
+						0.16
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_feed"
+					}
+				},
+				{
+					"id": "desk",
+					"label_key": "hotspot.distorted_office.log",
+					"rect": [
+						0.38,
+						0.52,
+						0.24,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_log_ahead"
+					}
+				},
+				{
+					"id": "chair",
+					"label_key": "hotspot.distorted_office.chair",
+					"rect": [
+						0.2,
+						0.44,
+						0.1,
+						0.22
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_chair"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.distorted_office.door",
+					"rect": [
+						0.8,
+						0.28,
+						0.1,
+						0.36
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_false_exit_door"
+					}
+				}
+			]
+		},
+		"false_exit": {
+			"name_key": "room.false_exit",
+			"background": "res://assets/textures/rooms/false_exit.png",
+			"ambience": "res://assets/audio/ambience/night_lobby.wav",
+			"fog": 0.18,
+			"entity_anchor": [
+				0.52,
+				0.3,
+				1.0
+			],
+			"exits": [
+				{
+					"label_key": "room.distorted_office",
+					"room": "distorted_office"
+				}
+			],
+			"hotspots": [
+				{
+					"id": "door",
+					"label_key": "hotspot.false_exit.bar",
+					"rect": [
+						0.38,
+						0.24,
+						0.17,
+						0.34
+					],
+					"action": {
+						"type": "inspect",
+						"sequence": "seq_false_bedroom",
+						"node": "ch8_push_bar"
+					}
+				},
+				{
+					"id": "notice",
+					"label_key": "hotspot.false_exit.sign",
+					"rect": [
+						0.62,
+						0.28,
+						0.11,
+						0.12
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_exit_sign"
+					}
+				},
+				{
+					"id": "window",
+					"label_key": "hotspot.false_exit.taxi",
+					"rect": [
+						0.1,
+						0.36,
+						0.16,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_taxi"
+					}
+				},
+				{
+					"id": "lamp",
+					"label_key": "hotspot.false_exit.light",
+					"rect": [
+						0.48,
+						0.16,
+						0.06,
+						0.08
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_false_exit_door"
+					}
+				}
+			]
+		},
+		"anomaly_chamber": {
+			"name_key": "room.anomaly_chamber",
+			"background": "res://assets/textures/rooms/anomaly_chamber.png",
+			"ambience": "res://assets/audio/ambience/entity_breath.wav",
+			"fog": 0.3,
+			"entity_anchor": [
+				0.5,
+				0.3,
+				1.2
+			],
+			"exits": [],
+			"hotspots": [
+				{
+					"id": "pipes",
+					"label_key": "hotspot.anomaly_chamber.ring",
+					"rect": [
+						0.34,
+						0.62,
+						0.3,
+						0.14
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_ring"
+					}
+				},
+				{
+					"id": "panel",
+					"label_key": "hotspot.anomaly_chamber.ring_panel",
+					"rect": [
+						0.06,
+						0.34,
+						0.11,
+						0.18
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_ring_panel",
+						"puzzle": "p_core_sigil"
+					}
+				},
+				{
+					"id": "cabinet",
+					"label_key": "hotspot.anomaly_chamber.ledger",
+					"rect": [
+						0.8,
+						0.36,
+						0.12,
+						0.22
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_ring",
+						"puzzle": "p_first_names"
+					}
+				},
+				{
+					"id": "damp",
+					"label_key": "hotspot.anomaly_chamber.core",
+					"rect": [
+						0.44,
+						0.3,
+						0.14,
+						0.24
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_touch_column"
+					}
+				},
+				{
+					"id": "stairs",
+					"label_key": "hotspot.anomaly_chamber.leave",
+					"rect": [
+						0.2,
+						0.66,
+						0.16,
+						0.2
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ch8_final"
 					}
 				}
 			]

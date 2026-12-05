@@ -372,3 +372,45 @@ The entity no longer manifests on a timer. It keeps a ledger: which rooms you re
 ### 18.6 Sequences
 
 Five sequences, each narration → observation → decision, each with two or three authored outcomes. They are short by design: the building's horror is cumulative, and a sequence that overstays becomes a cutscene. No outcome kills; the worst is a near-collapse that leaves a mark on the run.
+
+---
+
+## 19. Phase 7 — Descent into Madness
+
+### 19.1 Story spine
+
+Chapter 6 goes down. The plant room's hatch leads to a Level B that was built in 1973, a year before the building opened, and then removed from every plan. Chapter 7 goes to 3 ¾: a third floor with eleven flats, all of them rented to Amira Rahman, a caretaker's flat with fifty-two years of unwashed crockery, and a child's red coat that is dry in a flooded building. Chapter 8 goes nowhere: the ground floor stops behaving like a place, and the entity stops pretending it is a resident.
+
+The Phase 1–5 rule holds: no new supernatural concept. Everything in Chapter 8 is an extension of rules already visible in Phase 5 and 6 — the building records tenants, the entity wears the recorded, the caretaker signs and leaves.
+
+### 19.2 The underground level
+
+Level B is the building's first design, kept as a service level. Its evidence chain is deliberately mundane: a brass plate dated 1973, a 1973 manifest with a pencilled "ONE FURTHER FLOOR — SHELL ONLY", three survey prints (five floors in 1973, four in 1974, "as built" in 1993), and a bricked turn in a vent tunnel leading to a plot that was never built on.
+
+The Chapter 6 puzzle set is maintenance work, not magic: restore the board (which requires shedding the 4B ring), re-open the pump's intake and drains with both bypasses shut, match fuel deliveries to drums, rebuild the return meter's needle order, order the store's delivery sheets, pair plans to their stamps, and key a four-digit tunnel code derived from the level's build year.
+
+### 19.3 Identity as history
+
+Chapter 7 turns the Phase 6 mimicry mechanic into a historical investigation. The impostor question is no longer "which of these four people is not a person" but "why does one woman hold every tenancy on a floor that does not exist, and why does the register list the same caretaker number forty-one times?" The player can conclude wrongly: accusing the caretaker identifies a person who is, physically, there — and the run marks the misreading.
+
+Amira's flat is the chapter's emotional centre. The kettle is warm, two cups are out, the child's height marks all read 1974, and the caretaker's uniforms come in three sizes with one number. Rukhsana's exercise book ends with a line pressed through the page.
+
+### 19.4 Architectural horror with rules
+
+Chapter 8's transformations are authored states, not random events:
+
+- **Door counts** change only in the ground-floor corridor, only between visits, and never while the player is clicking a door.
+- **The stair** returns the player to a floor they have already visited; every landing keeps one exit that works, and the chapter's exits are all reachable from the stairwell.
+- **The inverted flat** is a mirror-only state; the room itself stays navigable.
+- **The false exit** opens onto a wall, a lobby, or the protagonist's bedroom, and always lets the player turn around.
+- **The centre** is a fixed chamber with one authored way out.
+
+No transformation can soft-lock: `tests/qa_runner.gd` walks every chapter to every ending from a clean state, and the navigation suite visits all 38 rooms.
+
+### 19.5 Endings and handover
+
+Four endings per chapter, each setting a `chN_outcome_*` flag and (for 6 and 7) unlocking the next chapter. Chapter 5 now hands over to Chapter 6 through four route flags, so the run's tone at the sealed door decides whether Chapter 6 begins in the plant room, at the tunnel, or already under suspicion. Chapter 8's endings unlock nothing: Chapters 9–10 remain unbuilt.
+
+### 19.6 Audio and restraint
+
+The new rooms reuse the generated ambience library with per-room mixes rather than new loud assets: underground ventilation and distant machinery under Level B, water and pump cycling in the flooded corridor, structural creak and distant conversation on 3 ¾, interference and screen hum in the distorted office, and near-silence in the chamber. Sound supports the transformation states instead of announcing them.

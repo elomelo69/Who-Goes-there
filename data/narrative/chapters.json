@@ -203,6 +203,159 @@
 					"node": "ch5_arrive_default"
 				}
 			]
+		},
+		{
+			"id": "chapter_6",
+			"order": 6,
+			"title_key": "chapter.ch6.title",
+			"subtitle_key": "chapter.ch6.subtitle",
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_6.json",
+			"start": "ch6_arrive_default",
+			"start_room": "basement_plant_stair",
+			"clock": "04:40",
+			"caretaker": true,
+			"rooms": [
+				"plant_room",
+				"basement_plant_stair",
+				"flooded_corridor",
+				"generator_room",
+				"underground_store",
+				"maintenance_office",
+				"sealed_tunnel",
+				"lobby"
+			],
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "ch5_outcome_seal"
+					},
+					"node": "ch6_arrive_seal"
+				},
+				{
+					"requires": {
+						"flag": "ch5_outcome_name"
+					},
+					"node": "ch6_arrive_name"
+				},
+				{
+					"requires": {
+						"flag": "ch5_outcome_four_a"
+					},
+					"node": "ch6_arrive_four_a"
+				},
+				{
+					"requires": {
+						"flag": "ch5_outcome_morning"
+					},
+					"node": "ch6_arrive_morning"
+				},
+				{
+					"requires": {},
+					"node": "ch6_arrive_default"
+				}
+			]
+		},
+		{
+			"id": "chapter_7",
+			"order": 7,
+			"title_key": "chapter.ch7.title",
+			"subtitle_key": "chapter.ch7.subtitle",
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_7.json",
+			"start": "ch7_arrive_default",
+			"start_room": "forgotten_floor",
+			"clock": "05:40",
+			"caretaker": true,
+			"rooms": [
+				"forgotten_floor",
+				"old_caretaker_flat",
+				"records_office",
+				"communal_room",
+				"child_bedroom",
+				"lobby"
+			],
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "ch6_outcome_records"
+					},
+					"node": "ch7_arrive_records"
+				},
+				{
+					"requires": {
+						"flag": "ch6_outcome_tunnel"
+					},
+					"node": "ch7_arrive_tunnel"
+				},
+				{
+					"requires": {
+						"flag": "ch6_outcome_sealed"
+					},
+					"node": "ch7_arrive_sealed"
+				},
+				{
+					"requires": {
+						"flag": "ch6_outcome_flood"
+					},
+					"node": "ch7_arrive_flood"
+				},
+				{
+					"requires": {},
+					"node": "ch7_arrive_default"
+				}
+			]
+		},
+		{
+			"id": "chapter_8",
+			"order": 8,
+			"title_key": "chapter.ch8.title",
+			"subtitle_key": "chapter.ch8.subtitle",
+			"unlocked": false,
+			"file": "res://data/narrative/chapter_8.json",
+			"start": "ch8_arrive_default",
+			"start_room": "endless_corridor",
+			"clock": "06:00",
+			"caretaker": true,
+			"rooms": [
+				"endless_corridor",
+				"repeating_stair",
+				"inverted_apartment",
+				"distorted_office",
+				"false_exit",
+				"anomaly_chamber",
+				"lobby"
+			],
+			"entry_routes": [
+				{
+					"requires": {
+						"flag": "ch7_outcome_exposed"
+					},
+					"node": "ch8_arrive_exposed"
+				},
+				{
+					"requires": {
+						"flag": "ch7_outcome_wrong"
+					},
+					"node": "ch8_arrive_wrong"
+				},
+				{
+					"requires": {
+						"flag": "ch7_outcome_silent"
+					},
+					"node": "ch8_arrive_silent"
+				},
+				{
+					"requires": {
+						"flag": "ch7_outcome_ward"
+					},
+					"node": "ch8_arrive_ward"
+				},
+				{
+					"requires": {},
+					"node": "ch8_arrive_default"
+				}
+			]
 		}
 	]
 }

@@ -953,6 +953,1210 @@
 				"flag": "clock_understood",
 				"psych": 4.0
 			}
+		},
+		{
+			"id": "p_underground_power",
+			"kind": "breaker",
+			"room": "basement_plant_stair",
+			"hotspot": "fuse",
+			"difficulty": 2,
+			"title": {
+				"en": "The Level B board",
+				"bn": "লেভেল বি বোর্ড"
+			},
+			"prompt": {
+				"en": "Eight breakers, two of them labelled in tape: GENERATOR and EMERGENCY. The load meter sits at the ceiling.",
+				"bn": "আটটা ব্রেকার, দুটোয় টেপে লেখা: জেনারেটর আর ইমার্জেন্সি। লোড মিটার ছাদে ঠেকেছে।"
+			},
+			"clue": {
+				"en": "The generator cannot run with the flat 4B ring. One of them has to go dark.",
+				"bn": "ফ্ল্যাট ৪বি রিং চালু থাকলে জেনারেটর চলবে না। একটাকে অন্ধকার হতে হবে।"
+			},
+			"hint": {
+				"en": "Shed a load first, then bring the generator up.",
+				"bn": "আগে লোড নামাও, তারপর জেনারেটর তোলো।"
+			},
+			"fail": {
+				"en": "The main trips. The stair goes dark and something at the bottom of it takes a step.",
+				"bn": "মেইন ট্রিপ করে। সিঁড়ি অন্ধকার হয়, আর তার নিচে কিছু একটা এক পা এগোয়।"
+			},
+			"reward": {
+				"flag": "ch6_board_live",
+				"environment": {
+					"light": 0.85,
+					"emergency": 0.0
+				}
+			},
+			"config": {
+				"require_on": [
+					"generator",
+					"emergency_lights"
+				],
+				"capacity_aware": true
+			}
+		},
+		{
+			"id": "p_flood_pump",
+			"kind": "toggles",
+			"room": "flooded_corridor",
+			"hotspot": "drain",
+			"difficulty": 2,
+			"title": {
+				"en": "The pump housing",
+				"bn": "পাম্প হাউজিং"
+			},
+			"prompt": {
+				"en": "Six valves under a rusted plate. The pump will run when the intake, the return and both drains are open and the two bypasses are shut.",
+				"bn": "মরচে ধরা প্লেটের নিচে ছয়টা ভালভ। ইনটেক, রিটার্ন আর দুই ড্রেন খোলা থাকলে এবং দুই বাইপাস বন্ধ থাকলে পাম্প চলবে।"
+			},
+			"clue": {
+				"en": "The maintenance log's last line: INTAKE, RETURN, DRAINS OPEN. BYPASSES SHUT.",
+				"bn": "মেইনটেন্যান্স লগের শেষ লাইন: ইনটেক, রিটার্ন, ড্রেন খোলা। বাইপাস বন্ধ।"
+			},
+			"hint": {
+				"en": "Water follows the open path. Two valves should be shut.",
+				"bn": "পানি খোলা পথ ধরে। দুই ভালভ বন্ধ থাকা উচিত।"
+			},
+			"fail": {
+				"en": "The valves fight the flow. The corridor stays at ankle height.",
+				"bn": "ভালভ প্রবাহের বিরুদ্ধে। করিডোর গোড়ালি উচ্চতায় থাকে।"
+			},
+			"reward": {
+				"flag": "ch6_pump_running",
+				"evidence": [
+					"flood_marks"
+				],
+				"environment": {
+					"damp": 0.45
+				}
+			},
+			"config": {
+				"count": 6,
+				"labels": [
+					{
+						"en": "Intake",
+						"bn": "ইনটেক"
+					},
+					{
+						"en": "Return",
+						"bn": "রিটার্ন"
+					},
+					{
+						"en": "Bypass A",
+						"bn": "বাইপাস এ"
+					},
+					{
+						"en": "Drain A",
+						"bn": "ড্রেন এ"
+					},
+					{
+						"en": "Bypass B",
+						"bn": "বাইপাস বি"
+					},
+					{
+						"en": "Drain B",
+						"bn": "ড্রেন বি"
+					}
+				],
+				"solution": [
+					0,
+					1,
+					3,
+					5
+				]
+			}
+		},
+		{
+			"id": "p_fuel_log",
+			"kind": "pairs",
+			"room": "generator_room",
+			"hotspot": "cabinet",
+			"difficulty": 2,
+			"title": {
+				"en": "Fuel deliveries",
+				"bn": "জ্বালানি ডেলিভারি"
+			},
+			"prompt": {
+				"en": "A clipboard of deliveries, and four drums with four different dates stencilled on them. Match each year to the drum that was signed for.",
+				"bn": "ডেলিভারির ক্লিপবোর্ড, আর চারটে ড্রামে চারটে ভিন্ন তারিখ। প্রতিটা বছর তার সই করা ড্রামের সঙ্গে মেলাও।"
+			},
+			"clue": {
+				"en": "The drums are stamped in the same order the log records them: 1973, 1981, 1993, 2007.",
+				"bn": "ড্রামে সেই ক্রমেই স্ট্যাম্প, যে ক্রমে লগে লেখা: ১৯৭৩, ১৯৮১, ১৯৯৩, ২০০৭।"
+			},
+			"hint": {
+				"en": "Read the delivery column, not the signature column.",
+				"bn": "সইয়ের কলাম নয়, ডেলিভারির কলাম পড়ো।"
+			},
+			"fail": {
+				"en": "The drum you chose has a different year under the rust.",
+				"bn": "তুমি যে ড্রাম বেছেছ তার মরচের নিচে অন্য বছর।"
+			},
+			"reward": {
+				"evidence": [
+					"fuel_log"
+				],
+				"flag": "ch6_fuel"
+			},
+			"config": {
+				"left": [
+					{
+						"en": "1973",
+						"bn": "১৯৭৩"
+					},
+					{
+						"en": "1981",
+						"bn": "১৯৮১"
+					},
+					{
+						"en": "1993",
+						"bn": "১৯৯৩"
+					},
+					{
+						"en": "2007",
+						"bn": "২০০৭"
+					}
+				],
+				"right": [
+					{
+						"en": "Drum A — no rust",
+						"bn": "ড্রাম এ — মরচে নেই"
+					},
+					{
+						"en": "Drum B — seam split",
+						"bn": "ড্রাম বি — সীম ফাটা"
+					},
+					{
+						"en": "Drum C — repainted",
+						"bn": "ড্রাম সি — নতুন রঙ"
+					},
+					{
+						"en": "Drum D — dented",
+						"bn": "ড্রাম ডি — টোল পড়া"
+					}
+				],
+				"solution": {
+					"1973": "Drum C — repainted",
+					"1981": "Drum D — dented",
+					"1993": "Drum B — seam split",
+					"2007": "Drum A — no rust"
+				}
+			}
+		},
+		{
+			"id": "p_return_meter",
+			"kind": "order",
+			"room": "generator_room",
+			"hotspot": "gauge",
+			"difficulty": 2,
+			"title": {
+				"en": "The return meter",
+				"bn": "রিটার্ন মিটার"
+			},
+			"prompt": {
+				"en": "Four dial readings, photographed and pinned out of order. Rebuild the sequence the needle travelled in.",
+				"bn": "চারটে ডায়াল রিডিং, ছবি তুলে এলোমেলোভাবে টাঙানো। কাঁটা যে ক্রমে গেছে সেটা সাজাও।"
+			},
+			"clue": {
+				"en": "Each reading is signed and dated on the back: 04:41, 04:44, 04:49, 04:52.",
+				"bn": "প্রতিটা রিডিংয়ের পেছনে সই আর তারিখ: ০৪:৪১, ০৪:৪৪, ০৪:৪৯, ০৪:৫২।"
+			},
+			"hint": {
+				"en": "The load climbs before it reads backwards.",
+				"bn": "লোড আগে ওঠে, তারপর উল্টো পড়ে।"
+			},
+			"fail": {
+				"en": "The needle cannot go back before it has gone forward.",
+				"bn": "কাঁটা আগে না এগিয়ে পেছনে যেতে পারে না।"
+			},
+			"reward": {
+				"evidence": [
+					"return_meter"
+				],
+				"flag": "ch6_return_meter"
+			},
+			"config": {
+				"items": [
+					{
+						"en": "Higher",
+						"bn": "উঁচু"
+					},
+					{
+						"en": "Highest",
+						"bn": "সর্বোচ্চ"
+					},
+					{
+						"en": "Backwards",
+						"bn": "উল্টো"
+					},
+					{
+						"en": "Zero",
+						"bn": "শূন্য"
+					}
+				],
+				"solution": [
+					"Higher",
+					"Highest",
+					"Backwards",
+					"Zero"
+				]
+			}
+		},
+		{
+			"id": "p_store_manifest",
+			"kind": "order",
+			"room": "underground_store",
+			"hotspot": "ledger",
+			"difficulty": 2,
+			"title": {
+				"en": "The delivery manifest",
+				"bn": "ডেলিভারি ম্যানিফেস্ট"
+			},
+			"prompt": {
+				"en": "Five sheets, water-stained, each listing what was carried down on a different night in 1973. Put them in the order the store was filled.",
+				"bn": "পাঁচটা পাতলা, পানির দাগ, প্রতিটায় ১৯৭৩-এর আলাদা রাতে কী নামানো হয়েছে। স্টোর যে ক্রমে ভরা হয়েছে সাজাও।"
+			},
+			"clue": {
+				"en": "Materials go in before fittings, fittings before doors, doors before plates.",
+				"bn": "মালামাল আগে, ফিটিং পরে, দরজা তার পরে, ফলক সবার শেষে।"
+			},
+			"hint": {
+				"en": "Start with the concrete, end with the numbers.",
+				"bn": "কংক্রিট দিয়ে শুরু, সংখ্যা দিয়ে শেষ।"
+			},
+			"fail": {
+				"en": "You have put the plates in before the doors they belong to.",
+				"bn": "দরজার আগেই তার ফলক বসিয়ে দিয়েছ।"
+			},
+			"reward": {
+				"evidence": [
+					"missing_floor_manifest"
+				],
+				"flag": "ch6_manifest"
+			},
+			"config": {
+				"items": [
+					{
+						"en": "Cement and brick",
+						"bn": "সিমেন্ট ও ইট"
+					},
+					{
+						"en": "Conduit and cable",
+						"bn": "কন্ডুইট ও তার"
+					},
+					{
+						"en": "Doors, unstamped",
+						"bn": "দরজা, স্ট্যাম্পহীন"
+					},
+					{
+						"en": "Brass numerals",
+						"bn": "পিতলের সংখ্যা"
+					},
+					{
+						"en": "Paint, one coat",
+						"bn": "রঙ, এক স্তর"
+					}
+				],
+				"solution": [
+					"Cement and brick",
+					"Conduit and cable",
+					"Doors, unstamped",
+					"Paint, one coat",
+					"Brass numerals"
+				]
+			}
+		},
+		{
+			"id": "p_three_plans",
+			"kind": "pairs",
+			"room": "maintenance_office",
+			"hotspot": "drawer",
+			"difficulty": 2,
+			"title": {
+				"en": "Three sets of plans",
+				"bn": "তিন সেট নকশা"
+			},
+			"prompt": {
+				"en": "Three survey prints and three dated covers. Match each drawing to the year it was stamped.",
+				"bn": "তিনটে সার্ভে প্রিন্ট আর তিনটে তারিখযুক্ত কভার। প্রতিটা নকশা তার স্ট্যাম্পের বছরের সঙ্গে মেলাও।"
+			},
+			"clue": {
+				"en": "The 1973 drawing has five floors. The 1974 has four. The 1993 has a stamp, not a signature.",
+				"bn": "১৯৭৩-এর নকশায় পাঁচ তলা। ১৯৭৪-এ চার। ১৯৯৩-এ সই নয়, সিল।"
+			},
+			"hint": {
+				"en": "Count the floors. Then look for the stamp.",
+				"bn": "তলা গোনো। তারপর সিল খোঁজো।"
+			},
+			"fail": {
+				"en": "That drawing's floors do not match that year's cover.",
+				"bn": "সেই নকশার তলা সেই বছরের কভারের সঙ্গে মেলে না।"
+			},
+			"reward": {
+				"evidence": [
+					"three_plans"
+				],
+				"flag": "ch6_plans"
+			},
+			"config": {
+				"left": [
+					{
+						"en": "Five floors, red line",
+						"bn": "পাঁচ তলা, লাল দাগ"
+					},
+					{
+						"en": "Four floors, signed",
+						"bn": "চার তলা, সই"
+					},
+					{
+						"en": "Four floors, stamped",
+						"bn": "চার তলা, সিল"
+					}
+				],
+				"right": [
+					{
+						"en": "1973",
+						"bn": "১৯৭৩"
+					},
+					{
+						"en": "1974",
+						"bn": "১৯৭৪"
+					},
+					{
+						"en": "1993",
+						"bn": "১৯৯৩"
+					}
+				],
+				"solution": {
+					"Five floors, red line": "1973",
+					"Four floors, signed": "1974",
+					"Four floors, stamped": "1993"
+				}
+			}
+		},
+		{
+			"id": "p_tunnel_keypad",
+			"kind": "sequence",
+			"room": "sealed_tunnel",
+			"hotspot": "door",
+			"difficulty": 2,
+			"title": {
+				"en": "Tunnel keypad",
+				"bn": "টানেল কীপ্যাড"
+			},
+			"prompt": {
+				"en": "Four digits, a speaker that breathes static, and a door that has been dogged from the wrong side.",
+				"bn": "চার সংখ্যা, স্ট্যাটিক শ্বাস নেওয়া স্পিকার, আর ভুল দিক থেকে ডগ করা দরজা।"
+			},
+			"clue": {
+				"en": "The plate on the stair says LEVEL B. The waterline says 1974. The tunnel plate says 4A.",
+				"bn": "সিঁড়ির প্লেটে লেখা লেভেল বি। পানির দাগে ১৯৭৪। টানেলের প্লেটে ৪এ।"
+			},
+			"hint": {
+				"en": "Four digits. The year the level was built.",
+				"bn": "চার সংখ্যা। লেভেল যে বছর তৈরি।"
+			},
+			"fail": {
+				"en": "The speaker clicks and the door does not move.",
+				"bn": "স্পিকার ক্লিক করে, দরজা নড়ে না।"
+			},
+			"reward": {
+				"flag": "ch6_tunnel_open",
+				"evidence": [
+					"vent_tunnel_notice"
+				]
+			},
+			"generator": {
+				"type": "digits",
+				"length": 4
+			}
+		},
+		{
+			"id": "p_exercise_book",
+			"kind": "order",
+			"room": "old_caretaker_flat",
+			"hotspot": "ledger",
+			"difficulty": 2,
+			"title": {
+				"en": "The exercise book",
+				"bn": "স্কুলের খাতা"
+			},
+			"prompt": {
+				"en": "Four loose pages from a school book, torn out and stacked. Put them back in the order the girl wrote them.",
+				"bn": "স্কুলের খাতা থেকে ছেঁড়া চারটে আলগা পাতা, একসঙ্গে রাখা। মেয়েটি যে ক্রমে লিখেছে সাজাও।"
+			},
+			"clue": {
+				"en": "The sums get harder, the drawings get smaller, and the last page is pressed through.",
+				"bn": "অঙ্ক কঠিন হয়, ছবি ছোট হয়, শেষ পাতা কলমে ফুটে গেছে।"
+			},
+			"hint": {
+				"en": "Class one to class four.",
+				"bn": "প্রথম শ্রেণি থেকে চতুর্থ শ্রেণি।"
+			},
+			"fail": {
+				"en": "The dates on the corners run the other way.",
+				"bn": "কোণার তারিখ উল্টো দিকে চলছে।"
+			},
+			"reward": {
+				"evidence": [
+					"rukhsana_exercise_book"
+				],
+				"flag": "ch7_exercise"
+			},
+			"config": {
+				"items": [
+					{
+						"en": "Sums, class one",
+						"bn": "অঙ্ক, প্রথম শ্রেণি"
+					},
+					{
+						"en": "A drawing of the building",
+						"bn": "বাড়ির ছবি"
+					},
+					{
+						"en": "A letter never sent",
+						"bn": "অনা পাঠানো চিঠি"
+					},
+					{
+						"en": "I AM STILL HERE, pressed through",
+						"bn": "আমি এখনও এখানে, ফুটে গেছে"
+					}
+				],
+				"solution": [
+					"Sums, class one",
+					"A drawing of the building",
+					"A letter never sent",
+					"I AM STILL HERE, pressed through"
+				]
+			}
+		},
+		{
+			"id": "p_flat_lock",
+			"kind": "slots",
+			"room": "old_caretaker_flat",
+			"hotspot": "wardrobe",
+			"difficulty": 2,
+			"title": {
+				"en": "The wardrobe lock",
+				"bn": "ওয়ারড্রোবের তালা"
+			},
+			"prompt": {
+				"en": "Three sockets in the wardrobe door, each a different size. Fit the caretaker's keys to the locks they belong to.",
+				"bn": "ওয়ারড্রোবের দরজায় তিনটে সকেট, প্রতিটা আলাদা মাপ। কেয়ারটেকারের চাবি তাদের তালায় লাগাও।"
+			},
+			"clue": {
+				"en": "The keys are labelled by flat, and the sockets are labelled by year.",
+				"bn": "চাবিতে ফ্ল্যাটের নাম, সকেটে বছরের নাম।"
+			},
+			"hint": {
+				"en": "The oldest key goes in the oldest lock.",
+				"bn": "সবচেয়ে পুরোনো চাবি সবচেয়ে পুরোনো তালায়।"
+			},
+			"fail": {
+				"en": "The key turns a quarter and stops.",
+				"bn": "চাবিটা এক চতুর্থাংশ ঘোরে, থেমে যায়।"
+			},
+			"reward": {
+				"evidence": [
+					"uniform_sizes"
+				],
+				"flag": "ch7_crank",
+				"item": "brass_key"
+			},
+			"config": {
+				"sockets": [
+					{
+						"id": "s1974",
+						"label": {
+							"en": "1974 lock",
+							"bn": "১৯৭৪ তালা"
+						},
+						"accepts": [
+							"brass_key"
+						]
+					},
+					{
+						"id": "s1993",
+						"label": {
+							"en": "1993 lock",
+							"bn": "১৯৯৩ তালা"
+						},
+						"accepts": [
+							"brass_key"
+						]
+					},
+					{
+						"id": "s2019",
+						"label": {
+							"en": "2019 lock",
+							"bn": "২০১৯ তালা"
+						},
+						"accepts": [
+							"brass_key"
+						]
+					}
+				],
+				"sources": [
+					"inventory"
+				]
+			}
+		},
+		{
+			"id": "p_records_index",
+			"kind": "order",
+			"room": "records_office",
+			"hotspot": "shelves",
+			"difficulty": 2,
+			"title": {
+				"en": "The records index",
+				"bn": "রেকর্ড সূচি"
+			},
+			"prompt": {
+				"en": "Five index cards out of the drawer. The cabinet is alphabetical; the cards are not.",
+				"bn": "দেরাজ থেকে পাঁচটা সূচি কার্ড। ক্যাবিনেট বর্ণানুক্রমিক, কার্ডগুলো নয়।"
+			},
+			"clue": {
+				"en": "The cards are filed by caretaker number, then by year: C-01, C-04, C-04, C-11, C-41.",
+				"bn": "কার্ড কেয়ারটেকার নম্বর, তারপর বছর অনুযায়ী রাখা: সি-০১, সি-০৪, সি-০৪, সি-১১, সি-৪১।"
+			},
+			"hint": {
+				"en": "Same number, oldest year first.",
+				"bn": "একই নম্বর, আগের বছর আগে।"
+			},
+			"fail": {
+				"en": "The cabinet rejects the order and the drawer will not close.",
+				"bn": "ক্যাবিনেট ক্রম মানে না, দেরাজ বন্ধ হয় না।"
+			},
+			"reward": {
+				"evidence": [
+					"caretaker_register"
+				],
+				"flag": "ch7_register"
+			},
+			"config": {
+				"items": [
+					{
+						"en": "C-01 — 1974",
+						"bn": "সি-০১ — ১৯৭৪"
+					},
+					{
+						"en": "C-04 — 1974",
+						"bn": "সি-০৪ — ১৯৭৪"
+					},
+					{
+						"en": "C-04 — 1981",
+						"bn": "সি-০৪ — ১৯৮১"
+					},
+					{
+						"en": "C-11 — 1993",
+						"bn": "সি-১১ — ১৯৯৩"
+					},
+					{
+						"en": "C-41 — yours",
+						"bn": "সি-৪১ — তোমার"
+					}
+				],
+				"solution": [
+					"C-01 — 1974",
+					"C-04 — 1974",
+					"C-04 — 1981",
+					"C-11 — 1993",
+					"C-41 — yours"
+				]
+			}
+		},
+		{
+			"id": "p_tenancy_pairs",
+			"kind": "pairs",
+			"room": "records_office",
+			"hotspot": "desk",
+			"difficulty": 2,
+			"title": {
+				"en": "Tenancy folders",
+				"bn": "ভাড়াটানার ফোল্ডার"
+			},
+			"prompt": {
+				"en": "Four folders and four amendment slips. Match each flat to the amendment filed against it.",
+				"bn": "চারটে ফোল্ডার আর চারটে সংশোধনী স্লিপ। প্রতিটা ফ্ল্যাটের সঙ্গে তার সংশোধনী মেলাও।"
+			},
+			"clue": {
+				"en": "The slips are numbered in the same hand, and the flat numbers are written over in that hand.",
+				"bn": "স্লিপগুলো একই হাতে নম্বর করা, আর ফ্ল্যাট নম্বরও সেই হাতে লেখা।"
+			},
+			"hint": {
+				"en": "The amendment about a sealed flat belongs to the flat that was sealed.",
+				"bn": "সিল করা ফ্ল্যাটের সংশোধনী সেই ফ্ল্যাটেরই।"
+			},
+			"fail": {
+				"en": "The housing office would not file that slip against that flat.",
+				"bn": "হাউজিং অফিস সেই স্লিপ সেই ফ্ল্যাটে রাখত না।"
+			},
+			"reward": {
+				"evidence": [
+					"no_further_action"
+				],
+				"flag": "ch7_no_action"
+			},
+			"config": {
+				"left": [
+					{
+						"en": "3 ¾",
+						"bn": "৩ ¾"
+					},
+					{
+						"en": "3A",
+						"bn": "৩এ"
+					},
+					{
+						"en": "4A",
+						"bn": "৪এ"
+					},
+					{
+						"en": "4B",
+						"bn": "৪বি"
+					}
+				],
+				"right": [
+					{
+						"en": "Occupant not disturbed",
+						"bn": "বাসিন্দাকে বিরক্ত করা হয়নি"
+					},
+					{
+						"en": "Name amended by hand",
+						"bn": "নাম হাতে সংশোধিত"
+					},
+					{
+						"en": "Sealed 2015 — no access",
+						"bn": "২০১৫-এ সিল — প্রবেশ নেই"
+					},
+					{
+						"en": "Reissued 2019",
+						"bn": "২০১৯-এ পুনরায় ইস্যু"
+					}
+				],
+				"solution": {
+					"3 ¾": "Occupant not disturbed",
+					"3A": "Name amended by hand",
+					"4A": "Sealed 2015 — no access",
+					"4B": "Reissued 2019"
+				}
+			}
+		},
+		{
+			"id": "p_drawings",
+			"kind": "observe",
+			"room": "child_bedroom",
+			"hotspot": "photos",
+			"difficulty": 2,
+			"title": {
+				"en": "The drawings",
+				"bn": "ছবিগুলো"
+			},
+			"prompt": {
+				"en": "Thirty drawings of the same room. Find the two where the woman outside the door is not Amira.",
+				"bn": "একই ঘরের ত্রিশটা ছবি। যেখানে দরজার বাইরের নারী আমিরা নয় এমন দুটো খোঁজো।"
+			},
+			"clue": {
+				"en": "Amira wears a caretaker's coat in every drawing. In two of them the coat has no badge.",
+				"bn": "প্রতিটা ছবিতে আমিরার গায়ে কেয়ারটেকারের কোট। দুটোয় কোটে ব্যাজ নেই।"
+			},
+			"hint": {
+				"en": "Look at the collar, not the face.",
+				"bn": "মুখ নয়, কলার দেখো।"
+			},
+			"fail": {
+				"en": "That woman has the badge. She is in every drawing.",
+				"bn": "সেই নারীর ব্যাজ আছে। সে প্রতিটা ছবিতেই।"
+			},
+			"reward": {
+				"evidence": [
+					"child_drawings"
+				],
+				"flag": "ch7_drawings_seen"
+			},
+			"config": {
+				"image": "res://assets/textures/rooms/child_bedroom.png",
+				"regions": [
+					{
+						"id": "left_top",
+						"rect": [
+							0.7,
+							0.24,
+							0.06,
+							0.08
+						],
+						"correct": true,
+						"label": {
+							"en": "A coat with no badge",
+							"bn": "ব্যাজহীন কোট"
+						}
+					},
+					{
+						"id": "right_mid",
+						"rect": [
+							0.8,
+							0.34,
+							0.05,
+							0.07
+						],
+						"correct": true,
+						"label": {
+							"en": "A second coat with no badge",
+							"bn": "আরেক ব্যাজহীন কোট"
+						}
+					},
+					{
+						"id": "bed",
+						"rect": [
+							0.14,
+							0.52,
+							0.12,
+							0.12
+						],
+						"label": {
+							"en": "The bed",
+							"bn": "বিছানা"
+						}
+					},
+					{
+						"id": "toybox",
+						"rect": [
+							0.48,
+							0.58,
+							0.08,
+							0.08
+						],
+						"label": {
+							"en": "The toy box",
+							"bn": "খেলনার বাক্স"
+						}
+					},
+					{
+						"id": "window",
+						"rect": [
+							0.44,
+							0.26,
+							0.07,
+							0.1
+						],
+						"label": {
+							"en": "The window",
+							"bn": "জানালা"
+						}
+					},
+					{
+						"id": "door",
+						"rect": [
+							0.86,
+							0.28,
+							0.06,
+							0.16
+						],
+						"label": {
+							"en": "The door",
+							"bn": "দরজা"
+						}
+					}
+				],
+				"required": 2
+			}
+		},
+		{
+			"id": "p_toybox",
+			"kind": "slots",
+			"room": "child_bedroom",
+			"hotspot": "cabinet",
+			"difficulty": 2,
+			"title": {
+				"en": "The toy box",
+				"bn": "খেলনার বাক্স"
+			},
+			"prompt": {
+				"en": "A music box with a square socket and no key, and three wooden blocks that fit its base.",
+				"bn": "চৌকো সকেটের মিউজিক বক্স, চাবি নেই, আর বক্সের তলায় লাগে এমন তিনটে কাঠের ব্লক।"
+			},
+			"clue": {
+				"en": "The blocks read R, U, K when they are in order. The socket wants the crank.",
+				"bn": "ব্লকগুলো ক্রমে রাখলে আর, উ, ক পড়া যায়। সকেট চায় ক্র্যাংক।"
+			},
+			"hint": {
+				"en": "Wind it with what the wardrobe gave you.",
+				"bn": "ওয়ারড্রোব যা দিয়েছে তা দিয়ে চাবি দাও।"
+			},
+			"fail": {
+				"en": "The box plays two notes and stops.",
+				"bn": "বক্স দুটো স্বর বাজিয়ে থামে।"
+			},
+			"reward": {
+				"evidence": [
+					"music_box"
+				],
+				"flag": "ch7_music_box",
+				"item": "brass_key"
+			},
+			"config": {
+				"sockets": [
+					{
+						"id": "socket",
+						"label": {
+							"en": "Square socket",
+							"bn": "চৌকো সকেট"
+						},
+						"accepts": [
+							"brass_key"
+						]
+					},
+					{
+						"id": "base",
+						"label": {
+							"en": "Block base",
+							"bn": "ব্লকের তলা"
+						},
+						"accepts": [
+							"brass_key"
+						]
+					}
+				],
+				"sources": [
+					"inventory"
+				]
+			}
+		},
+		{
+			"id": "p_child_dial",
+			"kind": "dial",
+			"room": "child_bedroom",
+			"hotspot": "window",
+			"difficulty": 2,
+			"title": {
+				"en": "The music box dial",
+				"bn": "মিউজিক বক্সের ডায়াল"
+			},
+			"prompt": {
+				"en": "Three brass rings with letters. Set the three letters the blocks spell.",
+				"bn": "অক্ষর লেখা তিনটে পিতলের রিং। ব্লকগুলো যে তিন অক্ষর বলে সেটাই বসাও।"
+			},
+			"clue": {
+				"en": "The blocks in the toy box read R, U, K.",
+				"bn": "খেলনার বাক্সের ব্লকে লেখা আর, উ, ক।"
+			},
+			"hint": {
+				"en": "Her name, as her mother says it.",
+				"bn": "তার নাম, যেভাবে তার মা বলে।"
+			},
+			"fail": {
+				"en": "The box plays the first two notes and waits.",
+				"bn": "বক্স প্রথম দুই স্বর বাজিয়ে অপেক্ষা করে।"
+			},
+			"reward": {
+				"evidence": [
+					"child_duty_sheet"
+				],
+				"flag": "ch7_child_sheet"
+			},
+			"config": {
+				"rings": 3,
+				"alphabet": [
+					"R",
+					"U",
+					"K",
+					"S",
+					"A",
+					"H"
+				],
+				"solution": [
+					"R",
+					"U",
+					"K"
+				]
+			}
+		},
+		{
+			"id": "p_floor_numbers",
+			"kind": "sequence",
+			"room": "endless_corridor",
+			"hotspot": "clock",
+			"difficulty": 2,
+			"title": {
+				"en": "The floor indicator",
+				"bn": "তলার ইন্ডিকেটর"
+			},
+			"prompt": {
+				"en": "Three digits on a brass wheel under the stopped clock. The corridor will not end until the building is told which floor it is on.",
+				"bn": "থেমে যাওয়া ঘড়ির নিচে পিতলের চাকায় তিন সংখ্যা। বাড়িকে বলা না হলে করিডোর শেষ হবে না কোন তলায়।"
+			},
+			"clue": {
+				"en": "The plate on the clock says 1974 — 06:00 — FIRST MORNING. The ring in the tunnel says 4A.",
+				"bn": "ঘড়ির প্লেটে লেখা ১৯৭৪ — ০৬:০০ — প্রথম সকাল। টানেলের রিংয়ে ৪এ।"
+			},
+			"hint": {
+				"en": "The floor that was never built, in the year it was not built.",
+				"bn": "যে তলা কখনও তৈরি হয়নি, যে বছরে হয়নি।"
+			},
+			"fail": {
+				"en": "The wheel clicks back to zero.",
+				"bn": "চাকা শূন্যে ফিরে যায়।"
+			},
+			"reward": {
+				"evidence": [
+					"stopped_clock"
+				],
+				"flag": "ch8_floor_set"
+			},
+			"generator": {
+				"type": "digits",
+				"length": 3
+			}
+		},
+		{
+			"id": "p_inverted_object",
+			"kind": "observe",
+			"room": "inverted_apartment",
+			"hotspot": "mirror",
+			"difficulty": 2,
+			"title": {
+				"en": "The room upside down",
+				"bn": "উল্টো ঘর"
+			},
+			"prompt": {
+				"en": "The mirror shows the flat inverted. Find the two objects that hang the right way up.",
+				"bn": "আয়না ফ্ল্যাট উল্টো দেখায়। যে দুটো জিনিস সোজা ঝুলছে সেগুলো খোঁজো।"
+			},
+			"clue": {
+				"en": "Everything in the reflection falls upward except what was never fixed to a wall.",
+				"bn": "প্রতিফলনে সব ওপরে পড়ে, শুধু যা দেয়ালে লাগানো ছিল না।"
+			},
+			"hint": {
+				"en": "Look for what could stand on a ceiling.",
+				"bn": "যা ছাদে দাঁড়াতে পারে তা খোঁজো।"
+			},
+			"fail": {
+				"en": "That object is bolted. It falls with the room.",
+				"bn": "ওটা বোল্ট করা। ঘরের সঙ্গে পড়ে।"
+			},
+			"reward": {
+				"evidence": [
+					"inverted_reflection"
+				],
+				"flag": "ch8_inverted"
+			},
+			"config": {
+				"image": "res://assets/textures/rooms/inverted_apartment.png",
+				"regions": [
+					{
+						"id": "teacup",
+						"rect": [
+							0.34,
+							0.2,
+							0.05,
+							0.06
+						],
+						"correct": true,
+						"label": {
+							"en": "The cup on the table",
+							"bn": "টেবিলের কাপ"
+						}
+					},
+					{
+						"id": "coat",
+						"rect": [
+							0.64,
+							0.6,
+							0.06,
+							0.1
+						],
+						"correct": true,
+						"label": {
+							"en": "The coat on the hook",
+							"bn": "হুকের কোট"
+						}
+					},
+					{
+						"id": "lamp",
+						"rect": [
+							0.2,
+							0.14,
+							0.06,
+							0.06
+						],
+						"label": {
+							"en": "The ceiling lamp",
+							"bn": "ছাদের বাতি"
+						}
+					},
+					{
+						"id": "bed",
+						"rect": [
+							0.1,
+							0.18,
+							0.12,
+							0.1
+						],
+						"label": {
+							"en": "The bed",
+							"bn": "বিছানা"
+						}
+					},
+					{
+						"id": "window",
+						"rect": [
+							0.8,
+							0.24,
+							0.08,
+							0.12
+						],
+						"label": {
+							"en": "The window",
+							"bn": "জানালা"
+						}
+					},
+					{
+						"id": "door",
+						"rect": [
+							0.44,
+							0.28,
+							0.06,
+							0.18
+						],
+						"label": {
+							"en": "The door",
+							"bn": "দরজা"
+						}
+					}
+				],
+				"required": 2
+			}
+		},
+		{
+			"id": "p_core_sigil",
+			"kind": "dial",
+			"room": "anomaly_chamber",
+			"hotspot": "panel",
+			"difficulty": 2,
+			"title": {
+				"en": "The brass ring",
+				"bn": "পিতলের রিং"
+			},
+			"prompt": {
+				"en": "Four rings of numerals set into the floor, and a square socket at the centre of them.",
+				"bn": "মেঝেতে চারটে সংখ্যার রিং, তাদের মাঝখানে চৌকো সকেট।"
+			},
+			"clue": {
+				"en": "The tunnel keypad wanted four digits. The ring wants the same four, in the same order.",
+				"bn": "টানেলের কীপ্যাড চার সংখ্যা চেয়েছিল। রিংও একই চার সংখ্যা, একই ক্রমে চায়।"
+			},
+			"hint": {
+				"en": "The year the level was built.",
+				"bn": "লেভেল যে বছর তৈরি হয়েছিল।"
+			},
+			"fail": {
+				"en": "The ring turns and the air pressure does not change.",
+				"bn": "রিং ঘোরে, বাতাসের চাপ বদলায় না।"
+			},
+			"reward": {
+				"evidence": [
+					"caretaker_ring"
+				],
+				"flag": "ch8_ring_panel"
+			},
+			"config": {
+				"rings": 4,
+				"alphabet": [
+					"1",
+					"2",
+					"3",
+					"4",
+					"5",
+					"6",
+					"7",
+					"8",
+					"9",
+					"0"
+				],
+				"solution": [
+					"1",
+					"9",
+					"7",
+					"4"
+				]
+			}
+		},
+		{
+			"id": "p_first_names",
+			"kind": "pairs",
+			"room": "anomaly_chamber",
+			"hotspot": "cabinet",
+			"difficulty": 2,
+			"title": {
+				"en": "The first ledger",
+				"bn": "প্রথম খাতা"
+			},
+			"prompt": {
+				"en": "Four names and four years, written in the same hand across fifty years. Match the name to the year it first signed.",
+				"bn": "চারটে নাম আর চারটে বছর, পঞ্চাশ বছর ধরে একই হাতে লেখা। নামের সঙ্গে প্রথম সইয়ের বছর মেলাও।"
+			},
+			"clue": {
+				"en": "The ledger's first page is 1974. The names repeat; the years do not.",
+				"bn": "খাতার প্রথম পাতা ১৯৭৪। নাম ফিরে আসে, বছর নয়।"
+			},
+			"hint": {
+				"en": "Amira signed first. You signed last.",
+				"bn": "আমিরা আগে সই করেছে। তুমি শেষে।"
+			},
+			"fail": {
+				"en": "That signature is older than the year you gave it.",
+				"bn": "সেই সই তোমার দেওয়া বছরের চেয়ে পুরোনো।"
+			},
+			"reward": {
+				"evidence": [
+					"witness_line"
+				],
+				"flag": "ch8_witness_line"
+			},
+			"config": {
+				"left": [
+					{
+						"en": "Amira",
+						"bn": "আমিরা"
+					},
+					{
+						"en": "The morning caretaker",
+						"bn": "সকালের কেয়ারটেকার"
+					},
+					{
+						"en": "Rukhsana",
+						"bn": "রুকসানা"
+					},
+					{
+						"en": "You",
+						"bn": "তুমি"
+					}
+				],
+				"right": [
+					{
+						"en": "1974",
+						"bn": "১৯৭৪"
+					},
+					{
+						"en": "1981",
+						"bn": "১৯৮১"
+					},
+					{
+						"en": "1974, second line",
+						"bn": "১৯৭৪, দ্বিতীয় লাইন"
+					},
+					{
+						"en": "Tonight",
+						"bn": "আজ রাত"
+					}
+				],
+				"solution": {
+					"Amira": "1974",
+					"The morning caretaker": "1981",
+					"Rukhsana": "1974, second line",
+					"You": "Tonight"
+				}
+			}
 		}
 	]
 }

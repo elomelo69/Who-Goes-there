@@ -116,6 +116,8 @@ func _run_all() -> void:
 	_test_export_metadata()
 	_test_chapter_outcomes()
 	_test_continuation_flow()
+	_test_chapters_six_eight()
+	_test_continuation_five_eight()
 	_test_seeded_playthroughs()
 	_test_paranormal_fairness()
 	_test_phase5_presentation()
@@ -353,7 +355,7 @@ func _test_data_integrity() -> void:
 	_check("start node exists", nodes.has(start), start)
 
 	var all_known_nodes: Dictionary = nodes.duplicate()
-	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json", "res://data/narrative/chapter_4.json", "res://data/narrative/chapter_5.json"]:
+	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json", "res://data/narrative/chapter_4.json", "res://data/narrative/chapter_5.json", "res://data/narrative/chapter_6.json", "res://data/narrative/chapter_7.json", "res://data/narrative/chapter_8.json"]:
 		var extra_chapter: Variant = _load_json(extra_path)
 		if typeof(extra_chapter) == TYPE_DICTIONARY:
 			var extra_nodes: Variant = (extra_chapter as Dictionary).get("nodes", {})
@@ -1140,7 +1142,7 @@ func _test_caretaker_systems() -> void:
 	_check_gt("catalogue meets the phase 5 floor", float(HorrorDirector._by_id.size()), 69.0)
 	_check_eq("task count", ShiftTasks.all_tasks().size(), 10)
 	_check_eq("required task count", ShiftTasks.required_total(), 5)
-	_check_eq("evidence count", EvidenceManager.all_entries().size(), 44)
+	_check_eq("evidence count", EvidenceManager.all_entries().size(), 99)
 	_check_eq("camera count", CCTVSystem.cameras().size(), 8)
 
 	# Seeded director, context gating and cooldowns.
@@ -1487,7 +1489,7 @@ func _test_ui_scenes() -> void:
 		settings.queue_free()
 		await get_tree().process_frame
 
-	for chapter_id: String in ["prologue", "chapter_2", "chapter_3", "chapter_4", "chapter_5"]:
+	for chapter_id: String in ["prologue", "chapter_2", "chapter_3", "chapter_4", "chapter_5", "chapter_6", "chapter_7", "chapter_8"]:
 		if not GameState.unlocked_chapters.has(chapter_id):
 			GameState.unlocked_chapters.append(chapter_id)
 	var chapters: Node = await _add_scene(CHAPTERS_SCENE)
@@ -1502,7 +1504,7 @@ func _test_ui_scenes() -> void:
 			for child in card.find_children("*", "Label", true, false):
 				if "DEVELOPMENT" in (child as Label).text.to_upper() or "LOCKED" in (child as Label).text.to_upper():
 					disabled_status += 1
-		_check("all five chapters playable", play_buttons >= 5, str(play_buttons))
+		_check("all eight chapters playable", play_buttons >= 8, str(play_buttons))
 		_check("no chapter marked unavailable", disabled_status == 0, str(disabled_status))
 		chapters.queue_free()
 		await get_tree().process_frame
@@ -2598,6 +2600,196 @@ func _test_continuation_flow() -> void:
 	GameState.autosave_enabled = true
 
 
+func _test_chapters_six_eight() -> void:
+	_begin_suite("chapters 6-8")
+	var snapshot: Dictionary = GameState.serialize()
+	var chapters_data: Variant = _load_json(CHAPTERS_PATH)
+	var chapter_list: Array = []
+	if typeof(chapters_data) == TYPE_DICTIONARY:
+		var raw: Variant = (chapters_data as Dictionary).get("chapters", [])
+		if typeof(raw) == TYPE_ARRAY:
+			chapter_list = raw
+	var rooms_data: Variant = _load_json(ROOMS_PATH)
+	var rooms: Dictionary = {}
+	if typeof(rooms_data) == TYPE_DICTIONARY:
+		var raw_rooms: Variant = (rooms_data as Dictionary).get("rooms", {})
+		if typeof(raw_rooms) == TYPE_DICTIONARY:
+			rooms = raw_rooms
+	var known_effects := [
+		"flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending",
+		"audio", "clock", "journal", "checkpoint", "task", "evidence", "cctv_log",
+		"environment", "entity_stage", "entity_withdraw", "entity_appear",
+		"behavior", "psych", "psych_anchor", "intensity",
+	]
+	var expected := {
+		"chapter_6": {"endings": ["ch6_sealed", "ch6_tunnel", "ch6_records", "ch6_flood"], "next": "chapter_7"},
+		"chapter_7": {"endings": ["ch7_exposed", "ch7_wrong", "ch7_silent", "ch7_ward"], "next": "chapter_8"},
+		"chapter_8": {"endings": ["ch8_map", "ch8_witness", "ch8_quiet", "ch8_stay"], "next": ""},
+	}
+	for chapter_id: String in expected:
+		var spec: Dictionary = expected[chapter_id]
+		var chapter: Dictionary = {}
+		for entry: Variant in chapter_list:
+			if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == chapter_id:
+				chapter = entry
+		if not _check("%s registered" % chapter_id, not chapter.is_empty()):
+			continue
+		var data: Variant = _load_json(str(chapter.get("file", "")))
+		if not _check("%s loads" % chapter_id, typeof(data) == TYPE_DICTIONARY):
+			continue
+		var nodes: Dictionary = (data as Dictionary).get("nodes", {})
+		var allowed: Array = chapter.get("rooms", [])
+		var start := str(chapter.get("start", ""))
+		_check("%s start node exists" % chapter_id, nodes.has(start), start)
+		_check("%s start room exists" % chapter_id, rooms.has(str(chapter.get("start_room", ""))))
+		_check("%s has substantial content" % chapter_id, nodes.size() >= 40, str(nodes.size()))
+		_check("%s has a title key" % chapter_id, Loc.has_key(str(chapter.get("title_key", ""))))
+		var roots: Array[String] = []
+		if nodes.has(start):
+			roots.append(start)
+		var routes: Array = chapter.get("entry_routes", [])
+		_check_gt("%s has entry routes" % chapter_id, float(routes.size()), 3.0)
+		for route: Variant in routes:
+			if typeof(route) == TYPE_DICTIONARY:
+				var target := str((route as Dictionary).get("node", ""))
+				_check("%s route target exists" % chapter_id, nodes.has(target), target)
+				if nodes.has(target):
+					roots.append(target)
+		var broken: Array[String] = []
+		var bad_rooms: Array[String] = []
+		var bad_text: Array[String] = []
+		var bad_effects: Array[String] = []
+		var endings: Array[String] = []
+		for node_id: String in nodes:
+			var node: Dictionary = nodes[node_id]
+			if node.has("room") and not allowed.has(str(node["room"])):
+				bad_rooms.append("%s:%s" % [node_id, str(node["room"])])
+			var text_pair: Variant = node.get("text", {})
+			if typeof(text_pair) == TYPE_DICTIONARY:
+				if str((text_pair as Dictionary).get("en", "")).is_empty() or str((text_pair as Dictionary).get("bn", "")).is_empty():
+					bad_text.append(node_id)
+			if node.has("next") and not nodes.has(str(node["next"])):
+				broken.append("%s.next" % node_id)
+			for choice: Variant in node.get("choices", []):
+				if typeof(choice) == TYPE_DICTIONARY:
+					var target := str((choice as Dictionary).get("next", ""))
+					if not target.is_empty() and not nodes.has(target):
+						broken.append("%s.choice" % node_id)
+					for effect: Variant in (choice as Dictionary).get("effects", []):
+						if typeof(effect) == TYPE_DICTIONARY and not known_effects.has(str((effect as Dictionary).get("type", ""))):
+							bad_effects.append("%s:%s" % [node_id, str((effect as Dictionary).get("type", ""))])
+			for effect: Variant in node.get("effects", []):
+				if typeof(effect) == TYPE_DICTIONARY and not known_effects.has(str((effect as Dictionary).get("type", ""))):
+					bad_effects.append("%s:%s" % [node_id, str((effect as Dictionary).get("type", ""))])
+			var ending: Variant = node.get("ending", {})
+			if typeof(ending) == TYPE_DICTIONARY:
+				var eid := str((ending as Dictionary).get("id", ""))
+				if not eid.is_empty():
+					endings.append(eid)
+					var next_chapter := str(spec["next"])
+					var unlocks: Array = (ending as Dictionary).get("unlocks", [])
+					if next_chapter.is_empty():
+						_check("%s final ending unlocks nothing" % eid, unlocks.is_empty(), str(unlocks))
+					else:
+						_check("%s unlocks %s" % [eid, next_chapter], unlocks.has(next_chapter), str(unlocks))
+		_check("%s nodes stay in allowed rooms" % chapter_id, bad_rooms.is_empty(), str(bad_rooms.slice(0, 5)))
+		_check("%s nodes are bilingual" % chapter_id, bad_text.is_empty(), str(bad_text.slice(0, 5)))
+		_check("%s destinations resolve" % chapter_id, broken.is_empty(), str(broken.slice(0, 5)))
+		_check("%s effects are supported" % chapter_id, bad_effects.is_empty(), str(bad_effects.slice(0, 5)))
+		_check("%s ending set" % chapter_id, endings.size() == (spec["endings"] as Array).size(), str(endings))
+		for wanted: String in spec["endings"]:
+			_check("%s has ending %s" % [chapter_id, wanted], endings.has(wanted))
+		var visited := {}
+		var queue: Array[String] = roots.duplicate()
+		while not queue.is_empty():
+			var current: String = queue.pop_front()
+			if visited.has(current) or not nodes.has(current):
+				continue
+			visited[current] = true
+			var node: Dictionary = nodes[current]
+			var next_id := str(node.get("next", ""))
+			if nodes.has(next_id):
+				queue.append(next_id)
+			for choice: Variant in node.get("choices", []):
+				if typeof(choice) == TYPE_DICTIONARY:
+					var target := str((choice as Dictionary).get("next", ""))
+					if nodes.has(target):
+						queue.append(target)
+		_check("%s every node reachable" % chapter_id, visited.size() == nodes.size(), "%d/%d" % [visited.size(), nodes.size()])
+	GameState.deserialize(snapshot)
+
+
+func _test_continuation_five_eight() -> void:
+	_begin_suite("continuation 5 -> 6 -> 7 -> 8")
+	var base := _clean_state()
+	var save_path := "user://saves/qa_flow7.json"
+	var ch5_map := {
+		"ch5_seal": ["ch5_outcome_seal", "ch6_arrive_seal"],
+		"ch5_name": ["ch5_outcome_name", "ch6_arrive_name"],
+		"ch5_four_a": ["ch5_outcome_four_a", "ch6_arrive_four_a"],
+		"ch5_morning": ["ch5_outcome_morning", "ch6_arrive_morning"],
+	}
+	var handoff := base
+	var ch4_handoff := base
+	var ch4_walk := _walk_to_ending("chapter_4", "ch4_exposed", base, 30000)
+	if bool(ch4_walk.get("reached", false)):
+		GameState.begin_chapter("chapter_5")
+		ch4_handoff = GameState.serialize()
+	for ending_id: String in ch5_map:
+		var budget := 20000 if ending_id == "ch5_morning" else WALK_TIME_BUDGET_MS
+		var outcome := _walk_to_ending("chapter_5", ending_id, ch4_handoff, budget)
+		if not _check("%s walkable for phase 7" % ending_id, bool(outcome.get("reached", false)), str(outcome.get("detail", ""))):
+			continue
+		var flag := str(ch5_map[ending_id][0])
+		var route := str(ch5_map[ending_id][1])
+		_check("%s sets its outcome flag" % ending_id, GameState.has_flag(flag))
+		_check("%s unlocks chapter 6" % ending_id, GameState.unlocked_chapters.has("chapter_6"))
+		_check("chapter 6 boots after %s" % ending_id, Narrative.start_chapter("chapter_6"))
+		_check_eq("chapter 6 entry route after %s" % ending_id, Narrative.current_node_id, route)
+		handoff = GameState.serialize()
+
+	var ch6 := _walk_to_ending("chapter_6", "ch6_records", handoff, 30000)
+	if _check("chapter 6 reachable to an ending", bool(ch6.get("reached", false)), str(ch6.get("detail", ""))):
+		_check("chapter 6 ending sets its flag", GameState.has_flag("ch6_outcome_records"))
+		_check("chapter 6 ending unlocks chapter 7", GameState.unlocked_chapters.has("chapter_7"))
+		_check("chapter 7 boots after chapter 6", Narrative.start_chapter("chapter_7"))
+		_check_eq("chapter 7 entry route", Narrative.current_node_id, "ch7_arrive_records")
+		_check("chapter 7 save succeeds", SaveManager.save_game(save_path, true))
+		GameState.reset_new_game()
+		_check("chapter 7 save loads", SaveManager.load_game(save_path))
+		_check("chapter 7 save keeps chapter 7 unlocked", GameState.unlocked_chapters.has("chapter_7"))
+		var ch7 := _walk_to_ending("chapter_7", "ch7_exposed", GameState.serialize(), 30000)
+		if _check("chapter 7 reachable to an ending", bool(ch7.get("reached", false)), str(ch7.get("detail", ""))):
+			_check("chapter 7 ending sets its flag", GameState.has_flag("ch7_outcome_exposed"))
+			_check("chapter 7 ending unlocks chapter 8", GameState.unlocked_chapters.has("chapter_8"))
+			_check("chapter 8 boots after chapter 7", Narrative.start_chapter("chapter_8"))
+			_check_eq("chapter 8 entry route", Narrative.current_node_id, "ch8_arrive_exposed")
+			var ch8 := _walk_to_ending("chapter_8", "ch8_witness", GameState.serialize(), 30000)
+			_check("chapter 8 reachable to an ending", bool(ch8.get("reached", false)), str(ch8.get("detail", "")))
+
+	# Version 1 saves must keep loading, with the newer state containers filled in.
+	var legacy := GameState.serialize()
+	legacy.erase("sequence_state")
+	legacy.erase("electrical_state")
+	var legacy_payload := JSON.stringify(legacy, "", true, true)
+	var legacy_env := {
+		"version": 1, "created": "2025-01-01 00:00:00", "checkpoint": false,
+		"chapter": "chapter_6", "chapter_title": "", "node": "", "room_name": "",
+		"sanity": 80.0, "checksum": legacy_payload.sha256_text(), "payload": legacy_payload,
+	}
+	var legacy_path := "user://saves/qa_legacy.json"
+	var file := FileAccess.open(legacy_path, FileAccess.WRITE)
+	if _check("legacy save written", file != null):
+		file.store_string(JSON.stringify(legacy_env, "\t", true))
+		file.close()
+		_check("version 1 save loads", SaveManager.load_game(legacy_path))
+		_check("migration restores sequence state", GameState.sequence_state is Dictionary)
+		_check("migration restores electrical state", GameState.electrical_state is Dictionary)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(legacy_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	GameState.autosave_enabled = true
+
+
 func _test_seeded_playthroughs() -> void:
 	_begin_suite("seeded playthroughs")
 	var base := _clean_state()
@@ -2846,7 +3038,7 @@ func _test_export_metadata() -> void:
 	var project := ConfigFile.new()
 	_check("project config loads", project.load("res://project.godot") == OK)
 	var version := str(project.get_value("application", "config/version", ""))
-	_check_eq("project version", version, "0.6.0")
+	_check_eq("project version", version, "0.7.0")
 	var presets := ConfigFile.new()
 	var loaded := presets.load("res://export_presets.cfg") == OK
 	_check("export presets load", loaded)
@@ -3144,7 +3336,7 @@ func _test_phase6_systems() -> void:
 
 	# --- puzzle catalogue ---------------------------------------------------
 	var puzzles := PuzzleEngine.all_puzzles()
-	_check_eq("puzzle count", puzzles.size(), 14)
+	_check_eq("puzzle count", puzzles.size(), 32)
 	_check_eq("puzzle kinds covered", PuzzleEngine.kinds().size(), 8)
 	var incomplete: Array[String] = []
 	var bad_rewards: Array[String] = []
@@ -3242,7 +3434,10 @@ func _test_phase6_systems() -> void:
 
 	# --- electrical system --------------------------------------------------
 	ElectricalSystem.reset()
-	_check_eq("circuit count", ElectricalSystem.circuits().size(), 8)
+	_check_eq("circuit count", ElectricalSystem.circuits().size(), 10)
+	_check("generator is off by default", not ElectricalSystem.is_on("generator"))
+	_check("emergency lighting is on by default", ElectricalSystem.is_on("emergency_lights"))
+	_check_eq("default load fills the board", int(ElectricalSystem.total_load()), 32)
 	_check_eq("board capacity", int(ElectricalSystem.capacity()), 32)
 	_check("default load fits the board", ElectricalSystem.total_load() <= ElectricalSystem.capacity())
 	_check("sealed ring is off by default", not ElectricalSystem.is_on("ring_4a"))
@@ -3323,7 +3518,7 @@ func _test_phase6_systems() -> void:
 
 	# --- evidence conclusions ----------------------------------------------
 	var conclusions := EvidenceManager.conclusions()
-	_check_eq("conclusion count", conclusions.size(), 6)
+	_check_eq("conclusion count", conclusions.size(), 10)
 	var bad_conclusions: Array[String] = []
 	for conclusion: Dictionary in conclusions:
 		var requires: Variant = conclusion.get("requires", [])
@@ -3352,7 +3547,7 @@ func _test_phase6_systems() -> void:
 
 	# --- interactive sequences ---------------------------------------------
 	var sequences := HorrorSequences.all_sequences()
-	_check_eq("sequence count", sequences.size(), 5)
+	_check_eq("sequence count", sequences.size(), 11)
 	var bad_sequences: Array[String] = []
 	for sequence: Dictionary in sequences:
 		var sid := str(sequence.get("id", ""))

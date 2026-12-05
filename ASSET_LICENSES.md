@@ -106,3 +106,19 @@ If a future phase introduces an external asset, it must be recorded here with it
 Phase 6 introduced **no new third-party assets**. The puzzle overlays, sequence overlay, observe panel and rebuilt evidence journal are drawn entirely with the project's existing theme, fonts and generated textures; the new observation beats reuse existing room plates (`bathroom.png`, `neighbor.png`, `corridor.png`) rather than commissioning art. New interactions reuse existing generated SFX (`lock_click`, `switch`, `task_chime`, `phone_interference`, `door_creak`, `camera_switch`), so the 55-file audio set, its license position and the technical validator results are unchanged.
 
 The only new textual content is authored in-repository in English and Bengali, under the same project license as the rest of the writing.
+
+---
+
+## 7. Phase 7 additions
+
+Phase 7 introduced **no third-party assets and no new downloads**.
+
+**Environment art:** the 17 new room plates were rendered by `tools/generate_cinematic_art.py` into `assets/textures/rooms/` (basement_plant_stair, flooded_corridor, generator_room, underground_store, maintenance_office, sealed_tunnel, forgotten_floor, old_caretaker_flat, records_office, communal_room, child_bedroom, endless_corridor, repeating_stair, inverted_apartment, distorted_office, false_exit, anomaly_chamber). The renderer is project code using Pillow/NumPy; the output is original and carries the project's license. Each plate is driven by the room's authored hotspots, so the drawn props match the clickable rectangles.
+
+**Observation puzzles** (`p_drawings`, `p_inverted_object`) point at those generated plates rather than at photographs, so no stock imagery entered the repository.
+
+**Audio:** unchanged — the same generated library. The new rooms map to existing ambience loops with per-room mix values in `data/horror/environments.json`; no new samples, no paid sound packs.
+
+**Fonts:** unchanged (Cormorant Garamond, IBM Plex Mono, Share Tech Mono, Noto Sans Bengali — SIL OFL 1.1, license texts already committed).
+
+**Writing:** Chapters 6–8, 55 evidence records, 4 conclusions, 18 puzzles, 6 sequences and all Bengali localisation were authored in-repository for this phase.

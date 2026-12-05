@@ -430,3 +430,39 @@ Phase 5 closed at 1,728 checks and 0 failures on the cinematic-immersion branch.
 - Rendered capture on the real GPU: **32/32 screenshots**, including seven new shots of the keypad, distribution board, mirror observation, document matching, sequence narration, sequence observation and sequence decision.
 - Performance probe: median **6.93 ms** (Phase 5: 7.03 ms) — no regression.
 - Windows export succeeded (`builds/windows/WhoGoesThere.exe`).
+
+---
+
+## Phase 7 — The Descent into Madness
+
+**Branch:** `phase-7/descent-into-madness`, cut from `phase-6/interactive-horror` (the last verified development branch), not from `main`.
+
+### Audit before authoring
+
+The first pass read every chapter file, the relation graph, the ending flags and the QA runner rather than trusting the Phase 6 summary. Four things mattered:
+
+1. Chapter 5's four endings carried no `unlocks`, so nothing could hand over to Chapter 6.
+2. Chapter 5 already had outcome flags in `ending.set`, not in a top-level `effects` array; the handoff patch had to use the same shape.
+3. The QA runner hardcoded 44 evidence records, 14 puzzles, 5 sequences, 8 circuits and version 0.6.0, and only knew about chapter files 2–5 when resolving hotspot nodes.
+4. The building's default electrical load was 30 A against a 32 A board, leaving exactly 2 A of headroom — enough for emergency lighting, not for a generator.
+
+### Authoring pipeline
+
+Content was authored in Python modules (`tools/p7_chapter_6.py`, `p7_chapter_7.py`, `p7_chapter_8.py`, `p7_rooms.py`, `p7_puzzles.py`, `p7_evidence.py`, `p7_extra_nodes.py`, `p7_locales.py`) and merged by `tools/build_phase7.py`, so English and Bengali could not drift and every id stayed predictable. `tools/validate_phase7.py` mirrors the QA structural rules outside Godot: reachability, destination resolution, hotspot wiring, locale parity, evidence rewards. It caught 33 authoring defects before the engine saw the data.
+
+### Defects found and fixed during the build
+
+- `ch6_hatch`, `ch6_drain`, `ch6_final`, `ch8_chamber`, `ch8_core_figure` and `ch8_sighting_stair` were initially unreachable from their chapter roots; choices were authored from the hubs rather than leaving hotspot-only nodes.
+- `ch7_child_room` was only reachable from its own ending; the landing now offers the last flat directly.
+- Escaped quotation marks were serialised as literal backslashes in nine Chapter 7/8 nodes; the builder now strips authoring escape artefacts.
+- Puzzle hotspots were wired as `inspect` without a node, which the engine treats as a no-target action; every puzzle hotspot now carries `node` + `puzzle`, matching the Phase 6 pattern.
+- One hotspot pointed at `ch7_inside`, a node id that does not exist (the authored id is `ch7_flat_inside`).
+- The electrical board gained two circuits; the default load would have been 32 A + 2 A emergency, so emergency lighting is part of the 32 A and the generator (6 A) is off by default. Turning it on requires shedding the 4B ring — which is what the puzzle teaches.
+- Chapter selection only unlocked Chapters 1–5 in its test, so the three new locked chapters failed the "no chapter marked unavailable" audit; the test now unlocks all eight and expects eight playable cards.
+
+### Verification
+
+- Headless QA: **2,379 checks, 0 failures** (Phase 6 baseline 1,832 preserved; 547 new checks across chapters 6–8 structure/reachability/endings, 5→6→7→8 continuation, save v1 migration, new puzzles, sequences, evidence conclusions and room/hotspot integrity).
+- Rendered capture on the real GPU: every new room, six new puzzle overlays, two new sequences and a Chapter 8 ending.
+- Performance probe: median unchanged from Phase 6 within noise.
+- Windows export succeeded.

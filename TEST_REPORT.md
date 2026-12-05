@@ -1,8 +1,8 @@
-# TEST REPORT — Phases 1–6
+# TEST REPORT — Phases 1–7
 
-**Project:** WHO GOES THERE? 0.6.0
-**Date:** 4 December 2026
-**Branch:** `phase-6/interactive-horror`
+**Project:** WHO GOES THERE? 0.7.0
+**Date:** 5 December 2026
+**Branch:** `phase-7/descent-into-madness`
 **Engine:** Godot 4.7.2 stable (Windows x86_64), GL Compatibility renderer
 **Environment:** local Windows 11 desktop — real GPU (Radeon RX 5500 XT), real display, real audio device
 **Commands:**
@@ -14,7 +14,9 @@ godot --path . --rendering-method gl_compatibility tests/perf.tscn
 python tools/validate_audio.py --root . --out artifacts/qa/audio.json
 ```
 
-**Result (Phase 6, local desktop):** exit code **0** — **1,832 checks, 0 failures**; **32/32 rendered screenshots** captured at 1440×810 on the real GPU; **54/54 audio files** pass the technical validator; Windows export succeeded. No leaked GPU textures, no `RenderingServer` shutdown errors, no ObjectDB warnings in the graphical run.
+**Result (Phase 7, local desktop):** exit code **0** — **2,379 checks, 0 failures**; **62/62 rendered screenshots** captured at 1440×810 on the real GPU (including all 17 new rooms, six new puzzle overlays, two new sequences and a Chapter 8 ending); Windows export succeeded at 248 MB. Performance median **7.00 ms** against Phase 6's 6.93 ms (inside noise).
+
+**Result (Phase 6, historical):** exit code **0** — **1,832 checks, 0 failures**; **32/32 rendered screenshots** captured at 1440×810 on the real GPU; **54/54 audio files** pass the technical validator; Windows export succeeded. No leaked GPU textures, no `RenderingServer` shutdown errors, no ObjectDB warnings in the graphical run.
 
 **Result (Phase 5, historical):** exit code **0** — **1,728 checks, 0 failures**; **25/25 rendered screenshots** captured at 1440×810.
 
@@ -248,3 +250,44 @@ The runner backs up and restores `slot_1.json`, `autosave.json` and `profile.jso
 - Puzzles are validated headlessly and through the overlays' construction, not through a scripted human click-through of every widget; the capture harness drives the sequence overlay only as far as its decision step.
 - Bengali puzzle text is authored and parity-checked but was not proofread by a native speaker in this phase.
 - The building's power state is per-circuit, not per-lamp; individual fixtures share their room's circuit.
+
+---
+
+# Phase 7 — The Descent into Madness
+
+## What was added to the suite
+
+| Suite | Checks added |
+| --- | --- |
+| `chapters 6-8` | Registration, start nodes/rooms, four entry routes each, ≥40 nodes per chapter, bilingual text, allowed-room enforcement, destination resolution, supported effects, ending set, ending→chapter unlocks (and Chapter 8 unlocking nothing), full reachability from every root |
+| `continuation 5 -> 6 -> 7 -> 8` | All four Chapter 5 endings walked, outcome flag + `chapter_6` unlock + entry route; Chapter 6 walked to `ch6_records` and into Chapter 7's route; save/load mid-chain; Chapter 7 walked to `ch7_exposed` and into Chapter 8's route; Chapter 8 walked to `ch8_witness` |
+| `save_load` (extended) | Version 1 envelope written by hand, loaded, and checked for migrated `sequence_state` / `electrical_state` |
+| `phase6 systems` (extended) | Puzzle count 32, sequence count 11, circuit count 10, generator off / emergency lighting on by default, default load exactly at board capacity, conclusion count 10 |
+| `data_integrity` (extended) | Chapter 6–8 node files added to hotspot resolution; all 38 rooms, their exits, ambiences and hotspot actions validated |
+| `ui_scenes` (extended) | All eight chapters unlocked, eight playable cards, no chapter rendered unavailable |
+
+No assertion was weakened to reach zero failures. Where a Phase 6 count changed (evidence 44 → 99, puzzles 14 → 32, sequences 5 → 11, circuits 8 → 10, conclusions 6 → 10), the expected value was raised to the new authored total and the underlying data is the reason.
+
+## Screenshots (new in Phase 7)
+
+- `10_room_13_basement_plant_stair` … `10_room_29_anomaly_chamber` — all 17 new environments
+- `24_puzzle_05_p_underground_power`, `24_puzzle_06_p_flood_pump`, `24_puzzle_07_p_tenancy_pairs`, `24_puzzle_08_p_drawings`, `24_puzzle_09_p_child_dial`, `24_puzzle_10_p_core_sigil`
+- `28_sequence_seven_narration`, `29_sequence_seven_observe`, `30_sequence_seven_decision` — Amira's flat
+- `31_ending_morning`, `32_ending_ch8_witness`
+- Chapter plates for `chapter_6`, `chapter_7`, `chapter_8` (`06_chapter_chapter_6`, `07_chapter_chapter_7`, `08_chapter_chapter_8`)
+
+## Performance
+
+`PERF frames=426 mean=7.06ms median=7.00ms p95=7.50ms max=35.36ms (142.9 fps median)` on a Radeon RX 5500 XT at 1440×810. Phase 6 measured 6.93 ms; the difference is inside run-to-run noise and the new rooms are single-plate scenes like the old ones. No orphaned nodes or leaked tweens were reported after the new overlays closed.
+
+## Export
+
+`godot --headless --path . --export-release "Windows Desktop" builds/windows/WhoGoesThere.exe` — exit 0, 248,678,000 bytes, version metadata 0.7.0.
+
+## Limitations (Phase 7)
+
+- Chapter 8's architectural transformations are authored states and are walked by the QA search, but no human playtester has played a full 60–120 minute session; the playtime target is an estimate from node count and room traversal, not a measured session.
+- Six new puzzle overlays were rendered and their wiring validated; the other twelve were validated structurally and through `PuzzleEngine.self_test` across eight seeds, not clicked through widget by widget.
+- Bengali text for 150 nodes, 55 evidence records and all puzzle copy was authored and parity-checked; it has not been proofread by a native speaker.
+- The new rooms reuse the generated ambience library with per-room mixes; no new audio was synthesised or played through the capture harness.
+- Chapters 9–10, the definitive endings and the origin of the building are intentionally absent.
