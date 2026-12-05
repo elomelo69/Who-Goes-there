@@ -228,3 +228,21 @@ Delivered on `phase-6/interactive-horror`:
 - [x] 25 prioritized role skills configured for this project (`design/team-configuration.md`)
 - [x] Brownfield adoption audit completed (`docs/adoption-plan-2026-12-05.md`); no blocking gaps at the minimal tier
 - [x] QA baseline preserved: 2,379 checks, 0 failures
+
+## Phase R2 — লোককথা anthology ✅ (complete)
+
+Rebranded the project as লোককথা / LOK KOTHA on `phase-reimagined/folk-horror`
+without touching `main` or the archived campaign.
+
+- Eight-episode catalogue with one playable episode and seven drafts.
+- Episode 01 নিশির ডাক: three rooms, 26 nodes, three endings, a lamp puzzle.
+- Narrator controller with queue, priority, ducking, subtitles, replay and
+  text-only fallback (no voice assets yet).
+- Four independent language tracks and a bilingual folklore glossary.
+- Story-import tool, validators, Windows export as `LokKotha.exe`.
+
+## Phase R3 — proposed
+
+Owner-supplied Episode 02 story, recorded Bengali narration, and a longer
+Episode 01 with the remaining mechanics (directional voice listening,
+witness-statement comparison, real close-up camera views).

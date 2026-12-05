@@ -468,3 +468,24 @@ Content was authored in Python modules (`tools/p7_chapter_6.py`, `p7_chapter_7.p
 - Rendered capture on the real GPU: every new room, six new puzzle overlays, two new sequences and a Chapter 8 ending.
 - Performance probe: median unchanged from Phase 6 within noise.
 - Windows export succeeded.
+
+---
+
+## Phase R2 — লোককথা (2026-12-05)
+
+Branch `phase-reimagined/folk-horror`, commit `e5723a9`.
+
+- Verified Phase R1 did not exist; created the branch from `4550e4c`.
+- Added `Episodes` and `Narrator` autoloads; narration script format in
+  `data/narration/`; `narrate` narrative effect.
+- Split `Loc` into interface, story, narration and subtitle languages;
+  extended `SettingsManager` and the settings screen.
+- Authored Episode 01 narrative, 18 narration lines, catalogue and glossary.
+- Generated three village/marsh plates via new palettes in
+  `tools/generate_cinematic_art.py`.
+- Extended QA to 2,687 checks; added episode reachability checks.
+- Renamed the Windows export to `LokKotha.exe`; updated CI paths.
+- Fixed a Tween misuse in narrator ducking and a dead-end in the episode
+  (silence ending had no entrance).
+
+Known: no voice recordings, stylized (not photoreal) art, no human playtest.

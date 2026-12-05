@@ -414,3 +414,32 @@ Four endings per chapter, each setting a `chN_outcome_*` flag and (for 6 and 7) 
 ### 19.6 Audio and restraint
 
 The new rooms reuse the generated ambience library with per-room mixes rather than new loud assets: underground ventilation and distant machinery under Level B, water and pump cycling in the flooded corridor, structural creak and distant conversation on 3 ¾, interference and screen hum in the distorted office, and near-silence in the chamber. Sound supports the transformation states instead of announcing them.
+
+---
+
+# লোককথা — anthology design (Phase R2)
+
+লোককথা is a first-person folk-horror anthology. A narrator recounts each tale;
+the player inhabits the witness. The archived WHO GOES THERE? campaign remains
+as a ten-chapter story inside the collection.
+
+## Episode 01 — নিশির ডাক / The Midnight Caller
+
+A remote Bengali village, a humid summer night, and a voice outside calling
+residents in familiar tones. The player moves between a tin-roof bedroom, a
+mud courtyard and a pond ghat, gathering three clues (the name chiselled into
+the well's iron plate, the almanac page where the same name is pencilled in an
+unknown hand, and the banyan trunk where the name is finally complete),
+lighting the two ground-level lamps among the courtyard's four, and finally
+deciding whether to answer, stay silent, or — with all three clues — call the
+presence by its true name.
+
+The horror is restraint: no combat, no chase, no jump-scare chain. Sound,
+darkness and the possibility that the voice is a neighbour's are the pressure.
+
+## Tone rules
+
+- Bengali first; English written as an equal, never a gloss.
+- Folk terms keep their names and are explained in the glossary.
+- The supernatural is never proven; the epilogue stays ambiguous.
+- No real village, family or death is presented as documented.

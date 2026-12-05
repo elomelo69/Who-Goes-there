@@ -94,3 +94,27 @@ Every link resolves: `tests/qa_runner.gd` fails the build if an evidence record 
 - Any ending that closes the story rather than the shift.
 
 Phase 7 must not answer these, and Chapter 8's chamber scene is written to end on the question rather than the answer.
+
+---
+
+# লোককথা continuity (Phase R2)
+
+The anthology is framed as tales told by one narrator. The ten archived
+chapters are one such tale; নিশির ডাক is another. No archived ending is
+retconned and no archived character appears in Episode 01.
+
+## Episode 01 canon
+
+- **Place:** an unnamed village, one night, monsoon heat.
+- **Witness:** an adult returning to the family house; gender unspecified.
+- **Clues:** the well's iron plate bears a nearly worn name and warm air; the
+  wall almanac's Shraban page carries the same name in pencil with the line
+  "It does not call the name. It wears it."; the banyan trunk by the pond has
+  the name carved complete.
+- **Puzzle:** four courtyard lamps, two on high wooden seats and two on the
+  ground; village custom says light only the pair at the same level, so the two
+  ground lamps must be lit.
+- **Endings:** `ep1_answer` (answered the call), `ep1_silence` (said nothing),
+  `ep1_name` (named it; requires all three clues).
+- **Narration:** the narrator speaks in past tense, as memory, and never
+  confirms what the caller was.

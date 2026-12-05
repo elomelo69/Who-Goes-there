@@ -321,3 +321,22 @@ The same table exists for 6→7 (`ch6_outcome_*`) and 7→8 (`ch7_outcome_*`).
 **Bengali.** New room names, hotspot labels, chapter titles, 150 nodes, 18 puzzles, 6 sequences and 55 evidence records all have Bengali text. Check line wrapping in puzzle prompts (some are long) and confirm the Noto Sans Bengali fallback is used in the evidence body.
 
 **Audio.** Level B is deliberately quiet. If the flooded corridor's pump or the chamber's silence clips or drops out, run `python tools/validate_audio.py --root . --out artifacts/qa/audio.json` and compare with the committed report.
+
+---
+
+# Phase R2 — testing লোককথা
+
+```bash
+# import after pulling
+"/f/coding/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --editor --quit
+# headless QA
+"/f/coding/Godot_v4.7.2-stable_win64_console.exe" --headless --path . tests/qa.tscn
+# play just Episode 01 with real clicks
+"/f/coding/Godot_v4.7.2-stable_win64_console.exe" --path . --rendering-method gl_compatibility tests/playthrough.tscn -- --chapter=episode_01
+# screenshots
+"/f/coding/Godot_v4.7.2-stable_win64_console.exe" --path . --rendering-method gl_compatibility tests/capture.tscn -- --out=res://artifacts/screenshots
+```
+
+In game: **Start a Tale** opens Episode 01. Settings exposes four language
+tracks and a subtitles toggle. Narration is text-only in 0.10.0, so the
+subtitle band is the narration; there is no audio to hear.

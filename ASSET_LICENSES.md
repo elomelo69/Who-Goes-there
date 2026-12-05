@@ -122,3 +122,22 @@ Phase 7 introduced **no third-party assets and no new downloads**.
 **Fonts:** unchanged (Cormorant Garamond, IBM Plex Mono, Share Tech Mono, Noto Sans Bengali — SIL OFL 1.1, license texts already committed).
 
 **Writing:** Chapters 6–8, 55 evidence records, 4 conclusions, 18 puzzles, 6 sequences and all Bengali localisation were authored in-repository for this phase.
+
+---
+
+## 8. Phase R2 additions (লোককথা 0.10.0)
+
+**New art:** three room plates — `nishir_ghar`, `nishir_uthon`, `nishir_pukur` —
+rendered by `tools/generate_cinematic_art.py` with the new `village` and
+`marsh` palettes. Original procedural work, no photographic or stock input,
+CC0 1.0 / project-owned. Total room plates: 47.
+
+**Narration:** no audio assets. `data/narration/episode_01.json` holds written
+lines with empty `audio` maps; the narrator system reports zero voiced lines.
+No TTS model output and no human recording is shipped.
+
+**Fonts, audio library, code and writing:** unchanged terms; new writing is
+original and project-owned. Glossary terms are folk vocabulary, not copied text.
+
+**Research sources** are cited in `docs/research/RESEARCH_INDEX.md`; asset
+provenance is detailed in `docs/provenance/ASSET_REGISTER.md`.

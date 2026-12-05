@@ -295,3 +295,40 @@ GitHub Actions run **47466880600** on `phase-7/descent-into-madness` at commit `
 - Bengali text for 150 nodes, 55 evidence records and all puzzle copy was authored and parity-checked; it has not been proofread by a native speaker.
 - The new rooms reuse the generated ambience library with per-room mixes; no new audio was synthesised or played through the capture harness.
 - Chapters 9–10, the definitive endings and the origin of the building are intentionally absent.
+
+---
+
+# Phase R2 — লোককথা (0.10.0)
+
+**Branch:** `phase-reimagined/folk-horror` · **Commit:** see `git log -1`
+**Engine:** Godot 4.7.2 stable, GL Compatibility.
+
+## Headless suite
+
+`godot --headless --path . tests/qa.tscn` → **2,687 checks, 0 failures**
+(previous baseline 2,558). New coverage: episode catalogue and draft honesty,
+episode chapter/room/ending wiring, bilingual prose and narration lines,
+ending entrances, narrator text fallback/skip/cancel, narration bus, voice
+coverage reporting `0` voiced lines, puzzle wiring, and story-language
+independence from the interface language.
+
+## Graphical checks
+
+- `tests/playthrough.tscn -- --chapter=episode_01` reaches `ep1_answer` with
+  real viewport clicks (50 clicks / 51 steps), 20 narrative nodes and 2 rooms
+  visited on this route.
+- `tests/capture.tscn` → 69 screenshots, 0 failures, including
+  `10_room_30..32` (the three new plates) and `13_episode_narration`.
+- Full 11-chapter graphical run: 7 chapters reach an ending (prologue,
+  chapter_2, chapter_3, chapter_7, chapter_9, chapter_10, episode_01);
+  chapters 4, 5, 6 and 8 exhaust the 500-step budget on their overlay puzzles.
+  Chapter 4 was re-run from a clean worktree at commit `4550e4c` and fails
+  identically there, so these four are a pre-existing limit of the automated
+  driver (it cannot solve `pairs`/`order`/sequence overlays), not an R2
+  regression. The underlying puzzles are covered by the headless suite.
+
+## Not tested
+
+- No human playtesting.
+- No audio playback verification for narration (there is no narration audio).
+- GitHub Actions has not been observed running for this branch.
