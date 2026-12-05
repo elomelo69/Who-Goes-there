@@ -343,8 +343,7 @@ func current_text() -> String:
 func _duck(on: bool) -> void:
 	if _duck_tween and _duck_tween.is_valid():
 		_duck_tween.kill()
-	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var tween: Tween = null
 	for bus_name: String in _ducked_buses:
 		var index := AudioServer.get_bus_index(bus_name)
 		if index == -1:
@@ -358,8 +357,14 @@ func _duck(on: bool) -> void:
 		var base := _ambience_db if bus_name == "Ambience" else _music_db
 		if not on and absf(current - base) < 0.01:
 			continue
+		if tween == null:
+			tween = create_tween()
+			tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		var target := base + DUCK_DB if on else base
 		tween.tween_method(func(value: float) -> void: AudioServer.set_bus_volume_db(index, value), current, target, 0.45)
+	if tween == null:
+		ducking_changed.emit(on)
+		return
 	_duck_tween = tween
 	ducking_changed.emit(on)
 

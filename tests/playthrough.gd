@@ -48,6 +48,7 @@ func _run() -> void:
 	_test_deterministic_endings()
 	_test_hotspots_and_resources()
 	_test_signs()
+	_test_audio()
 	_report["ok"] = _failures.is_empty()
 	_report["failures"] = _failures.duplicate()
 
@@ -317,6 +318,31 @@ func _collect(root: String, extension: String) -> Array[String]:
 		name = dir.get_next()
 	dir.list_dir_end()
 	return out
+
+
+func _test_audio() -> void:
+	var dir := DirAccess.open("res://assets/audio/narration/bn")
+	var count := 0
+	if dir != null:
+		dir.list_dir_begin()
+		var name := dir.get_next()
+		while not name.is_empty():
+			if not dir.current_is_dir() and name.ends_with(".wav"):
+				count += 1
+			name = dir.get_next()
+		dir.list_dir_end()
+	_check("29 Bengali narration clips", count == 29, str(count))
+	_check("preview sample exists", FileAccess.file_exists("res://assets/audio/narration/bn/shk_n_open.wav"))
+	var nar := get_node_or_null("/root/Narrator")
+	if nar != null and nar.has_method("preview_available"):
+		_check("narrator preview available in Bengali", bool(nar.call("preview_available", "bn")))
+	if nar != null and nar.has_method("play_preview"):
+		var played := bool(nar.call("play_preview", "bn"))
+		_check("narrator preview plays", played)
+		if nar.has_method("stop_preview"):
+			nar.call("stop_preview")
+
+
 
 
 func _write_report() -> void:

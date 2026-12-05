@@ -144,7 +144,7 @@ func show_room(room: String, data: Dictionary) -> void:
 	var layers: Variant = data.get("layers", {})
 	_layers = typeof(layers) == TYPE_DICTIONARY and not (layers as Dictionary).is_empty()
 	if _dust:
-		_dust.emitting = _layers and not bool(Settings.get_value("reduce_motion"))
+		_dust.emitting = not bool(Settings.get_value("reduce_motion"))
 	var back_path := str((layers as Dictionary).get("back", path)) if _layers else path
 	if ResourceLoader.exists(back_path):
 		_bg.texture = load(back_path)
@@ -162,8 +162,10 @@ func show_room(room: String, data: Dictionary) -> void:
 	_rain.modulate.a = 1.0 if weather == "rain" else 0.0
 	if _layers:
 		_fog.modulate.a = 0.09
+	elif weather == "fog":
+		_fog.modulate.a = max(0.10, clampf(float(data.get("fog", 0.12)), 0.0, 1.0))
 	else:
-		_fog.modulate.a = clampf(float(data.get("fog", 0.0)), 0.0, 1.0) if weather == "fog" else 0.0
+		_fog.modulate.a = 0.05
 	_rebuild_hotspots()
 	_place_lights()
 	_exposure = 0.86
@@ -274,7 +276,7 @@ func set_hotspot_visibility(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if _layers and not _headless and not bool(Settings.get_value("reduce_motion")):
+	if not _headless and not bool(Settings.get_value("reduce_motion")):
 		var viewport_size := get_viewport_rect().size
 		if viewport_size.x > 1.0 and viewport_size.y > 1.0:
 			var mouse := get_viewport().get_mouse_position() / viewport_size
@@ -282,6 +284,7 @@ func _process(delta: float) -> void:
 			_parallax_target = target.limit_length(1.0)
 			_parallax_current = _parallax_current.lerp(_parallax_target, clampf(delta * 2.2, 0.0, 1.0))
 			_shift(_bg, -_parallax_current * 4.0)
+		if _layers:
 			_shift(_mid, -_parallax_current * 11.0)
 			_shift(_fore, -_parallax_current * 22.0)
 	_flicker_time += delta
@@ -383,7 +386,7 @@ func _on_settings_applied() -> void:
 	if _material:
 		_material.set_shader_parameter("breathing", 0.0 if bool(Settings.get_value("reduce_motion")) else 0.3)
 	if _dust:
-		_dust.emitting = _layers and not bool(Settings.get_value("reduce_motion"))
+		_dust.emitting = not bool(Settings.get_value("reduce_motion"))
 	set_hotspot_visibility(bool(Settings.get_value("show_hotspots")))
 	if bool(Settings.get_value("reduce_motion")):
 		_parallax_target = Vector2.ZERO
