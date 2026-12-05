@@ -810,6 +810,8 @@ func _toggle_folk_lantern() -> void:
 	Audio.play_sfx("res://assets/audio/sfx/switch.wav", -15.0, 0.0, false)
 	hud.show_ambient(Loc.t("interaction.lantern_on" if next > 0.5 else "interaction.lantern_off"))
 	Narrator.say("shk_n_lantern", 12)
+	if _rooms.has(_current_room):
+		room_view.apply_environment(EnvironmentController.room_state(_current_room))
 
 
 func _open_memory(memory_id: String) -> void:

@@ -372,13 +372,14 @@ func _shift(rect: TextureRect, delta: Vector2) -> void:
 func apply_environment(state: Dictionary) -> void:
 	_environment = state.duplicate(true)
 	var light := clampf(float(state.get("light", 1.0)), 0.0, 1.0)
+	var window_open := clampf(float(state.get("window", 0.0)), 0.0, 1.0)
 	var damp := clampf(float(state.get("damp", 0.0)), 0.0, 1.0)
 	var emergency := clampf(float(state.get("emergency", 0.0)), 0.0, 1.0)
 	# The plate itself is only gently graded. Shaping the darkness is the light
 	# pass's job; darkening the texture as well was what crushed the room to
 	# black in the previous build.
 	var tint := Color(0.90 - damp * 0.10, 0.94 - damp * 0.04, 0.99, 1.0)
-	var brightness := 0.82 + light * 0.18
+	var brightness := 0.82 + light * 0.18 + window_open * 0.05
 	var base_tint := tint
 	if emergency > 0.5:
 		base_tint = Color(0.98, 0.72, 0.66)
@@ -388,7 +389,8 @@ func apply_environment(state: Dictionary) -> void:
 	if _anomaly:
 		_anomaly.configure(state, _room_data)
 	if _rain:
-		_rain.modulate.a = clampf(float(_room_data.get("rain", 0.0)) if _room_data.has("rain") else (1.0 if str(_room_data.get("weather", "")) == "rain" else 0.0), 0.0, 1.0)
+		var rain_level := clampf(float(_room_data.get("rain", 0.0)) if _room_data.has("rain") else (1.0 if str(_room_data.get("weather", "")) == "rain" else 0.0), 0.0, 1.0)
+		_rain.modulate.a = rain_level * (1.0 - window_open * 0.75)
 	_flicker_amount = clampf(float(state.get("flicker", 0.0)), 0.0, 1.0)
 	var ambient := 0.40 + light * 0.44
 	if emergency > 0.5:
@@ -401,7 +403,7 @@ func apply_environment(state: Dictionary) -> void:
 		_light_material.set_shader_parameter("ambient", ambient)
 		_light_material.set_shader_parameter("emergency", 1.0 if emergency > 0.5 else 0.0)
 		_light_material.set_shader_parameter("key_pos", _key_anchor)
-		_light_material.set_shader_parameter("moon", _moon_level())
+		_light_material.set_shader_parameter("moon", _moon_level() + window_open * 0.28)
 		_light_material.set_shader_parameter("moon_pos", _window_anchor)
 	if _light and _light_material == null:
 		_light.color = Color(0.45, 0.45, 0.46, 1.0)
