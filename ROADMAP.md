@@ -218,3 +218,13 @@ Delivered on `phase-6/interactive-horror`:
 - [x] All seven project documents updated
 
 **Not started (by design):** Chapters 9–10 and the definitive endings. Phase 7 names the entity's function and the witness relationship but withholds the last two revelations.
+
+---
+
+## Development tooling — Freebuff Game Studio (adopted 2026-12-05)
+
+- [x] FBGS framework vendored from `elomelo69/Freebuff-Game-Studio` (commit `c008841`, MIT) into `.freebuff/` and mirrored to `.agents/skills/` (Windows-safe real directory)
+- [x] `project.yaml` configured for Godot 4.7.2 / GDScript / Compatibility, `rigor: minimal`, `qa.level: standard`
+- [x] 25 prioritized role skills configured for this project (`design/team-configuration.md`)
+- [x] Brownfield adoption audit completed (`docs/adoption-plan-2026-12-05.md`); no blocking gaps at the minimal tier
+- [x] QA baseline preserved: 2,379 checks, 0 failures

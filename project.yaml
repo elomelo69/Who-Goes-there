@@ -1,0 +1,87 @@
+# FBGS/CCGS project configuration — single source of truth for studio settings.
+# Schema: .freebuff/docs/effects-map.md · resolution: .freebuff/docs/config-resolution.md
+#
+# This file is hand-configured for WHO GOES THERE? because the project already
+# existed before FBGS was integrated. `/start` is not needed; `/settings` and the
+# skills read this file directly.
+
+schema_version: 1
+
+framework:
+  version: 1.2.0
+  last_upgraded: 2026-12-05
+
+project:
+  name: "WHO GOES THERE?"
+  version: "0.7.0"
+  genre: "Psychological Horror"
+  kind: game
+  stage: Production
+
+# `rigor` fronts six knobs; do not seed those six here (see the schema notes).
+modes:
+  rigor: minimal
+  automation: collaborative
+
+# Rigor minimal keeps documents terse; the game's QA bar is raised explicitly so
+# it is not lowered along with the paperwork.
+qa:
+  level: standard
+
+testing:
+  strict:
+    logic: true
+    integration: true
+    visual: true
+    ui: true
+    config: true
+
+platform:
+  multiplayer: false
+  online: false
+  targets: [PC, Mobile]
+  primary_input: "Keyboard/Mouse"
+  gamepad_support: "None"
+  touch_support: "Partial"
+  cert_tier: none
+
+engine:
+  name: "Godot"
+  version: "4.7.2"
+  language: "GDScript"
+  rendering: "Compatibility"
+  physics: "Godot Physics 2D"
+
+specialists:
+  code: "godot-gdscript-specialist"
+  shader: "godot-shader-specialist"
+  ui: "godot-specialist"
+  additional: []
+
+naming:
+  classes: PascalCase
+  variables: snake_case
+  constants: SCREAMING_SNAKE
+  signals: past_tense
+  files: snake_case
+  scenes: snake_case
+
+accessibility:
+  target: standard
+
+cadence:
+  sprint_length: none
+  milestone_length: "8w"
+
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.67
+  draw_call_limit: null
+  memory_ceiling_mb: null
+  enforce: warn
+
+commands:
+  build: "godot --headless --path . --export-release \"Windows Desktop\" builds/windows/WhoGoesThere.exe"
+  test: "godot --headless --path . tests/qa.tscn"
+  run: "godot --path . --rendering-method gl_compatibility"
+  smoke: "godot --headless --path . --quit-after 5"
