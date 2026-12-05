@@ -89,7 +89,8 @@ version bump. Headless boot smoke test (`--headless --quit`) exited 0.
 - Audio was not listened to on speakers or headphones; captions and cue
   routing were tested, not perceived mix quality.
 - Mobile/touch was checked by layout and 44 px assertions, not on a device.
-- CI is verified after the push; see the final delivery note.
+- GitHub Actions run **47496175871** on commit `ea35155`: all three jobs succeeded —
+  `QA, audio and boot smoke`, `Rendered screenshots (Xvfb)` and `Windows export`.
 
 ---
 
