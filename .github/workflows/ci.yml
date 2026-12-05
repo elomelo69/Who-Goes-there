@@ -38,6 +38,8 @@ jobs:
         run: |
           set -o pipefail
           "$HOME/godot" --headless --path . tests/qa.tscn -- --report=res://artifacts/qa/report.json 2>&1 | tee artifacts/logs/qa.log
+      - name: Install audio validation dependencies
+        run: python3 -m pip install -r requirements.txt
       - name: Audio validation
         run: |
           set -o pipefail

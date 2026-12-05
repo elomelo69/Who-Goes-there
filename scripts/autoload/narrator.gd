@@ -17,6 +17,7 @@ signal queue_changed(pending: int)
 signal ducking_changed(ducked: bool)
 
 const NARRATION_DIR := "res://data/lokkotha/stories/"
+const PREVIEW_LINE := "shk_n_open"
 const BUS := "Narration"
 const DUCK_DB := -9.0
 const MIN_READ_SECONDS := 2.2
@@ -27,6 +28,7 @@ var _episode_id: String = ""
 var _queue: Array[Dictionary] = []
 var _current: Dictionary = {}
 var _player: AudioStreamPlayer
+var _preview_player: AudioStreamPlayer
 var _timer: Timer
 var _duck_tween: Tween
 var _ambience_db: float = 0.0
@@ -46,6 +48,12 @@ func _ready() -> void:
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_player)
 	_player.finished.connect(_on_audio_finished)
+	_preview_player = AudioStreamPlayer.new()
+	_preview_player.name = "NarrationPreviewPlayer"
+	_preview_player.bus = BUS
+	_preview_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_preview_player)
+	_preview_player.finished.connect(_on_preview_finished)
 	_timer = Timer.new()
 	_timer.one_shot = true
 	_timer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -381,8 +389,63 @@ func restore(state: Variant) -> void:
 	_stats["text_only"] = int(data.get("text_only", 0))
 
 
+func preview_available(language: String = "") -> bool:
+	var lang := language if not language.is_empty() else str(Settings.get_value("narration_language"))
+	if _lines.is_empty():
+		load_episode(_episode_id if not _episode_id.is_empty() else "folk_01")
+	var entry: Variant = _lines.get(PREVIEW_LINE, {})
+	if typeof(entry) != TYPE_DICTIONARY:
+		return false
+	var audio: Dictionary = (entry as Dictionary).get("audio", {})
+	var path := str(audio.get(lang, ""))
+	return not path.is_empty() and ResourceLoader.exists(path)
+
+
+func play_preview(language: String = "") -> bool:
+	var lang := language if not language.is_empty() else str(Settings.get_value("narration_language"))
+	if not preview_available(lang):
+		return false
+	stop_preview()
+	if _lines.is_empty():
+		load_episode(_episode_id if not _episode_id.is_empty() else "folk_01")
+	var entry: Variant = _lines.get(PREVIEW_LINE, {})
+	if typeof(entry) != TYPE_DICTIONARY:
+		return false
+	var path := _audio_for((entry as Dictionary).get("audio", {}), lang)
+	if path.is_empty():
+		return false
+	_preview_player.stream = load(path)
+	_preview_player.play()
+	_duck(true)
+	return true
+
+
+func replay_preview(language: String = "") -> bool:
+	stop_preview()
+	return play_preview(language)
+
+
+func stop_preview() -> void:
+	if _preview_player == null or not is_instance_valid(_preview_player):
+		return
+	_preview_player.stop()
+	_preview_player.stream = null
+	_duck(false)
+
+
+func is_previewing() -> bool:
+	return _preview_player != null and is_instance_valid(_preview_player) and _preview_player.playing
+
+
+func _on_preview_finished() -> void:
+	if _preview_player:
+		_preview_player.stream = null
+	_duck(false)
+
+
 func shutdown() -> void:
 	cancel()
+	stop_preview()
 	if is_instance_valid(_player):
 		_player.stop()
 		_player.stream = null

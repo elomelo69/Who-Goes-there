@@ -15,7 +15,8 @@ import sys
 import wave
 from pathlib import Path
 
-import numpy as np
+import array
+import sys
 
 
 AUDIO_EXTS = {".wav", ".ogg"}
@@ -24,6 +25,39 @@ REF_RE = re.compile(r"res://[A-Za-z0-9_./\\-]+\.(?:wav|ogg|mp3|tres)")
 
 def res_to_fs(root: Path, ref: str) -> Path:
     return root / ref[len("res://"):]
+
+
+def _decode_pcm(raw: bytes, sampwidth: int):
+    """Decode little-endian PCM bytes to a flat list of float samples."""
+    if sampwidth == 1:
+        return [(value - 128) / 128.0 for value in raw]
+    if sampwidth == 2:
+        if len(raw) % 2:
+            return None
+        values = array.array("h")
+        values.frombytes(raw)
+        if sys.byteorder != "little":
+            values.byteswap()
+        return [value / 32768.0 for value in values]
+    if sampwidth == 3:
+        if len(raw) % 3:
+            return None
+        out = []
+        for i in range(0, len(raw), 3):
+            value = raw[i] | (raw[i + 1] << 8) | (raw[i + 2] << 16)
+            if value >= 0x800000:
+                value -= 0x1000000
+            out.append(value / 8388608.0)
+        return out
+    if sampwidth == 4:
+        if len(raw) % 4:
+            return None
+        values = array.array("i")
+        values.frombytes(raw)
+        if sys.byteorder != "little":
+            values.byteswap()
+        return [value / 2147483648.0 for value in values]
+    return None
 
 
 def validate_wav(path: Path, root: Path) -> list[str]:
@@ -55,29 +89,16 @@ def validate_wav(path: Path, root: Path) -> list[str]:
     if duration <= 0.0 or duration > 180.0:
         errors.append(f"{rel}: duration {duration:.3f}s out of range")
 
-    # decode to float
-    if sampwidth == 1:
-        data = np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128.0
-        data = data / 128.0
-    elif sampwidth == 2:
-        data = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
-    elif sampwidth == 3:
-        # 24-bit
-        arr = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 3)
-        vals = arr[:, 0].astype(np.int32) + (arr[:, 1].astype(np.int32) << 8) + (arr[:, 2].astype(np.int32) << 16)
-        vals = np.where(vals >= 0x800000, vals - 0x1000000, vals)
-        data = vals.astype(np.float32) / 8388608.0
-    else:
-        data = np.frombuffer(raw, dtype=np.int32).astype(np.float32) / 2147483648.0
-
-    if data.size == 0:
+    samples = _decode_pcm(raw, sampwidth)
+    if samples is None:
+        errors.append(f"{rel}: truncated or invalid PCM data")
+        return errors
+    if not samples:
         errors.append(f"{rel}: no decodable samples")
         return errors
-    if nchannels > 1:
-        data = data.reshape(-1, nchannels)
-    peak = float(np.max(np.abs(data)))
-    rms = float(np.sqrt(np.mean(data ** 2)))
-    dc = float(np.mean(data))
+    peak = max(abs(value) for value in samples)
+    rms = (sum(value * value for value in samples) / len(samples)) ** 0.5
+    dc = sum(samples) / len(samples)
 
     if peak < 1e-5:
         errors.append(f"{rel}: silent file (peak={peak:.2e})")

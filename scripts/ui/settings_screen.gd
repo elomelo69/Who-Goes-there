@@ -32,6 +32,8 @@ var _value_labels: Dictionary = {}
 var _lang_buttons: Dictionary = {}
 ## setting key -> {language code: button} for the four independent tracks.
 var _lang_rows: Dictionary = {}
+var _narrator_preview_buttons: Dictionary = {}
+var _narrator_preview_status: Label
 var _hint: Label
 var _back: Button
 var _syncing: bool = false
@@ -194,6 +196,7 @@ func _build_audio(parent: VBoxContainer) -> void:
 	_slider_row(body, "sfx_volume", 0.0, 1.0, 0.01)
 	_slider_row(body, "paranormal_volume", 0.0, 1.0, 0.01)
 	_slider_row(body, "ui_volume", 0.0, 1.0, 0.01)
+	_build_narrator_preview(body)
 
 
 func _build_display(parent: VBoxContainer) -> void:
@@ -251,6 +254,81 @@ func _language_row(parent: VBoxContainer, label_key: String, setting_key: String
 # State
 # ---------------------------------------------------------------------------
 
+func _build_narrator_preview(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	parent.add_child(row)
+
+	var label := UITheme.label(Loc.t("settings.narrator_preview"), 15, UITheme.BONE)
+	label.custom_minimum_size = Vector2(250, 0)
+	row.add_child(label)
+
+	var play := UITheme.button(Loc.t("settings.narrator_preview_play"), 44)
+	play.custom_minimum_size = Vector2(110, 44)
+	play.pressed.connect(_on_narrator_preview_play)
+	row.add_child(play)
+	_narrator_preview_buttons["play"] = play
+
+	var stop := UITheme.button(Loc.t("settings.narrator_preview_stop"), 44)
+	stop.custom_minimum_size = Vector2(110, 44)
+	stop.pressed.connect(_on_narrator_preview_stop)
+	row.add_child(stop)
+	_narrator_preview_buttons["stop"] = stop
+
+	var replay := UITheme.button(Loc.t("settings.narrator_preview_replay"), 44)
+	replay.custom_minimum_size = Vector2(130, 44)
+	replay.pressed.connect(_on_narrator_preview_replay)
+	row.add_child(replay)
+	_narrator_preview_buttons["replay"] = replay
+
+	_narrator_preview_status = UITheme.label("", 12, UITheme.MUTED)
+	_narrator_preview_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_narrator_preview_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(_narrator_preview_status)
+
+
+func _on_narrator_preview_play() -> void:
+	var lang := str(Settings.get_value("narration_language"))
+	var nar := get_node_or_null("/root/Narrator")
+	if nar and nar.has_method("play_preview"):
+		if not bool(nar.call("play_preview", lang)):
+			Audio.play_ui_preset("error")
+		_update_narrator_preview_status()
+
+
+func _on_narrator_preview_stop() -> void:
+	var nar := get_node_or_null("/root/Narrator")
+	if nar and nar.has_method("stop_preview"):
+		nar.call("stop_preview")
+	_update_narrator_preview_status()
+
+
+func _on_narrator_preview_replay() -> void:
+	var lang := str(Settings.get_value("narration_language"))
+	var nar := get_node_or_null("/root/Narrator")
+	if nar and nar.has_method("replay_preview"):
+		if not bool(nar.call("replay_preview", lang)):
+			Audio.play_ui_preset("error")
+		_update_narrator_preview_status()
+
+
+func _update_narrator_preview_status() -> void:
+	if _narrator_preview_status == null:
+		return
+	var lang := str(Settings.get_value("narration_language"))
+	var nar := get_node_or_null("/root/Narrator")
+	var available := false
+	if nar and nar.has_method("preview_available"):
+		available = bool(nar.call("preview_available", lang))
+	if available:
+		_narrator_preview_status.text = Loc.t("settings.narrator_preview_available")
+	else:
+		_narrator_preview_status.text = Loc.t("settings.narrator_preview_unavailable")
+	for key: String in _narrator_preview_buttons:
+		var button: Button = _narrator_preview_buttons[key]
+		button.disabled = not available and key != "stop"
+
+
 func _sync_from_settings() -> void:
 	_syncing = true
 	for key: String in _sliders:
@@ -261,6 +339,7 @@ func _sync_from_settings() -> void:
 		_toggles[key].text = Loc.t("settings.on") if bool(Settings.get_value(key)) else Loc.t("settings.off")
 	_syncing = false
 	_update_language_buttons()
+	_update_narrator_preview_status()
 
 
 func _refresh_texts() -> void:
@@ -286,6 +365,7 @@ func _refresh_texts() -> void:
 	_hint.text = Loc.t("settings.performance")
 	_back.text = Loc.t("settings.back").to_upper()
 	_update_language_buttons()
+	_update_narrator_preview_status()
 
 
 func _update_language_buttons() -> void:
@@ -307,6 +387,7 @@ func _on_track_pressed(setting_key: String, code: String) -> void:
 	Settings.set_value(setting_key, code)
 	Audio.play_ui_preset("click")
 	_update_language_buttons()
+	_update_narrator_preview_status()
 
 
 func _update_value_label(key: String) -> void:

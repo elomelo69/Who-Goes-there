@@ -1,0 +1,2 @@
+# Audio validation (tools/validate_audio.py) uses only the Python standard library.
+# No third-party packages are required.
