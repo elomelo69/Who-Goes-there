@@ -1,16 +1,40 @@
-# WHO GOES THERE?
+# লোককথা · LOK KOTHA
 
-A first-person, fixed-camera psychological and supernatural horror game for **Windows PC** and **Android**, built in **Godot 4.4** with GDScript.
+A first-person Bengali folk-horror anthology for **Windows PC** and **Android**, built in **Godot 4.7.2** with GDScript, and the home of the archived **WHO GOES THERE?** story.
 
-> 3:13 AM. Someone is knocking at your front door.
-> Your phone buzzes. The message is from your own number.
+> The village is asleep. Someone outside is calling your name in a voice you know.
+
+**Phase R2** rebuilds the project as লোককথা: an anthology of eight tales, one playable episode (**নিশির ডাক / The Midnight Caller**), a dedicated Bengali/English narrator system with four independent language tracks, a reusable story-production pipeline and an automated validator suite. The ten-chapter WHO GOES THERE? campaign remains playable from the collection screen and its data, art and tests are untouched.
+
+- **Version:** 0.10.0
+- **Engine:** Godot 4.7.2 (GL Compatibility renderer)
+- **Studio:** Studio Mire
+- **Branch:** `phase-reimagined/folk-horror`
+- **QA:** 2,682 headless checks, 0 failures
+
+---
+
+## লোককথা status (Phase R2)
+
+| Area | State |
+| --- | --- |
+| Episodes | 8 catalogued (`data/episodes/catalog.json`); Episode 01 playable, 7 structured drafts |
+| Episode 01 | 3 rooms, 26 narrative nodes, 3 endings, 1 lantern puzzle, 18 bilingual narration lines |
+| Narration | Full queue/priority/ducking/subtitle/restore system; **text-only** — no voice recordings ship yet |
+| Languages | UI, story prose, narrator and subtitles are independent (four combinations) |
+| Art | 47 procedural painted plates, including 3 new village/marsh rooms |
+| Tests | 2,682 headless checks; graphical playthrough reaches `ep1_answer` |
+
+Narration audio is deliberately absent rather than simulated: see `docs/provenance/ASSET_REGISTER.md` and `docs/architecture/phase-r2-folk-horror.md`.
+
+---
+
+## Archived campaign
 
 **Phases 1–7** deliver eight complete, playable chapters — **Someone at the Door**, **The Stairwell**, **Night Shift**, **The Resident Who Never Left** and **Behind the Sealed Door** — on top of a data-driven narrative engine, layered fixed-camera rooms, a behaviour-driven entity, a hidden psychological layer, an interactive eight-camera CCTV console, an audio system, save/load with integrity checks, English/Bengali localization, and — in Phase 6 — a data-driven environmental puzzle engine, a live building electrical system, a resident-mimicry investigation, connective evidence conclusions, an attention-driven entity director and five interactive horror sequences. The headless suite now runs 1,832 checks.
 
-- **Version:** 0.7.0
-- **Engine:** Godot 4.4.x (GL Compatibility renderer)
+- **Engine:** Godot 4.7.2 (GL Compatibility renderer)
 - **Studio:** Studio Mire
-- **Branch:** `phase-7/descent-into-madness`
 
 ---
 

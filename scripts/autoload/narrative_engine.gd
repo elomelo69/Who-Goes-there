@@ -447,6 +447,11 @@ func apply_effects(effects: Variant) -> void:
 				PsychologicalSystem.anchor(float(e.get("amount", 12.0)))
 			"intensity":
 				HorrorDirector.add_intensity(float(e.get("amount", 0.0)))
+			"narrate":
+				# Anthology narration: the storyteller speaks over the scene.
+				var narrator := get_node_or_null("/root/Narrator")
+				if narrator and narrator.has_method("say"):
+					narrator.say(str(e.get("line", "")), int(e.get("priority", 0)))
 			_:
 				push_warning("Narrative: unknown effect type '%s'" % str(e.get("type", "")))
 

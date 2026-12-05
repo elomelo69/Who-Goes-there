@@ -6,6 +6,7 @@ const BG_PATH := "res://assets/textures/rooms/title.png"
 const MENU_AMBIENCE := "res://assets/audio/ambience/menu_drone.wav"
 const SETTINGS_SCENE := "res://scenes/ui/settings_screen.tscn"
 const CREDITS_SCENE := "res://scenes/ui/credits_screen.tscn"
+const FOLKLORE_SCENE := "res://scenes/ui/folklore_screen.tscn"
 const CHAPTERS_SCENE := "res://scenes/ui/chapter_select.tscn"
 
 var _bg: TextureRect
@@ -134,9 +135,10 @@ func _build() -> void:
 		["new_game", "menu.new_game", "01"],
 		["continue", "menu.continue", "02"],
 		["chapters", "menu.chapters", "03"],
-		["settings", "menu.settings", "04"],
-		["credits", "menu.credits", "05"],
-		["exit", "menu.exit", "06"],
+		["folklore", "menu.folklore", "04"],
+		["settings", "menu.settings", "05"],
+		["credits", "menu.credits", "06"],
+		["exit", "menu.exit", "07"],
 	]
 	for entry: Array in entries:
 		var key := str(entry[0])
@@ -269,8 +271,8 @@ func _refresh() -> void:
 	_warning.text = Loc.t("menu.warning")
 	_clock_label.text = "AM"
 
-	var numbers := ["01", "02", "03", "04", "05", "06"]
-	var keys := ["new_game", "continue", "chapters", "settings", "credits", "exit"]
+	var numbers := ["01", "02", "03", "04", "05", "06", "07"]
+	var keys := ["new_game", "continue", "chapters", "folklore", "settings", "credits", "exit"]
 	for i in keys.size():
 		var button: Button = _buttons[keys[i]]
 		button.text = "%s    %s" % [numbers[i], Loc.t("menu." + keys[i]).to_upper()]
@@ -392,6 +394,8 @@ func _on_menu_pressed(key: String) -> void:
 			_continue_game()
 		"chapters":
 			Router.goto_scene(CHAPTERS_SCENE)
+		"folklore":
+			Router.goto_scene(FOLKLORE_SCENE)
 		"settings":
 			Router.goto_scene(SETTINGS_SCENE)
 		"credits":
@@ -403,6 +407,16 @@ func _on_menu_pressed(key: String) -> void:
 func _start_new_game() -> void:
 	GameState.reset_new_game()
 	SaveManager.delete_all()
+	# The anthology opens on its playable episode; the archived ten-chapter
+	# story remains reachable from the collection screen.
+	if Episodes.is_playable("episode_01"):
+		var episode := Episodes.get_episode("episode_01")
+		GameState.chapter_id = "episode_01"
+		GameState.room_id = "nishir_ghar"
+		GameState.node_id = ""
+		Narrator.load_episode("episode_01")
+		Narrator.say("ep1_n_open")
+		print("MainMenu: starting episode %s" % str(episode.get("id", "")))
 	Audio.play_ui_preset("page")
 	Router.goto_game(0.9)
 

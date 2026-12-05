@@ -1,0 +1,151 @@
+{
+  "episode": "episode_01",
+  "voice_status": "unvoiced",
+  "notes": "Subtitles are authored; audio entries stay empty until a licensed Bengali/English recording or an approved local TTS render is produced. The narrator system plays text-only until then.",
+  "lines": {
+    "ep1_n_open": {
+      "priority": 2,
+      "text": {
+        "bn": "শাওন মাসের শেষ রাত। ঘরে কেরোসিনের গন্ধ। বাইরে ঝিঁঝিঁ পোকার ডাক থামে না। আর ঠিক তখনই, ঘুমের ঘোরে, কে যেন তোমার নাম ধরে ডাকে।",
+        "en": "The last night of Shraban. Kerosene in the room. Outside, the crickets do not stop. And just then, half asleep, someone calls your name."
+      },
+      "audio": {}
+    },
+    "ep1_n_rise": {
+      "priority": 1,
+      "text": {
+        "bn": "মাদুর ঠান্ডা। হারিকেনটা নিভে গেছে, যদিও সকালে তেল ভরা ছিল।",
+        "en": "The mat is cold. The lantern has gone out, though it was filled that morning."
+      },
+      "audio": {}
+    },
+    "ep1_n_listen": {
+      "priority": 1,
+      "text": {
+        "bn": "চোখ বন্ধ রাখলে শব্দগুলো আলাদা হয়ে যায়। ডাকটা এখন উঠোনের কুয়োর পাশ থেকে আসছে।",
+        "en": "With your eyes shut the sounds separate. The call now comes from beside the well in the courtyard."
+      },
+      "audio": {}
+    },
+    "ep1_n_window": {
+      "priority": 1,
+      "text": {
+        "bn": "কাচের বাইরে একটা ছায়া দাঁড়িয়ে আছে—ঠিক তোমার উচ্চতার।",
+        "en": "A shadow stands beyond the glass — exactly your height."
+      },
+      "audio": {}
+    },
+    "ep1_n_reflection": {
+      "priority": 2,
+      "text": {
+        "bn": "তুমি সরে গেছ। প্রতিচ্ছবিটা সরেনি।",
+        "en": "You stepped back. The reflection did not."
+      },
+      "audio": {}
+    },
+    "ep1_n_answer_echo": {
+      "priority": 1,
+      "text": {
+        "bn": "তোমার নিজের গলা ফিরে এল, এক সেকেন্ড দেরিতে।",
+        "en": "Your own voice came back, a second late."
+      },
+      "audio": {}
+    },
+    "ep1_n_calendar": {
+      "priority": 1,
+      "text": {
+        "bn": "সে নাম ধরে ডাকে না। সে নাম পরে।",
+        "en": "It does not call the name. It wears it."
+      },
+      "audio": {}
+    },
+    "ep1_n_leaf": {
+      "priority": 0,
+      "text": {
+        "bn": "চাদরের ভাঁজে একটা শুকনো বটপাতা। এই উঠোনে বটগাছ নেই।",
+        "en": "A dry banyan leaf in the fold of the sheet. There is no banyan in this courtyard."
+      },
+      "audio": {}
+    },
+    "ep1_n_well": {
+      "priority": 2,
+      "text": {
+        "bn": "কুয়োর ভেতর থেকে ঠান্ডা নয়, গরম বাতাস উঠছে।",
+        "en": "The air rising from the well is not cold. It is warm."
+      },
+      "audio": {}
+    },
+    "ep1_n_tulsi": {
+      "priority": 0,
+      "text": {
+        "bn": "একটা প্রদীপের সলতে এখনো কালো। এই মাত্র নিভেছে।",
+        "en": "One lamp's wick is still black. It went out only moments ago."
+      },
+      "audio": {}
+    },
+    "ep1_n_shed": {
+      "priority": 0,
+      "text": {
+        "bn": "দাঁড়ের গায়ে জল এখনো ভেজা।",
+        "en": "The oar is still wet."
+      },
+      "audio": {}
+    },
+    "ep1_n_lamps": {
+      "priority": 2,
+      "text": {
+        "bn": "গ্রামের নিয়ম বলছে, একই উচ্চতার প্রদীপগুলোই জ্বালাতে হয়। বাকিগুলো নিভিয়ে রাখো।",
+        "en": "Village custom says only the lamps on the same level are lit. Leave the others dark."
+      },
+      "audio": {}
+    },
+    "ep1_n_pond": {
+      "priority": 1,
+      "text": {
+        "bn": "প্রদীপের আলো জলে পড়ে না।",
+        "en": "The lamp's light does not fall on the water."
+      },
+      "audio": {}
+    },
+    "ep1_n_boat": {
+      "priority": 2,
+      "text": {
+        "bn": "নৌকা এগোয় না। পৃথিবীটাই তার চারপাশে ঘোরে।",
+        "en": "The boat does not move. The world turns around it."
+      },
+      "audio": {}
+    },
+    "ep1_n_banyan": {
+      "priority": 2,
+      "text": {
+        "bn": "শিকড়গুলো জলের দিকে নেমেছে, যেন পান করছে।",
+        "en": "The roots reach down toward the water as if drinking."
+      },
+      "audio": {}
+    },
+    "ep1_n_answer": {
+      "priority": 3,
+      "text": {
+        "bn": "সকালে তোমার বিছানায় দুজনের শরীরের দাগ।",
+        "en": "In the morning there are two body-shaped hollows in your bed."
+      },
+      "audio": {}
+    },
+    "ep1_n_silence": {
+      "priority": 3,
+      "text": {
+        "bn": "ডাকটা সারা রাত চলল, ধীরে ধীরে দুর্বল হয়ে।",
+        "en": "The call went on all night, slowly weakening."
+      },
+      "audio": {}
+    },
+    "ep1_n_name": {
+      "priority": 3,
+      "text": {
+        "bn": "তুমি নামটা উচ্চারণ করলে। ডাক থেমে গেল।",
+        "en": "You spoke the name. The call stopped."
+      },
+      "audio": {}
+    }
+  }
+}

@@ -54,6 +54,16 @@ def rgb(value) -> np.ndarray:
 
 
 PALETTES = {
+    "village": {
+        "wall": "#4d4034", "wall2": "#342a20", "ceiling": "#241d16",
+        "floor": "#3a3228", "trim": "#6b5b45", "metal": "#5b5148",
+        "warm": "#ffb367", "accent": "#7d3b24",
+    },
+    "marsh": {
+        "wall": "#39423a", "wall2": "#252c27", "ceiling": "#1c211d",
+        "floor": "#2c3229", "trim": "#55604f", "metal": "#5f6a5c",
+        "warm": "#ffc98a", "accent": "#4b5d4a",
+    },
     "apartment": {
         "wall": "#4a4740", "wall2": "#332f2a", "ceiling": "#2a2825",
         "floor": "#3b2f25", "trim": "#5a5348", "metal": "#585e60",
@@ -132,6 +142,7 @@ ROOM_PALETTE = {
     "origin_core": "sealed",
     "final_threshold": "sealed",
     "witness_origin": "sealed",
+    "nishir_ghar": "village", "nishir_uthon": "village", "nishir_pukur": "marsh",
 }
 
 # Architectural family per room. Changes the shell, not the props.
@@ -166,6 +177,9 @@ ROOM_FORM = {
     "origin_core": "sealed",
     "final_threshold": "sealed",
     "witness_origin": "sealed",
+    "nishir_ghar": "interior",
+    "nishir_uthon": "doorway",
+    "nishir_pukur": "corridor",
 }
 
 

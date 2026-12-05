@@ -4086,6 +4086,262 @@
 					}
 				}
 			]
+		},
+		"nishir_ghar": {
+			"name_key": "room.nishir_ghar",
+			"background": "res://assets/textures/rooms/nishir_ghar.png",
+			"ambience": "res://assets/audio/ambience/room_drone.wav",
+			"weather": "rain",
+			"hotspots": [
+				{
+					"id": "window",
+					"label_key": "hotspot.nishir_ghar.window",
+					"rect": [
+						0.615,
+						0.175,
+						0.265,
+						0.325
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_window"
+					}
+				},
+				{
+					"id": "lantern",
+					"label_key": "hotspot.nishir_ghar.lantern",
+					"rect": [
+						0.095,
+						0.415,
+						0.085,
+						0.125
+					],
+					"action": {
+						"type": "light"
+					}
+				},
+				{
+					"id": "calendar",
+					"label_key": "hotspot.nishir_ghar.calendar",
+					"rect": [
+						0.395,
+						0.195,
+						0.095,
+						0.145
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_calendar"
+					}
+				},
+				{
+					"id": "net",
+					"label_key": "hotspot.nishir_ghar.net",
+					"rect": [
+						0.215,
+						0.575,
+						0.265,
+						0.305
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_net"
+					}
+				},
+				{
+					"id": "door",
+					"label_key": "hotspot.nishir_ghar.door",
+					"rect": [
+						0.855,
+						0.295,
+						0.115,
+						0.555
+					],
+					"action": {
+						"type": "go",
+						"room": "nishir_uthon"
+					}
+				}
+			],
+			"exits": [
+				{
+					"room": "nishir_uthon",
+					"label_key": "hotspot.nishir_ghar.door"
+				}
+			]
+		},
+		"nishir_uthon": {
+			"name_key": "room.nishir_uthon",
+			"background": "res://assets/textures/rooms/nishir_uthon.png",
+			"ambience": "res://assets/audio/ambience/wind_loop.wav",
+			"weather": "fog",
+			"hotspots": [
+				{
+					"id": "well",
+					"label_key": "hotspot.nishir_uthon.well",
+					"rect": [
+						0.615,
+						0.545,
+						0.225,
+						0.265
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_well"
+					}
+				},
+				{
+					"id": "tulsi",
+					"label_key": "hotspot.nishir_uthon.tulsi",
+					"rect": [
+						0.155,
+						0.575,
+						0.145,
+						0.225
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_tulsi"
+					}
+				},
+				{
+					"id": "shed",
+					"label_key": "hotspot.nishir_uthon.shed",
+					"rect": [
+						0.035,
+						0.355,
+						0.165,
+						0.305
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_shed"
+					}
+				},
+				{
+					"id": "lamps",
+					"label_key": "hotspot.nishir_uthon.lamps",
+					"rect": [
+						0.395,
+						0.715,
+						0.225,
+						0.125
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_lamps",
+						"puzzle": "p_nishi_lamps"
+					}
+				},
+				{
+					"id": "house",
+					"label_key": "hotspot.nishir_uthon.house",
+					"rect": [
+						0.295,
+						0.295,
+						0.145,
+						0.345
+					],
+					"action": {
+						"type": "go",
+						"room": "nishir_ghar"
+					}
+				},
+				{
+					"id": "gate",
+					"label_key": "hotspot.nishir_uthon.gate",
+					"rect": [
+						0.795,
+						0.435,
+						0.165,
+						0.425
+					],
+					"action": {
+						"type": "go",
+						"room": "nishir_pukur"
+					}
+				}
+			],
+			"exits": [
+				{
+					"room": "nishir_pukur",
+					"label_key": "hotspot.nishir_uthon.gate"
+				},
+				{
+					"room": "nishir_ghar",
+					"label_key": "hotspot.nishir_uthon.house"
+				}
+			]
+		},
+		"nishir_pukur": {
+			"name_key": "room.nishir_pukur",
+			"background": "res://assets/textures/rooms/nishir_pukur.png",
+			"ambience": "res://assets/audio/ambience/wind_loop.wav",
+			"weather": "fog",
+			"hotspots": [
+				{
+					"id": "water",
+					"label_key": "hotspot.nishir_pukur.water",
+					"rect": [
+						0.195,
+						0.545,
+						0.605,
+						0.305
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_water"
+					}
+				},
+				{
+					"id": "boat",
+					"label_key": "hotspot.nishir_pukur.boat",
+					"rect": [
+						0.615,
+						0.615,
+						0.245,
+						0.185
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_boat"
+					}
+				},
+				{
+					"id": "banyan",
+					"label_key": "hotspot.nishir_pukur.banyan",
+					"rect": [
+						0.025,
+						0.115,
+						0.305,
+						0.605
+					],
+					"action": {
+						"type": "inspect",
+						"node": "ep1_banyan"
+					}
+				},
+				{
+					"id": "path",
+					"label_key": "hotspot.nishir_pukur.path",
+					"rect": [
+						0.855,
+						0.455,
+						0.125,
+						0.445
+					],
+					"action": {
+						"type": "go",
+						"room": "nishir_uthon"
+					}
+				}
+			],
+			"exits": [
+				{
+					"room": "nishir_uthon",
+					"label_key": "hotspot.nishir_pukur.path"
+				}
+			]
 		}
 	}
 }

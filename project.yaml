@@ -12,9 +12,9 @@ framework:
   last_upgraded: 2026-12-05
 
 project:
-  name: "WHO GOES THERE?"
-  version: "0.9.1"
-  genre: "Psychological Horror"
+  name: "লোককথা · LOK KOTHA"
+  version: "0.10.0"
+  genre: "Folk Horror Anthology"
   kind: game
   stage: Production
 

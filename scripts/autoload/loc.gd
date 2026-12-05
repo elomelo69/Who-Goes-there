@@ -16,10 +16,17 @@ const LANGUAGE_NAMES := {
 	"bn": "বাংলা",
 }
 
+## Interface language (menus, buttons, HUD).
 var language: String = FALLBACK
+## Story prose language. Independent so a player can read English prose in a
+## Bengali interface — the four supported combinations in the design brief.
+var story_language: String = FALLBACK
+var narration_language: String = FALLBACK
+var subtitle_language: String = FALLBACK
 var _tables: Dictionary = {}
 
 signal language_changed(lang: String)
+signal story_language_changed(lang: String)
 
 
 func _ready() -> void:
@@ -45,6 +52,26 @@ func set_language(code: String) -> void:
 		return
 	language = code
 	language_changed.emit(language)
+
+
+func set_story_language(code: String) -> void:
+	if not LOCALES.has(code):
+		push_warning("Loc: unknown story language '%s'" % code)
+		return
+	if code == story_language:
+		return
+	story_language = code
+	story_language_changed.emit(story_language)
+
+
+func set_narration_language(code: String) -> void:
+	if LOCALES.has(code):
+		narration_language = code
+
+
+func set_subtitle_language(code: String) -> void:
+	if LOCALES.has(code):
+		subtitle_language = code
 
 
 func get_language_name(code: String = "") -> String:
@@ -75,14 +102,31 @@ func t(key: String, params: Dictionary = {}) -> String:
 	return out
 
 
+## Translate a key in a specific language, regardless of interface or story
+## setting. Used by the folklore glossary so terms stay readable in the chosen
+## story language while the interface language is independent.
+func t_in(key: String, code: String) -> String:
+	if _tables.has(code) and (_tables[code] as Dictionary).has(key):
+		return str((_tables[code] as Dictionary)[key])
+	if _tables.has(FALLBACK) and (_tables[FALLBACK] as Dictionary).has(key):
+		return str((_tables[FALLBACK] as Dictionary)[key])
+	push_warning("Loc: missing key '%s' (%s)" % [key, code])
+	return key
+
+
 ## Resolve narrative text: plain string or {"en": "...", "bn": "..."}.
+## Uses the story language, not the interface language.
 func resolve(value: Variant, fallback_text: String = "") -> String:
+	return resolve_in(value, story_language, fallback_text)
+
+
+func resolve_in(value: Variant, code: String, fallback_text: String = "") -> String:
 	if typeof(value) == TYPE_STRING:
 		return value
 	if typeof(value) == TYPE_DICTIONARY:
 		var dict := value as Dictionary
-		if dict.has(language):
-			var localised := str(dict[language])
+		if dict.has(code):
+			var localised := str(dict[code])
 			if not localised.is_empty():
 				return localised
 		if dict.has(FALLBACK):

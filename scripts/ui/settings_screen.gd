@@ -27,6 +27,8 @@ var _sliders: Dictionary = {}
 var _slider_labels: Dictionary = {}
 var _value_labels: Dictionary = {}
 var _lang_buttons: Dictionary = {}
+## setting key -> {language code: button} for the four independent tracks.
+var _lang_rows: Dictionary = {}
 var _hint: Label
 var _back: Button
 var _syncing: bool = false
@@ -204,23 +206,38 @@ func _build_game(parent: VBoxContainer) -> void:
 	_toggle_row(body, "puzzle_hints", "settings.hints")
 	_toggle_row(body, "custom_cursor", "settings.cursor")
 
-	var language_row := HBoxContainer.new()
-	language_row.add_theme_constant_override("separation", 18)
-	body.add_child(language_row)
+	_slider_row(body, "narration_volume", 0.0, 1.0, 0.01)
+	_toggle_row(body, "narration_autoplay", "settings.narration_autoplay")
+	_toggle_row(body, "subtitles", "settings.subtitles")
 
-	var language_label := UITheme.label(Loc.t("settings.language"), 15, UITheme.BONE)
-	language_label.custom_minimum_size = Vector2(250, 0)
-	language_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	language_row.add_child(language_label)
-	_toggle_labels["language"] = {"label": language_label, "key": "settings.language"}
+	_language_row(body, "settings.ui_language", "language")
+	_language_row(body, "settings.story_language", "story_language")
+	_language_row(body, "settings.narration_language", "narration_language")
+	_language_row(body, "settings.subtitle_language", "subtitle_language")
 
+
+## One independent language track: interface, story prose, narrator voice or
+## subtitles. Each track keeps its own selection.
+func _language_row(parent: VBoxContainer, label_key: String, setting_key: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	var title := UITheme.label(Loc.t(label_key), 15, UITheme.BONE)
+	title.custom_minimum_size = Vector2(250, 0)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	_toggle_labels[setting_key] = {"label": title, "key": label_key}
+
+	var buttons: Dictionary = {}
 	for code: String in ["en", "bn"]:
 		var button := UITheme.button(Loc.get_language_name(code), 44)
-		button.custom_minimum_size = Vector2(130, 44)
+		button.custom_minimum_size = Vector2(104, 44)
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.pressed.connect(_on_language_pressed.bind(code))
-		language_row.add_child(button)
-		_lang_buttons[code] = button
+		button.pressed.connect(_on_track_pressed.bind(setting_key, code))
+		row.add_child(button)
+		buttons[code] = button
+	_lang_rows[setting_key] = buttons
 
 
 # ---------------------------------------------------------------------------
@@ -265,11 +282,24 @@ func _refresh_texts() -> void:
 
 
 func _update_language_buttons() -> void:
+	for key: String in _lang_rows:
+		var buttons: Dictionary = _lang_rows[key]
+		for code: String in buttons:
+			var button: Button = buttons[code]
+			var active := code == str(Settings.get_value(key))
+			button.add_theme_color_override("font_color", UITheme.CRIMSON_GLOW if active else UITheme.MUTED)
+			button.text = Loc.get_language_name(code)
 	for code: String in _lang_buttons:
-		var button: Button = _lang_buttons[code]
-		var active := code == Loc.language
-		button.add_theme_color_override("font_color", UITheme.CRIMSON_GLOW if active else UITheme.MUTED)
-		button.text = Loc.get_language_name(code)
+		var legacy: Button = _lang_buttons[code]
+		var legacy_active := code == Loc.language
+		legacy.add_theme_color_override("font_color", UITheme.CRIMSON_GLOW if legacy_active else UITheme.MUTED)
+		legacy.text = Loc.get_language_name(code)
+
+
+func _on_track_pressed(setting_key: String, code: String) -> void:
+	Settings.set_value(setting_key, code)
+	Audio.play_ui_preset("click")
+	_update_language_buttons()
 
 
 func _update_value_label(key: String) -> void:

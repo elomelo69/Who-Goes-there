@@ -116,16 +116,16 @@ jobs:
       - name: Export Windows build
         run: |
           set -o pipefail
-          "$HOME/godot" --headless --path . --export-release "Windows Desktop" "builds/windows/WhoGoesThere.exe" 2>&1 | tee artifacts/logs/export.log
-          test -s builds/windows/WhoGoesThere.exe
-          cd builds/windows && zip -q WhoGoesThere-windows.zip WhoGoesThere.exe
+          "$HOME/godot" --headless --path . --export-release "Windows Desktop" "builds/windows/LokKotha.exe" 2>&1 | tee artifacts/logs/export.log
+          test -s builds/windows/LokKotha.exe
+          cd builds/windows && zip -q LokKotha-windows.zip LokKotha.exe
       - name: Upload Windows build
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: windows-build
           path: |
-            builds/windows/WhoGoesThere.exe
-            builds/windows/WhoGoesThere-windows.zip
+            builds/windows/LokKotha.exe
+            builds/windows/LokKotha-windows.zip
             artifacts/logs/export.log
           if-no-files-found: warn

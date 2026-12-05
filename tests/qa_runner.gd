@@ -120,6 +120,7 @@ func _run_all() -> void:
 	_test_continuation_five_eight()
 	_test_chapter_nine()
 	_test_chapter_ten()
+	_test_episode_one()
 	_test_seeded_playthroughs()
 	_test_paranormal_fairness()
 	_test_phase5_presentation()
@@ -138,7 +139,7 @@ func _test_project_config() -> void:
 	var main_scene := str(cfg.get_value("application", "run/main_scene", ""))
 	_check("main scene declared", not main_scene.is_empty())
 	_check("main scene exists", FileAccess.file_exists(main_scene), main_scene)
-	_check("project name set", str(cfg.get_value("application", "config/name", "")) == "WHO GOES THERE?")
+	_check("project name set", str(cfg.get_value("application", "config/name", "")) == "লোককথা · LOK KOTHA")
 	_check_eq("viewport width", int(cfg.get_value("display", "window/size/viewport_width", 0)), 1600)
 	_check_eq("viewport height", int(cfg.get_value("display", "window/size/viewport_height", 0)), 900)
 	_check_eq("stretch mode", str(cfg.get_value("display", "window/stretch/mode", "")), "canvas_items")
@@ -188,12 +189,19 @@ func _test_localization() -> void:
 	_check("no orphan bengali keys", extra.is_empty(), str(extra.slice(0, 8)))
 
 	Loc.set_language("en")
-	_check("english lookup", Loc.t("menu.new_game") == "NEW GAME")
+	_check("english lookup", Loc.t("menu.new_game") == "START A TALE")
 	_check("missing key returns key", Loc.t("__qa_missing__") == "__qa_missing__")
 	Loc.set_language("bn")
-	_check("bengali lookup", Loc.t("menu.new_game") == "নতুন খেলা")
-	_check("bengali fallback for inline text", Loc.resolve({"en": "fallback text"}) == "fallback text")
+	_check("bengali lookup", Loc.t("menu.new_game") == "গল্প শুরু করুন")
+	# Story prose is a separate track from the interface: an English menu can
+	# display Bengali prose and vice versa.
+	Loc.set_language("en")
+	Loc.set_story_language("bn")
+	_check("story language is independent of interface", Loc.t("menu.new_game") == "START A TALE")
 	_check("inline bengali resolution", Loc.resolve({"en": "x", "bn": "বাংলা"}) == "বাংলা")
+	Loc.set_story_language("en")
+	_check("english story resolution", Loc.resolve({"en": "x", "bn": "বাংলা"}) == "x")
+	_check("story fallback for inline text", Loc.resolve({"en": "fallback text"}) == "fallback text")
 	Loc.set_language("en")
 
 	# Every literal localization key used in script should exist in the tables.
@@ -357,7 +365,7 @@ func _test_data_integrity() -> void:
 	_check("start node exists", nodes.has(start), start)
 
 	var all_known_nodes: Dictionary = nodes.duplicate()
-	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json", "res://data/narrative/chapter_4.json", "res://data/narrative/chapter_5.json", "res://data/narrative/chapter_6.json", "res://data/narrative/chapter_7.json", "res://data/narrative/chapter_8.json", "res://data/narrative/chapter_9.json", "res://data/narrative/chapter_10.json"]:
+	for extra_path: String in ["res://data/narrative/chapter_2.json", "res://data/narrative/chapter_3.json", "res://data/narrative/chapter_4.json", "res://data/narrative/chapter_5.json", "res://data/narrative/chapter_6.json", "res://data/narrative/chapter_7.json", "res://data/narrative/chapter_8.json", "res://data/narrative/chapter_9.json", "res://data/narrative/chapter_10.json", "res://data/narrative/episode_01.json"]:
 		var extra_chapter: Variant = _load_json(extra_path)
 		if typeof(extra_chapter) == TYPE_DICTIONARY:
 			var extra_nodes: Variant = (extra_chapter as Dictionary).get("nodes", {})
@@ -592,7 +600,7 @@ func _validate_effects(effects: Variant, node_id: String, items: Dictionary, roo
 			continue
 		var e: Dictionary = effect
 		var kind := str(e.get("type", ""))
-		if not kind in ["flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending", "audio", "journal", "checkpoint", "task", "evidence", "cctv_log", "environment", "entity_stage", "entity_withdraw", "intensity"]:
+		if not kind in ["flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending", "audio", "journal", "checkpoint", "task", "evidence", "cctv_log", "environment", "entity_stage", "entity_withdraw", "intensity", "narrate"]:
 			problems.append("%s unknown effect '%s'" % [node_id, kind])
 			continue
 		match kind:
@@ -1440,7 +1448,7 @@ func _test_ui_scenes() -> void:
 	var menu: Node = await _add_scene(MENU_SCENE)
 	if _check("main menu instantiates", menu != null):
 		var buttons: Dictionary = menu.get("_buttons")
-		_check_eq("main menu button count", buttons.size(), 6)
+		_check_eq("main menu button count", buttons.size(), 7)
 		_check("continue disabled without save", (buttons["continue"] as Button).disabled)
 		_check("new game enabled", not (buttons["new_game"] as Button).disabled)
 		_check("chapters enabled", not (buttons["chapters"] as Button).disabled)
@@ -1470,7 +1478,7 @@ func _test_ui_scenes() -> void:
 			if Loc.t(label_key) == label_key:
 				unresolved.append(label_key)
 		_check("settings slider labels localised", unresolved.is_empty(), str(unresolved))
-		_check_eq("settings slider count", sliders.size(), 7)
+		_check_eq("settings slider count", sliders.size(), 8)
 		_check_gt("settings toggle count", float(toggles.size()), 3.0)
 		settings.call("_on_slider_changed", 0.25, "sfx_volume", "%")
 		_check("slider writes setting", absf(float(Settings.get_value("sfx_volume")) - 0.25) < 0.01)
@@ -1491,7 +1499,7 @@ func _test_ui_scenes() -> void:
 		settings.queue_free()
 		await get_tree().process_frame
 
-	for chapter_id: String in ["prologue", "chapter_2", "chapter_3", "chapter_4", "chapter_5", "chapter_6", "chapter_7", "chapter_8", "chapter_9", "chapter_10"]:
+	for chapter_id: String in ["prologue", "chapter_2", "chapter_3", "chapter_4", "chapter_5", "chapter_6", "chapter_7", "chapter_8", "chapter_9", "chapter_10", "episode_01"]:
 		if not GameState.unlocked_chapters.has(chapter_id):
 			GameState.unlocked_chapters.append(chapter_id)
 	var chapters: Node = await _add_scene(CHAPTERS_SCENE)
@@ -1824,6 +1832,141 @@ func _test_navigation() -> void:
 # Reporting / backup
 # ---------------------------------------------------------------------------
 
+## লোককথা Episode 01: catalogue, rights, bilingual prose, narration wiring and
+## the narrator controller's offline text fallback.
+func _test_episode_one() -> void:
+	_begin_suite("episode 01 · নিশির ডাক")
+	_check("episode catalogue loads", Episodes.count() >= 8)
+	_check("episode 01 is playable", Episodes.is_playable("episode_01"))
+	var wired_drafts: Array[String] = []
+	for episode: Dictionary in Episodes.drafts():
+		if not str(episode.get("chapter", "")).is_empty():
+			wired_drafts.append(str(episode.get("id", "")))
+	_check("draft episodes are not wired to chapters", wired_drafts.is_empty(), str(wired_drafts))
+	var episode := Episodes.get_episode("episode_01")
+	_check_eq("episode 01 rights are original", str(episode.get("rights", "")), "original")
+	_check_eq("episode 01 is classified as fiction", str(episode.get("classification", "")), "fiction")
+
+	var chapter := Narrative.get_chapter("episode_01")
+	_check("episode chapter registered", not chapter.is_empty())
+	if chapter.is_empty():
+		return
+	_check("episode title key exists", Loc.has_key(str(chapter.get("title_key", ""))))
+	var data: Variant = _load_json(str(chapter.get("file", "")))
+	if not _check("episode narrative loads", typeof(data) == TYPE_DICTIONARY):
+		return
+	var nodes: Dictionary = (data as Dictionary).get("nodes", {})
+	_check_gt("episode has substantial content", float(nodes.size()), 30.0)
+	var start := str(chapter.get("start", ""))
+	_check("episode start node exists", nodes.has(start), start)
+	var allowed: Array = chapter.get("rooms", [])
+	var rooms_data: Dictionary = (_load_json(ROOMS_PATH) as Dictionary).get("rooms", {})
+	var bad_rooms: Array[String] = []
+	var bad_text: Array[String] = []
+	var endings: Array[String] = []
+	var narration_effects: Array[String] = []
+	for node_id: String in nodes:
+		var node: Dictionary = nodes[node_id]
+		if node.has("room") and not allowed.has(str(node["room"])):
+			bad_rooms.append(node_id)
+		var text_pair: Variant = node.get("text", {})
+		if typeof(text_pair) == TYPE_DICTIONARY:
+			if str((text_pair as Dictionary).get("bn", "")).is_empty() or str((text_pair as Dictionary).get("en", "")).is_empty():
+				bad_text.append(node_id)
+		var ending: Variant = node.get("ending", {})
+		if typeof(ending) == TYPE_DICTIONARY and not ending.is_empty():
+			endings.append(str((ending as Dictionary).get("id", "")))
+		for effect: Variant in node.get("effects", []):
+			if typeof(effect) == TYPE_DICTIONARY and str((effect as Dictionary).get("type", "")) == "narrate":
+				narration_effects.append(str((effect as Dictionary).get("line", "")))
+	_check("episode rooms exist", bad_rooms.is_empty(), str(bad_rooms))
+	_check("episode prose is bilingual", bad_text.is_empty(), str(bad_text))
+	_check_eq("episode ending count", endings.size(), 3)
+	for wanted: String in ["ep1_answer", "ep1_silence", "ep1_name"]:
+		_check("episode has ending %s" % wanted, endings.has(wanted))
+	# An ending that no choice or next pointer targets can never be seen.
+	var ending_targets: Array[String] = []
+	for node_id: String in nodes:
+		var node: Dictionary = nodes[node_id]
+		var node_next := str(node.get("next", ""))
+		if nodes.has(node_next) and (nodes[node_next] as Dictionary).has("ending"):
+			ending_targets.append(str((nodes[node_next] as Dictionary)["ending"].get("id", "")))
+		for choice: Variant in node.get("choices", []):
+			if typeof(choice) != TYPE_DICTIONARY:
+				continue
+			var target := str((choice as Dictionary).get("next", ""))
+			if nodes.has(target) and (nodes[target] as Dictionary).has("ending"):
+				ending_targets.append(str((nodes[target] as Dictionary)["ending"].get("id", "")))
+	var unreachable: Array[String] = []
+	for ending_id: String in endings:
+		if not ending_targets.has(ending_id):
+			unreachable.append(ending_id)
+	_check("every episode ending has an entrance", unreachable.is_empty(), str(unreachable))
+	var missing_rooms: Array[String] = []
+	for room_id: String in allowed:
+		if not rooms_data.has(room_id):
+			missing_rooms.append(room_id)
+	_check("episode rooms are wired", missing_rooms.is_empty(), str(missing_rooms))
+	for room_id: String in allowed:
+		if rooms_data.has(room_id):
+			var bg := str((rooms_data[room_id] as Dictionary).get("background", ""))
+			_check("episode room %s has a plate" % room_id, ResourceLoader.exists(bg), bg)
+
+	_check("narrator loads the episode script", Narrator.load_episode("episode_01"))
+	var narration_data: Dictionary = _load_json("res://data/narration/episode_01.json")
+	var lines: Dictionary = narration_data.get("lines", {})
+	_check_gt("episode narration lines", float(lines.size()), 15.0)
+	var missing_lines: Array[String] = []
+	for line_id: String in narration_effects:
+		if not lines.has(line_id):
+			missing_lines.append(line_id)
+	_check("every narrate effect resolves", missing_lines.is_empty(), str(missing_lines))
+	var untranslated: Array[String] = []
+	for line_id: String in lines:
+		var text: Variant = (lines[line_id] as Dictionary).get("text", {})
+		if typeof(text) != TYPE_DICTIONARY or str((text as Dictionary).get("bn", "")).is_empty() or str((text as Dictionary).get("en", "")).is_empty():
+			untranslated.append(line_id)
+	_check("narration lines are bilingual", untranslated.is_empty(), str(untranslated))
+	# Honesty: no voice recordings exist yet, so the controller must report that.
+	_check("episode voice status is unvoiced", str(episode.get("voice_status", "")) == "unvoiced")
+	_check("no narration audio is claimed", Narrator.has_voice("bn") == false)
+	var coverage: Dictionary = Narrator.voice_coverage("bn")
+	_check_eq("voice coverage voiced", int(coverage.get("voiced", -1)), 0)
+	_check_gt("voice coverage total", float(coverage.get("total", 0)), 15.0)
+	_check("narration bus exists", AudioServer.get_bus_index("Narration") != -1)
+	# Text-only fallback: it must start, be skippable and leave no queue behind.
+	Narrator.cancel()
+	Narrator.say("ep1_n_open")
+	_check("narrator plays text fallback", Narrator.is_playing())
+	Narrator.skip()
+	_check("narrator skip finishes the line", not Narrator.is_playing())
+	Narrator.say("ep1_n_open")
+	Narrator.cancel()
+	_check("narrator cancel clears playback", not Narrator.is_playing())
+
+	var puzzle := PuzzleEngine.get_puzzle("p_nishi_lamps")
+	_check("episode puzzle registered", not puzzle.is_empty())
+	if not puzzle.is_empty():
+		_check_eq("episode puzzle room", str(puzzle.get("room", "")), "nishir_uthon")
+		_check("episode puzzle has a solvable answer", PuzzleEngine.answer_for("p_nishi_lamps") != null)
+		var wired := false
+		if rooms_data.has("nishir_uthon"):
+			for hotspot: Variant in (rooms_data["nishir_uthon"] as Dictionary).get("hotspots", []):
+				if typeof(hotspot) == TYPE_DICTIONARY and str((hotspot as Dictionary).get("action", {}).get("puzzle", "")) == "p_nishi_lamps":
+					wired = true
+		_check("episode puzzle is wired to a hotspot", wired)
+
+	# Four independent language tracks, exercised through the real settings.
+	var ui_before := str(Settings.get_value("language"))
+	var story_before := str(Settings.get_value("story_language"))
+	Settings.set_value("language", "en")
+	Settings.set_value("story_language", "bn")
+	_check("interface stays English with Bengali story", Loc.t("menu.chapters") == "COLLECTION OF TALES")
+	_check("story renders Bengali", Loc.resolve({"en": "night", "bn": "রাত"}) == "রাত")
+	Settings.set_value("story_language", story_before)
+	Settings.set_value("language", ui_before)
+
+
 func _collect(dir_path: String, extension: String) -> Array[String]:
 	var out: Array[String] = []
 	var dir := DirAccess.open(dir_path)
@@ -2003,7 +2146,7 @@ func _test_chapter_four_five() -> void:
 		"flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending",
 		"audio", "clock", "journal", "checkpoint", "task", "evidence", "cctv_log",
 		"environment", "entity_stage", "entity_withdraw", "entity_appear",
-		"behavior", "psych", "psych_anchor", "intensity",
+		"behavior", "psych", "psych_anchor", "intensity", "narrate",
 	]
 	var expected := {
 		"chapter_4": ["ch4_exposed", "ch4_erased", "ch4_taken"],
@@ -2621,7 +2764,7 @@ func _test_chapters_six_eight() -> void:
 		"flag", "flag_inc", "item", "sanity", "room", "unlock_chapter", "ending",
 		"audio", "clock", "journal", "checkpoint", "task", "evidence", "cctv_log",
 		"environment", "entity_stage", "entity_withdraw", "entity_appear",
-		"behavior", "psych", "psych_anchor", "intensity",
+		"behavior", "psych", "psych_anchor", "intensity", "narrate",
 	]
 	var expected := {
 		"chapter_6": {"endings": ["ch6_sealed", "ch6_tunnel", "ch6_records", "ch6_flood"], "next": "chapter_7"},
@@ -3263,7 +3406,7 @@ func _test_export_metadata() -> void:
 	var project := ConfigFile.new()
 	_check("project config loads", project.load("res://project.godot") == OK)
 	var version := str(project.get_value("application", "config/version", ""))
-	_check_eq("project version", version, "0.9.1")
+	_check_eq("project version", version, "0.10.0")
 	var presets := ConfigFile.new()
 	var loaded := presets.load("res://export_presets.cfg") == OK
 	_check("export presets load", loaded)
@@ -3304,7 +3447,7 @@ func _test_touch_and_accessibility() -> void:
 		"id": "qa_touch", "chapter": "chapter_4", "title": "QA", "epilogue": "QA",
 		"sanity": 50.0, "playtime": 10.0, "choices": [],
 	}
-	var screens := [MENU_SCENE, SETTINGS_SCENE, CHAPTERS_SCENE, PAUSE_SCENE, ENDING_SCENE]
+	var screens := [MENU_SCENE, SETTINGS_SCENE, CHAPTERS_SCENE, PAUSE_SCENE, ENDING_SCENE, "res://scenes/ui/folklore_screen.tscn"]
 	for path: String in screens:
 		var packed: Resource = load(path)
 		if not _check("touch audit scene loads: " + path.get_file(), packed is PackedScene):
@@ -3561,7 +3704,7 @@ func _test_phase6_systems() -> void:
 
 	# --- puzzle catalogue ---------------------------------------------------
 	var puzzles := PuzzleEngine.all_puzzles()
-	_check_eq("puzzle count", puzzles.size(), 32)
+	_check_eq("puzzle count", puzzles.size(), 33)
 	_check_eq("puzzle kinds covered", PuzzleEngine.kinds().size(), 8)
 	var incomplete: Array[String] = []
 	var bad_rewards: Array[String] = []

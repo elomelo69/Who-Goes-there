@@ -2157,6 +2157,66 @@
 					"You": "Tonight"
 				}
 			}
+		},
+		{
+			"id": "p_nishi_lamps",
+			"kind": "toggles",
+			"room": "nishir_uthon",
+			"hotspot": "lamps",
+			"difficulty": 2,
+			"title": {
+				"bn": "উঠোনের প্রদীপ",
+				"en": "The Courtyard Lamps"
+			},
+			"prompt": {
+				"bn": "উঠোনের চার কোণে চারটা মাটির প্রদীপ। গ্রামের নিয়ম মেনে শুধু একই উচ্চতার প্রদীপগুলো জ্বালাও।",
+				"en": "Four clay lamps at the courtyard corners. By village custom, light only the lamps on the same level."
+			},
+			"clue": {
+				"bn": "দুটো প্রদীপ উঁচু কাঠের আসনে, দুটো নিচে মাটিতে। মাটির প্রদীপগুলোই একই উচ্চতায়।",
+				"en": "Two lamps stand on high wooden seats, two sit on the ground. The ones on the ground share the same level."
+			},
+			"hint": {
+				"bn": "দুটো জ্বালাতে হবে। নিচের দুটো বেছে নাও।",
+				"en": "Light two. Choose the two that sit low."
+			},
+			"fail": {
+				"bn": "শিখাগুলো কেঁপে ওঠে, তারপর নিভে যায়। উঠোনের বাতাস ঠান্ডা হয়ে আসে।",
+				"en": "The flames shiver and go out. The courtyard air turns cold."
+			},
+			"solved_log": {
+				"bn": "নিচের দুই প্রদীপ জ্বালালে উঠোনের বাতাস স্থির হলো।",
+				"en": "Lighting the two low lamps steadied the courtyard air."
+			},
+			"config": {
+				"count": 4,
+				"labels": [
+					{
+						"bn": "উঁচু আসন · পূর্ব",
+						"en": "High seat · east"
+					},
+					{
+						"bn": "মাটি · পূর্ব",
+						"en": "Ground · east"
+					},
+					{
+						"bn": "উঁচু আসন · পশ্চিম",
+						"en": "High seat · west"
+					},
+					{
+						"bn": "মাটি · পশ্চিম",
+						"en": "Ground · west"
+					}
+				],
+				"solution": [
+					1,
+					3
+				]
+			},
+			"reward": {
+				"flag": "ep1_lamps_done",
+				"sanity": 1.0
+			}
 		}
 	]
 }

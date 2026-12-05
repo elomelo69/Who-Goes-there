@@ -37,6 +37,7 @@ func _ready() -> void:
 	await _capture_menus()
 	await _capture_chapters()
 	await _capture_rooms()
+	await _capture_episode_narration()
 	await _capture_overlays()
 	await _capture_interactive_horror()
 	await _capture_ending()
@@ -72,6 +73,8 @@ const ROOM_SHOTS := [
 	["chapter_8", "repeating_stair"], ["chapter_8", "inverted_apartment"],
 	["chapter_8", "distorted_office"], ["chapter_8", "false_exit"],
 	["chapter_8", "anomaly_chamber"],
+	["episode_01", "nishir_ghar"], ["episode_01", "nishir_uthon"],
+	["episode_01", "nishir_pukur"],
 ]
 
 
@@ -87,6 +90,20 @@ func _capture_chapters() -> void:
 		await _shot("%02d_chapter_%s" % [index + 1, chapter_id], 1.0)
 		game.queue_free()
 		await get_tree().process_frame
+
+
+## The narrator's subtitle band, captured on the real episode scene with the
+## text-only fallback (no voice recordings exist yet).
+func _capture_episode_narration() -> void:
+	Settings.set_value("subtitles", true)
+	var game := await _spawn_game("episode_01", "nishir_ghar")
+	if game == null:
+		return
+	Narrator.say("ep1_n_open")
+	await _shot("13_episode_narration", 1.4)
+	Narrator.cancel()
+	game.queue_free()
+	await get_tree().process_frame
 
 
 func _capture_rooms() -> void:

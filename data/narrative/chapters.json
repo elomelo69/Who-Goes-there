@@ -457,6 +457,23 @@
 					"node": "ch10_arrive_default"
 				}
 			]
+		},
+		{
+			"id": "episode_01",
+			"order": 11,
+			"episode": "episode_01",
+			"title_key": "chapter.ep1.title",
+			"subtitle_key": "chapter.ep1.subtitle",
+			"file": "res://data/narrative/episode_01.json",
+			"start": "ep1_open",
+			"start_room": "nishir_ghar",
+			"clock": "23:40",
+			"unlocked": true,
+			"rooms": [
+				"nishir_ghar",
+				"nishir_uthon",
+				"nishir_pukur"
+			]
 		}
 	]
 }

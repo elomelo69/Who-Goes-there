@@ -21,6 +21,12 @@ const DEFAULTS := {
 	"vsync": true,
 	"text_speed": 38.0,
 	"language": "en",
+	"story_language": "en",
+	"narration_language": "en",
+	"subtitle_language": "en",
+	"narration_volume": 0.90,
+	"narration_autoplay": true,
+	"subtitles": true,
 	"reduce_motion": false,
 	"reduce_flashing": false,
 	"horror_intensity": 0.7,
@@ -97,6 +103,9 @@ func apply_all() -> void:
 	var loc := get_node_or_null("/root/Loc")
 	if loc:
 		loc.set_language(str(get_value("language")))
+		loc.set_story_language(str(get_value("story_language")))
+		loc.set_narration_language(str(get_value("narration_language")))
+		loc.set_subtitle_language(str(get_value("subtitle_language")))
 	_apply_display()
 	_apply_cursor()
 	applied.emit()
@@ -114,6 +123,22 @@ func apply_key(key: String) -> void:
 			var loc := get_node_or_null("/root/Loc")
 			if loc:
 				loc.set_language(str(get_value("language")))
+		"story_language":
+			var story_loc := get_node_or_null("/root/Loc")
+			if story_loc:
+				story_loc.set_story_language(str(get_value("story_language")))
+		"narration_language":
+			var voice_loc := get_node_or_null("/root/Loc")
+			if voice_loc:
+				voice_loc.set_narration_language(str(get_value("narration_language")))
+		"subtitle_language":
+			var subtitle_loc := get_node_or_null("/root/Loc")
+			if subtitle_loc:
+				subtitle_loc.set_subtitle_language(str(get_value("subtitle_language")))
+		"narration_volume":
+			var nar := get_node_or_null("/root/Narrator")
+			if nar and nar.has_method("apply_volume"):
+				nar.apply_volume()
 		"custom_cursor":
 			_apply_cursor()
 
@@ -177,7 +202,7 @@ func _coerce(key: String, value: Variant) -> Variant:
 			return bool(value)
 		TYPE_STRING:
 			var text := str(value)
-			if key == "language" and not Loc.LOCALES.has(text):
+			if key.ends_with("language") and not Loc.LOCALES.has(text):
 				return "en"
 			return text
 	return value

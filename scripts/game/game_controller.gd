@@ -45,6 +45,8 @@ var _auto_timer: Timer
 var _whisper_timer: Timer
 var _headless: bool = false
 var _flashlight: bool = false
+var _subtitle: Label
+var _subtitle_rule: ColorRect
 
 
 func _ready() -> void:
@@ -60,6 +62,10 @@ func _ready() -> void:
 
 
 func _begin() -> void:
+	# Episodes carry their own narration script; loading it here means a save
+	# restores the same narrator book.
+	if Episodes.has_episode(GameState.chapter_id):
+		Narrator.load_episode(GameState.chapter_id)
 	if GameState.node_id.is_empty():
 		if GameState.inventory.is_empty():
 			GameState.reset_new_game()
@@ -89,6 +95,7 @@ func _begin() -> void:
 
 func _exit_tree() -> void:
 	get_tree().paused = false
+	Narrator.cancel_for_scene()
 
 
 # ---------------------------------------------------------------------------
@@ -119,6 +126,37 @@ func _build_fx() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.fill(_fade_rect)
 	fx_layer.add_child(_fade_rect)
+
+	_subtitle_rule = ColorRect.new()
+	_subtitle_rule.name = "NarrationRule"
+	_subtitle_rule.color = Color(0.72, 0.20, 0.23, 0.55)
+	_subtitle_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_subtitle_rule.custom_minimum_size = Vector2(74, 2)
+	_subtitle_rule.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_subtitle_rule.offset_left = -37
+	_subtitle_rule.offset_right = 37
+	_subtitle_rule.offset_top = -196
+	_subtitle_rule.offset_bottom = -194
+	_subtitle_rule.visible = false
+	add_child(_subtitle_rule)
+
+	_subtitle = Label.new()
+	_subtitle.name = "NarrationSubtitle"
+	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_subtitle.add_theme_font_size_override("font_size", 19)
+	_subtitle.add_theme_color_override("font_color", Color(0.90, 0.87, 0.79))
+	_subtitle.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_subtitle.add_theme_constant_override("shadow_offset_x", 1)
+	_subtitle.add_theme_constant_override("shadow_offset_y", 2)
+	_subtitle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_subtitle.offset_left = -420
+	_subtitle.offset_right = 420
+	_subtitle.offset_top = -232
+	_subtitle.offset_bottom = -150
+	_subtitle.visible = false
+	add_child(_subtitle)
 
 	_auto_timer = Timer.new()
 	_auto_timer.one_shot = true
@@ -153,6 +191,8 @@ func _connect_signals() -> void:
 	Settings.applied.connect(_on_settings_applied)
 	Loc.language_changed.connect(_on_language_changed)
 	GameState.clock_changed.connect(_on_clock_changed)
+	Narrator.line_started.connect(_on_narration_started)
+	Narrator.line_finished.connect(_on_narration_finished)
 	hud.tasks_pressed.connect(_open_tasks)
 	hud.cctv_pressed.connect(_open_cctv)
 	hud.evidence_pressed.connect(_open_evidence)
@@ -858,9 +898,33 @@ func _open_item(item_id: String) -> void:
 	)
 
 
+func _on_narration_started(_line_id: String, text: String, _language: String) -> void:
+	if _subtitle == null or not bool(Settings.get_value("subtitles")):
+		return
+	_subtitle.text = text
+	_subtitle.visible = not text.strip_edges().is_empty()
+	_subtitle_rule.visible = _subtitle.visible
+	_subtitle.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(_subtitle, "modulate:a", 1.0, 0.4)
+
+
+func _on_narration_finished(_line_id: String) -> void:
+	if _subtitle == null:
+		return
+	var tween := create_tween()
+	tween.tween_property(_subtitle, "modulate:a", 0.0, 0.45)
+	tween.tween_callback(func() -> void:
+		if _subtitle != null:
+			_subtitle.visible = false
+			_subtitle_rule.visible = false
+	)
+
+
 func _open_pause() -> void:
 	if _pause and is_instance_valid(_pause):
 		return
+	Narrator.pause()
 	if _phone and is_instance_valid(_phone):
 		return
 	_pause = PAUSE_SCENE.instantiate()
@@ -878,6 +942,7 @@ func _close_pause() -> void:
 		_pause.queue_free()
 	_pause = null
 	get_tree().paused = false
+	Narrator.resume()
 
 
 func _on_pause_save() -> void:
