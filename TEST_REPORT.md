@@ -284,6 +284,10 @@ No assertion was weakened to reach zero failures. Where a Phase 6 count changed 
 
 `godot --headless --path . --export-release "Windows Desktop" builds/windows/WhoGoesThere.exe` — exit 0, 248,678,000 bytes, version metadata 0.7.0.
 
+## CI verification
+
+GitHub Actions run **47466880600** on `phase-7/descent-into-madness` at commit `ca5dc75` completed with **success**: all three jobs passed — `QA, audio and boot smoke`, `Rendered screenshots (Xvfb)` and `Windows export`. The workflow uploads the QA report, the audio validation JSON and the rendered screenshots as artifacts.
+
 ## Limitations (Phase 7)
 
 - Chapter 8's architectural transformations are authored states and are walked by the QA search, but no human playtester has played a full 60–120 minute session; the playtime target is an estimate from node count and room traversal, not a measured session.
