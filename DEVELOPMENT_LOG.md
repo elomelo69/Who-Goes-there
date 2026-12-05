@@ -464,6 +464,7 @@ Content was authored in Python modules (`tools/p7_chapter_6.py`, `p7_chapter_7.p
 
 - Headless QA: **2,558 checks, 0 failures** (Phase 8 / Chapter 10: 32 nodes, 7 endings, 3 new rooms, 3 new evidence entries, ch9→ch10 continuation, version 0.9.0; audio 54/54; export 250 MB; perf 6.96 ms).
 - Phase 10 final QA: 2,558/0, audio 54/54, export 250 MB, security audit clean, no secrets, temp files gitignored.
+- Phase 10.5 playthrough verification: graphical capture 64 shots / 0 failures at 1440x810, Godot GL Compatibility on Radeon RX 5500 XT; no critical defects observed in rendered frames. Human playtesting and native-speaker Bengali review NOT performed (limitation).
 - Rendered capture on the real GPU: every new room, six new puzzle overlays, two new sequences and a Chapter 8 ending.
 - Performance probe: median unchanged from Phase 6 within noise.
 - Windows export succeeded.
