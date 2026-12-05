@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Validate Lok Kotha audio assets, references and narration coverage.
+
+Usage:
+    python3 tools/validate_audio.py --root . --out artifacts/qa/audio.json
+
+Exits non-zero when any validation fails.
+"""
+import argparse
+import json
+import os
+import re
+import struct
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+
+
+AUDIO_EXTS = {".wav", ".ogg"}
+REF_RE = re.compile(r"res://[A-Za-z0-9_./\\-]+\.(?:wav|ogg|mp3|tres)")
+
+
+def res_to_fs(root: Path, ref: str) -> Path:
+    return root / ref[len("res://"):]
+
+
+def validate_wav(path: Path, root: Path) -> list[str]:
+    errors = []
+    rel = str(path.relative_to(root)) if path.is_absolute() else str(path)
+    try:
+        with wave.open(str(path), "rb") as w:
+            nchannels = w.getnchannels()
+            sampwidth = w.getsampwidth()
+            framerate = w.getframerate()
+            nframes = w.getnframes()
+            comptype = w.getcomptype()
+            raw = w.readframes(nframes)
+    except Exception as e:
+        return [f"{rel}: cannot read WAV ({e})"]
+
+    if comptype != "NONE":
+        errors.append(f"{rel}: compressed WAV not allowed (comptype={comptype})")
+    if sampwidth not in (1, 2, 3, 4):
+        errors.append(f"{rel}: unsupported sample width {sampwidth}")
+    if nchannels < 1 or nchannels > 2:
+        errors.append(f"{rel}: channel count {nchannels} out of range")
+    if framerate < 8000 or framerate > 192000:
+        errors.append(f"{rel}: sample rate {framerate} out of range")
+    if nframes <= 0:
+        errors.append(f"{rel}: empty audio (0 frames)")
+        return errors
+    duration = nframes / float(framerate)
+    if duration <= 0.0 or duration > 180.0:
+        errors.append(f"{rel}: duration {duration:.3f}s out of range")
+
+    # decode to float
+    if sampwidth == 1:
+        data = np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128.0
+        data = data / 128.0
+    elif sampwidth == 2:
+        data = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    elif sampwidth == 3:
+        # 24-bit
+        arr = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 3)
+        vals = arr[:, 0].astype(np.int32) + (arr[:, 1].astype(np.int32) << 8) + (arr[:, 2].astype(np.int32) << 16)
+        vals = np.where(vals >= 0x800000, vals - 0x1000000, vals)
+        data = vals.astype(np.float32) / 8388608.0
+    else:
+        data = np.frombuffer(raw, dtype=np.int32).astype(np.float32) / 2147483648.0
+
+    if data.size == 0:
+        errors.append(f"{rel}: no decodable samples")
+        return errors
+    if nchannels > 1:
+        data = data.reshape(-1, nchannels)
+    peak = float(np.max(np.abs(data)))
+    rms = float(np.sqrt(np.mean(data ** 2)))
+    dc = float(np.mean(data))
+
+    if peak < 1e-5:
+        errors.append(f"{rel}: silent file (peak={peak:.2e})")
+    if peak >= 0.999:
+        errors.append(f"{rel}: clipping detected (peak={peak:.4f})")
+    if abs(dc) > 0.02:
+        errors.append(f"{rel}: DC offset too high ({dc:.4f})")
+    if rms < 1e-4:
+        errors.append(f"{rel}: RMS too low ({rms:.2e})")
+
+    # invalid loop check: if filename suggests loop, ensure duration reasonable
+    name = path.name.lower()
+    if "loop" in name and duration < 0.5:
+        errors.append(f"{rel}: loop file too short ({duration:.3f}s)")
+
+    return errors
+
+
+def collect_audio_files(root: Path) -> list[Path]:
+    audio_dir = root / "assets" / "audio"
+    if not audio_dir.exists():
+        return []
+    out = []
+    for p in audio_dir.rglob("*"):
+        if p.is_file() and p.suffix.lower() in AUDIO_EXTS:
+            out.append(p)
+    return sorted(out)
+
+
+def check_missing_references(root: Path) -> list[str]:
+    errors = []
+    scan_exts = {".gd", ".json", ".tscn", ".tres", ".cfg"}
+    refs = set()
+    for p in root.rglob("*"):
+        if not p.is_file() or p.suffix.lower() not in scan_exts:
+            continue
+        # skip .godot cache
+        if ".godot" in p.parts:
+            continue
+        try:
+            text = p.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        for m in REF_RE.finditer(text):
+            refs.add(m.group(0))
+    for ref in sorted(refs):
+        fs = res_to_fs(root, ref)
+        if not fs.exists():
+            errors.append(f"missing referenced audio/resource: {ref}")
+    return errors
+
+
+def check_narration(root: Path) -> list[str]:
+    errors = []
+    for narr_path in sorted((root / "data").rglob("narration.json")) if (root / "data").exists() else []:
+        try:
+            data = json.loads(narr_path.read_text(encoding="utf-8"))
+        except Exception as e:
+            errors.append(f"{narr_path}: invalid JSON ({e})")
+            continue
+        if not isinstance(data, dict):
+            errors.append(f"{narr_path}: not an object")
+            continue
+        lines = data.get("lines", {})
+        if not isinstance(lines, dict):
+            errors.append(f"{narr_path}: lines not object")
+            continue
+        status = data.get("voice_status", "")
+        # count expected voiced lines
+        voiced = 0
+        total = len(lines)
+        for line_id, entry in lines.items():
+            if not isinstance(entry, dict):
+                errors.append(f"{narr_path}: {line_id} not object")
+                continue
+            text = entry.get("text", {})
+            if not isinstance(text, dict) or not text.get("bn") or not text.get("en"):
+                errors.append(f"{narr_path}: {line_id} missing bilingual text")
+            audio = entry.get("audio", {})
+            if isinstance(audio, dict):
+                for lang, p in audio.items():
+                    if p:
+                        fs = res_to_fs(root, p)
+                        if not fs.exists():
+                            errors.append(f"{narr_path}: {line_id} missing audio file {p}")
+                        else:
+                            voiced += 1 if lang == "bn" else 0
+        if status == "voiced":
+            # require all lines have bn voice
+            missing_voice = 0
+            for line_id, entry in lines.items():
+                audio = entry.get("audio", {}) if isinstance(entry, dict) else {}
+                if not (isinstance(audio, dict) and audio.get("bn")):
+                    missing_voice += 1
+            if missing_voice:
+                errors.append(f"{narr_path}: voice_status voiced but {missing_voice} lines lack bn audio")
+        # narration coverage report
+        bn_voiced = sum(1 for e in lines.values() if isinstance(e, dict) and isinstance(e.get("audio"), dict) and e["audio"].get("bn"))
+        if total > 0 and status == "voiced" and bn_voiced != total:
+            errors.append(f"{narr_path}: bn voice coverage {bn_voiced}/{total}")
+    return errors
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+    root = Path(args.root).resolve()
+
+    all_errors = []
+    file_results = []
+
+    for wav in collect_audio_files(root):
+        errs = validate_wav(wav, root)
+        rel = str(wav.relative_to(root))
+        file_results.append({"file": rel, "errors": errs})
+        all_errors.extend(errs)
+
+    ref_errors = check_missing_references(root)
+    all_errors.extend(ref_errors)
+
+    narr_errors = check_narration(root)
+    all_errors.extend(narr_errors)
+
+    report = {
+        "root": str(root),
+        "audio_files": len(file_results),
+        "errors": all_errors,
+        "error_count": len(all_errors),
+        "files": file_results,
+        "reference_errors": ref_errors,
+        "narration_errors": narr_errors,
+        "passed": len(all_errors) == 0,
+    }
+
+    if args.out:
+        out_path = Path(args.out)
+        if not out_path.is_absolute():
+            out_path = root / out_path
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print(f"Audio validation: {len(file_results)} files, {len(all_errors)} errors")
+    if all_errors:
+        for e in all_errors[:50]:
+            print("  FAIL:", e)
+        sys.exit(1)
+    print("  PASS")
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

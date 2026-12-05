@@ -210,8 +210,6 @@ func _build_game(parent: VBoxContainer) -> void:
 	_toggle_row(body, "reduce_flashing", "settings.flashing")
 	_toggle_row(body, "reduce_startle", "settings.reduce_startle")
 	_toggle_row(body, "presence_captions", "settings.presence_captions")
-	_toggle_row(body, "reduce_startle", "settings.reduce_startle")
-	_toggle_row(body, "presence_captions", "settings.presence_captions")
 	_toggle_row(body, "show_hotspots", "settings.hotspots")
 	_toggle_row(body, "puzzle_hints", "settings.hints")
 	_toggle_row(body, "custom_cursor", "settings.cursor")

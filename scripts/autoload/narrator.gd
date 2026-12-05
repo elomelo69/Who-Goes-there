@@ -383,4 +383,16 @@ func restore(state: Variant) -> void:
 
 func shutdown() -> void:
 	cancel()
-	_player.stream = null
+	if is_instance_valid(_player):
+		_player.stop()
+		_player.stream = null
+	if is_instance_valid(_timer):
+		_timer.stop()
+	if _duck_tween and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = null
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		shutdown()

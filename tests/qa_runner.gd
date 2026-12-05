@@ -29,6 +29,10 @@ func _ready() -> void:
 	print("\nQA SUMMARY: %d checks, %d failures" % [_checks, _failures])
 	await get_tree().process_frame
 	Audio.shutdown()
+	Narrator.shutdown()
+	FolkDirector.shutdown()
+	await get_tree().create_timer(0.5).timeout
+	await get_tree().process_frame
 	get_tree().quit(0 if _failures == 0 else 1)
 
 

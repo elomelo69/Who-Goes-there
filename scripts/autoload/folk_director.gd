@@ -496,4 +496,10 @@ func shutdown() -> void:
 		if is_instance_valid(player):
 			player.stop()
 			player.stream = null
+			player.queue_free()
 	_players.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		shutdown()
