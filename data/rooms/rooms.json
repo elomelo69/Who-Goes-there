@@ -3655,7 +3655,7 @@
 		},
 		"witness_chamber": {
 			"name_key": "room.witness_chamber",
-			"background": "res://assets/textures/rooms/distorted_office.png",
+			"background": "res://assets/textures/rooms/witness_chamber.png",
 			"ambience": "res://assets/audio/ambience/room_drone.wav",
 			"fog": 0.18,
 			"entity_anchor": [
@@ -3734,7 +3734,7 @@
 		},
 		"first_foundation": {
 			"name_key": "room.first_foundation",
-			"background": "res://assets/textures/rooms/archive.png",
+			"background": "res://assets/textures/rooms/first_foundation.png",
 			"ambience": "res://assets/audio/ambience/ventilation.wav",
 			"fog": 0.24,
 			"entity_anchor": [
@@ -3888,7 +3888,7 @@
 		},
 		"origin_core": {
 			"name_key": "room.origin_core",
-			"background": "res://assets/textures/rooms/anomaly_chamber.png",
+			"background": "res://assets/textures/rooms/origin_core.png",
 			"ambience": "res://assets/audio/ambience/room_drone.wav",
 			"fog": 0.2,
 			"entity_anchor": [
@@ -3963,7 +3963,7 @@
 		},
 		"final_threshold": {
 			"name_key": "room.final_threshold",
-			"background": "res://assets/textures/rooms/false_exit.png",
+			"background": "res://assets/textures/rooms/final_threshold.png",
 			"ambience": "res://assets/audio/ambience/ventilation.wav",
 			"fog": 0.28,
 			"entity_anchor": [
@@ -4028,7 +4028,7 @@
 		},
 		"witness_origin": {
 			"name_key": "room.witness_origin",
-			"background": "res://assets/textures/rooms/anomaly_chamber.png",
+			"background": "res://assets/textures/rooms/witness_origin.png",
 			"ambience": "res://assets/audio/ambience/entity_breath.wav",
 			"fog": 0.32,
 			"entity_anchor": [

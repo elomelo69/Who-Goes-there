@@ -3263,7 +3263,7 @@ func _test_export_metadata() -> void:
 	var project := ConfigFile.new()
 	_check("project config loads", project.load("res://project.godot") == OK)
 	var version := str(project.get_value("application", "config/version", ""))
-	_check_eq("project version", version, "0.9.0")
+	_check_eq("project version", version, "0.9.1")
 	var presets := ConfigFile.new()
 	var loaded := presets.load("res://export_presets.cfg") == OK
 	_check("export presets load", loaded)
